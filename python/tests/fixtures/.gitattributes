@@ -1,0 +1,4 @@
+# Test fixtures must stay byte-exact: tests compare file sizes and contents that are stored in
+# the fixture projects. Without this, a Windows checkout (core.autocrlf=true, the GitHub Actions
+# default) turns LF into CRLF and test_web_app_linked_fixture fails.
+* -text
