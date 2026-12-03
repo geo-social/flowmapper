@@ -138,7 +138,7 @@ def dark_mode_flip(scheme: Any, flip: bool) -> bool:
 
 
 def nyt_default_color(dark: bool = False) -> str:
-    """Tapered Fading Arc colour used with "All Black" (light / dark map).
+    """Tapered Fading Full Arrow colour used with "All Black" (light / dark map).
 
     JS: DrawFlows.js:nytDefaultColor
     """

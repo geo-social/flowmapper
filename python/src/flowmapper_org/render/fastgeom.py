@@ -2,7 +2,7 @@
 
 :func:`flowmapper_org.geometry.flow_path_d` reproduces FlowMapper's SVG path strings
 character for character, which costs about 1 ms per flow for the full-arrowhead
-styles (Tapered Fading Arc, Curve/Straight Full Arrow: 25 points per side
+styles (Tapered Fading Full Arrow, Swept Full Arrow, Curve/Straight Full Arrow: 25 points per side
 formatted as JavaScript numbers and parsed back). :func:`full_arrow_paths`
 computes the same outlines for many flows at once with numpy - the same
 arithmetic in the same order, coordinates rounded to 0.01 px like the JS - and
@@ -21,7 +21,7 @@ from .. import geometry as G
 __all__ = ["FAST_STYLES", "full_arrow_paths", "flow_paths"]
 
 #: Flow styles with a vectorised outline.
-FAST_STYLES = ("nyt", "curveFull", "strtFull")
+FAST_STYLES = ("nyt", "swept", "curveFull", "strtFull")
 
 
 def _js_round(x: np.ndarray) -> np.ndarray:
@@ -51,6 +51,8 @@ def _js_hypot(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 def _style_params(style: str, sym: Optional[Mapping[str, Any]]):
     if style == "nyt":
         return G.NYT_STYLE["curvature"], G.NYT_STYLE
+    if style == "swept":
+        return G.SWEPT_STYLE["curvature"], G.SWEPT_STYLE
     if style == "curveFull":
         return G.FULL_ARROW_CURVATURE, {}
     if style == "strtFull":
@@ -79,6 +81,8 @@ def full_arrow_paths(style: str, x0, y0, x3, y3, width, r0, r3,
         return []
     curvature = (curv0 or 0) * sym["curvature"]
     taper = 1 if opts.get("taper") is None else opts["taper"]
+    tpow = opts.get("taperPower") or 1
+    barb = opts.get("barb") or 0
     gap = opts.get("endGap") or 0
     tr = np.asarray(r3, dtype=float) + gap
     sr = np.asarray(r0, dtype=float)
@@ -155,12 +159,12 @@ def full_arrow_paths(style: str, x0, y0, x3, y3, width, r0, r3,
         left_x, left_y, right_x, right_y = [], [], [], []
         for k in range(steps + 1):
             px_, py_, qx, qy = point_at(base_len * k / steps)
-            hw = (w / 2) * (taper + (1 - taper) * (k / steps))
+            hw = (w / 2) * (taper + (1 - taper) * G._jspow(k / steps, tpow))
             left_x.append(_r2(px_ + qx * hw))
             left_y.append(_r2(py_ + qy * hw))
             right_x.append(_r2(px_ + qx * -hw))
             right_y.append(_r2(py_ + qy * -hw))
-        bx, by, bqx, bqy = point_at(base_len)
+        bx, by, bqx, bqy = point_at(np.maximum(0, base_len - barb * head_len) if barb else base_len)
         tip_x, tip_y = _r2(PX[:, n]), _r2(PY[:, n])
         hx1, hy1 = _r2(bx + bqx * head_half), _r2(by + bqy * head_half)
         hx2, hy2 = _r2(bx + bqx * -head_half), _r2(by + bqy * -head_half)

@@ -1,0 +1,35 @@
+{
+  "projectName": "web linked project",
+  "date": "11/30/2026",
+  "formatVersion": 2,
+  "projectType": "linked",
+  "appVersion": "2.2",
+  "dataSources": {
+    "pointData": { "file": "nodes.csv", "format": "csv", "size": 76, "rows": 4, "columns": ["id", "x", "y", "pop"], "modified": "2026-11-30T14:02:11Z" },
+    "flowData": { "file": "flows.csv", "format": "csv", "size": 44, "rows": 6, "columns": ["o", "d", "v"], "modified": "2026-11-30T14:02:11Z" }
+  },
+  "onlineBaseMapSettings": {
+    "baseMap": "esriLightGray",
+    "projection": "abEqAreaUS"
+  },
+  "selfDesignedBaseMapSettings": {
+    "ifMapRegionAttribute": false
+  },
+  "pointMapFileSettings": {
+    "id": "id",
+    "X": "x",
+    "Y": "y",
+    "volume": "pop",
+    "ifMapAttribute": true
+  },
+  "flowMapFileSettings": {
+    "origin": "o",
+    "destination": "d",
+    "volume": "v",
+    "flowStyleName": "nyt"
+  },
+  "viewSettings": {
+    "drawingOrder": "flows",
+    "darkMode": false
+  }
+}

@@ -1,5 +1,5 @@
 """Flow symbol geometry: every FlowMapper flow style, symbology, legend symbols,
-the Tapered Fading Arc (``nyt``) gradient, and force-directed edge bundling.
+the Tapered Fading Full Arrow (``nyt``) gradient, and force-directed edge bundling.
 
 All functions work in *screen pixels* with the SVG convention (x to the right,
 **y pointing down**), exactly like the web application. "Right of travel" is the
@@ -18,13 +18,14 @@ Two forms of every outline are available:
 
 Flow styles (``flowMapSettings.flowStyleName`` in projects)::
 
-    nyt        Tapered Fading Arc (default)     drawFullArrow(curvature 0.22, NYT_STYLE)
+    nyt        Tapered Fading Full Arrow (default)     drawFullArrow(curvature 0.22, NYT_STYLE)
     curve      Curve Half Arrow                 drawCurve
     strtHfArw  Straight Half Arrow              drawStraightWithArrow
     tapered    Tapered                          drawTapered
     tearDrop   Tear Drop                        drawTearDrop
     curveFull  Curve Full Arrow                 drawFullArrow(curvature 0.18)
     strtFull   Straight Full Arrow              drawFullArrow(curvature 0)
+    swept      Swept Full Arrow                      drawFullArrow(curvature 0.45, SWEPT_STYLE)
     Arc        (legacy) circular arc line       drawArc
     straight   (legacy) straight line           pathstyle_straight
 
@@ -49,8 +50,8 @@ Number = Union[int, float]
 Point = Tuple[float, float]
 
 __all__ = [
-    "FLOW_STYLES", "LEGACY_FLOW_STYLES", "FLOW_STYLE_ALIASES", "TAF", "resolve_flow_style", "FLOW_SYMBOLOGY_DEFAULTS", "FULL_ARROW_CURVATURE",
-    "NYT_STYLE", "NYT_DEFAULT_COLOR", "NYT_DEFAULT_COLOR_DARK", "MAX_BUNDLED_FLOWS", "UNBUNDLED",
+    "FLOW_STYLES", "FLOW_STYLE_NAMES", "FORMER_FLOW_STYLE_NAMES", "LEGACY_FLOW_STYLES", "FLOW_STYLE_ALIASES", "TAF", "resolve_flow_style", "FLOW_SYMBOLOGY_DEFAULTS", "FULL_ARROW_CURVATURE",
+    "NYT_STYLE", "SWEPT_STYLE", "full_style_options", "swept_path_for", "NYT_DEFAULT_COLOR", "NYT_DEFAULT_COLOR_DARK", "MAX_BUNDLED_FLOWS", "UNBUNDLED",
     "SYMBOLOGY_CONTROLS", "symbology", "effective_symbology", "bundle_strength",
     "flow_path_d", "flow_outline", "flow_path", "flow_frame", "half_arrow_head",
     "full_arrow_head", "curve_controls", "draw_straight_with_arrow", "draw_curve",
@@ -67,33 +68,46 @@ __all__ = [
 # ----------------------------------------------------------------------------
 # constants
 # ----------------------------------------------------------------------------
-#: Flow styles of the Style list (value -> label), in index.html order.
+#: Flow styles of the Style list (value -> menu label), in index.html order. The menu
+#: shortens "Tapered Fading Full Arrow" to "Tapered Fading F-Arrow"; full names:
+#: :data:`FLOW_STYLE_NAMES`.
 FLOW_STYLES: Dict[str, str] = {
-    "nyt": "Tapered Fading Arc",
+    "nyt": "Tapered Fading F-Arrow",
     "curve": "Curve Half Arrow",
     "strtHfArw": "Straight Half Arrow",
     "tapered": "Tapered",
     "tearDrop": "Tear Drop",
     "curveFull": "Curve Full Arrow",
     "strtFull": "Straight Full Arrow",
+    "swept": "Swept Full Arrow",
 }
+#: Full name of every flow style (value -> name), as used in the help and documentation.
+FLOW_STYLE_NAMES: Dict[str, str] = {**FLOW_STYLES, "nyt": "Tapered Fading Full Arrow"}
+#: Names used before FlowMapper.org 2.3 / flowmapper.org 0.5.0, still accepted as input.
+FORMER_FLOW_STYLE_NAMES: Dict[str, str] = {"Tapered Fading Arc": "nyt", "Swept Arrow": "swept"}
 #: Old line styles still present in the code (not selectable in the app).
 LEGACY_FLOW_STYLES = ("straight", "Arc")
 #: Short names accepted by the Python API for ``flowStyleName`` (Python only). They are
 #: stored as FlowMapper's value, so project files still open on FlowMapper.org:
-#: ``TAF`` = Tapered Fading Arc (``"nyt"``), ``CHA`` = Curve Half Arrow, ``SHA`` = Straight
-#: Half Arrow, ``CFA`` / ``SFA`` = Curve / Straight Full Arrow, ``TD`` = Tear Drop.
+#: ``TAF`` = Tapered Fading Full Arrow (``"nyt"``), ``CHA`` = Curve Half Arrow, ``SHA`` = Straight
+#: Half Arrow, ``CFA`` / ``SFA`` = Curve / Straight Full Arrow, ``TD`` = Tear Drop,
+#: ``SA`` = Swept Full Arrow. The menu labels, the full names and the former names
+#: ("Tapered Fading Full Arrow", "Swept Full Arrow") are accepted too.
 FLOW_STYLE_ALIASES: Dict[str, str] = {
     "TAF": "nyt", "CHA": "curve", "SHA": "strtHfArw", "CFA": "curveFull", "SFA": "strtFull", "TD": "tearDrop",
+    "SA": "swept",
+    **FORMER_FLOW_STYLE_NAMES,
     **{label: value for value, label in FLOW_STYLES.items()},
+    **{name: value for value, name in FLOW_STYLE_NAMES.items()},
 }
-TAF = "nyt"   #: FlowMapper's value of the Tapered Fading Arc style
+TAF = "nyt"   #: FlowMapper's value of the Tapered Fading Full Arrow style
 
 
 def resolve_flow_style(name: Any) -> Any:
     """FlowMapper's ``flowStyleName`` for a style value, label or short name.
 
-    ``"TAF"``, ``"taf"`` and ``"Tapered Fading Arc"`` give ``"nyt"``; FlowMapper's
+    ``"TAF"``, ``"taf"``, ``"Tapered Fading Full Arrow"``, the menu label ``"Tapered Fading
+    F-Arrow"`` and the former name ``"Tapered Fading Arc"`` give ``"nyt"``; FlowMapper's
     own values and anything unknown are returned unchanged. Python only.
     """
     if not isinstance(name, str) or name in FLOW_STYLES or name in LEGACY_FLOW_STYLES:
@@ -107,6 +121,9 @@ def resolve_flow_style(name: Any) -> Any:
 FLOW_SYMBOLOGY_DEFAULTS: Dict[str, float] = {"curvature": 1, "bend": 0, "headLength": 1, "headWidth": 1}
 FULL_ARROW_CURVATURE = 0.18
 NYT_STYLE: Dict[str, float] = {"curvature": 0.22, "taper": 0.12, "headHalf": 1.35, "headLen": 2.1, "endGap": 3}
+#: Swept Full Arrow (``swept``): strongly bowed arc, width growing fast from a hairline, notched head.
+SWEPT_STYLE: Dict[str, float] = {"curvature": 0.45, "taper": 0.06, "taperPower": 0.5, "headHalf": 1.2,
+                                 "headLen": 1.9, "barb": 0.4, "endGap": 2}
 NYT_DEFAULT_COLOR = "#1e3a8a"
 NYT_DEFAULT_COLOR_DARK = "#8fb0ff"
 MAX_BUNDLED_FLOWS = 1500
@@ -205,6 +222,16 @@ def js_round(x: float) -> float:
     if c == 0 and x < 0:
         return -0.0
     return c
+
+
+def _jspow(x: float, y: float) -> float:
+    """``Math.pow`` for the finite, non-negative bases used here (``y == 1`` returns ``x``
+    exactly, as in JS)."""
+    if y == 1:
+        return x
+    if _isnan(x) or _isnan(y):
+        return math.nan
+    return math.pow(x, y)
 
 
 def _r2(v: float) -> float:
@@ -480,7 +507,8 @@ def draw_full_arrow(x0: float, y0: float, x3: float, y3: float, flow_size: float
     """Full-arrowhead flow along a quadratic curve bulging right (or a straight
     line shifted right when the curvature is 0).
 
-    ``opts`` (NYT style): ``taper``, ``headHalf``, ``headLen``, ``endGap``, ``fixed``.
+    ``opts`` (NYT / Swept styles): ``taper``, ``taperPower``, ``headHalf``, ``headLen``, ``barb``,
+    ``endGap``, ``fixed``.
 
     JS: DrawFlows.js:drawFullArrow
     """
@@ -526,17 +554,36 @@ def draw_full_arrow(x0: float, y0: float, x3: float, y3: float, flow_size: float
         pts.append([mt * mt * sx + 2 * mt * t * cx + t * t * ex, mt * mt * sy + 2 * mt * t * cy + t * t * ey])
     return polyline_flow_shape(pts, w, {
         "kind": "full", "taper": taper, "steps": 24 if (curved or taper != 1) else 1,
-        "headLen": opts.get("headLen"), "headHalf": opts.get("headHalf"), "sym": sym,
+        "headLen": opts.get("headLen"), "headHalf": opts.get("headHalf"), "barb": opts.get("barb"),
+        "taperPower": opts.get("taperPower"), "sym": sym,
     }, sym)
 
 
 def nyt_path_for(x0: float, y0: float, x3: float, y3: float, width: float, r0: float, r3: float,
                  sym: Optional[Mapping[str, float]] = None) -> Optional[str]:
-    """Tapered Fading Arc (``nyt``) outline.
+    """Tapered Fading Full Arrow (``nyt``) outline.
 
     JS: DrawFlows.js:nytPathFor
     """
     return draw_full_arrow(x0, y0, x3, y3, width, r0, r3, NYT_STYLE["curvature"], NYT_STYLE, sym)
+
+
+def swept_path_for(x0: float, y0: float, x3: float, y3: float, width: float, r0: float, r3: float,
+                   sym: Optional[Mapping[str, float]] = None) -> Optional[str]:
+    """Swept Full Arrow (``swept``) outline: bowed arc, fast taper, notched (swept-back) head.
+
+    JS: DrawFlows.js:pathstyle_swept
+    """
+    return draw_full_arrow(x0, y0, x3, y3, width, r0, r3, SWEPT_STYLE["curvature"], SWEPT_STYLE, sym)
+
+
+def full_style_options(style: str) -> Optional[Dict[str, float]]:
+    """Shape options of the full-arrow styles that are not plain full arrows
+    (``NYT_STYLE`` / ``SWEPT_STYLE``), ``None`` for the others.
+
+    JS: DrawFlows.js:fullStyleOptions
+    """
+    return NYT_STYLE if style == "nyt" else SWEPT_STYLE if style == "swept" else None
 
 
 def draw_arc(x1: float, y1: float, x2: float, y2: float) -> str:
@@ -562,7 +609,7 @@ def polyline_flow_shape(pts: Sequence[Sequence[float]], w: float, spec: Optional
     """Flow symbol along any centre line (from the origin edge to the arrow tip).
 
     ``spec["kind"]``: ``"full"`` (symmetric shaft + two-sided head; ``taper``,
-    ``headLen``, ``headHalf``, ``steps``), ``"half"`` (shaft right of the line +
+    ``taperPower``, ``headLen``, ``headHalf``, ``barb``, ``steps``), ``"half"`` (shaft right of the line +
     one-sided barb), ``"taper"`` or ``"teardrop"``. Coordinates are rounded to
     0.01 px as in the JS.
 
@@ -606,14 +653,17 @@ def polyline_flow_shape(pts: Sequence[Sequence[float]], w: float, spec: Optional
         head = full_arrow_head(w, total, spec, sym)
         base_len = total - head["len"]
         taper = 1 if spec.get("taper") is None else spec["taper"]
+        tpow = _or(spec.get("taperPower"), 1)
         left: List[str] = []
         right: List[str] = []
         for k in range(steps + 1):
             p = point_at(base_len * k / steps)
-            hw = (w / 2) * (taper + (1 - taper) * (k / steps))
+            # tapered half-width; taperPower < 1 reaches the full width sooner
+            hw = (w / 2) * (taper + (1 - taper) * _jspow(k / steps, tpow))
             left.append(P(p, hw))
             right.append(P(p, -hw))
-        b = point_at(base_len)
+        # barb (Swept Full Arrow): the barbs sweep back by this fraction of the head length
+        b = point_at(_jsmax(0, base_len - _or(spec.get("barb"), 0) * head["len"]))
         d = ("M" + "L".join(left) + "L" + P(b, head["half"]) + "L" + _s(_r2(tip[0])) + "," + _s(_r2(tip[1]))
              + "L" + P(b, -head["half"]))
         for a in range(len(right) - 1, -1, -1):
@@ -678,6 +728,8 @@ def flow_path_d(style: str, x0: float, y0: float, x1: float, y1: float, width: f
         return draw_full_arrow(x0, y0, x1, y1, width, r0, r1, 0, None, sym)
     if style == "nyt":
         return nyt_path_for(x0, y0, x1, y1, width, r0, r1, sym)
+    if style == "swept":
+        return swept_path_for(x0, y0, x1, y1, width, r0, r1, sym)
     if style in ("Arc", "arc"):
         return draw_arc(x0, y0, x1, y1)
     if style == "straight":
@@ -716,7 +768,7 @@ def flow_path(style: str, x0: float, y0: float, x1: float, y1: float, width: flo
 def build_legend_flow_symbols_range(flow_style: str, width_arr: Iterable[float],
                                     symbology: Optional[Mapping[str, Any]] = None) -> List[Optional[str]]:
     """Legend symbol paths, one per width, drawn right-to-left from (30,0) to
-    (-30,0) (``nyt``: from (34,0) to (-34,0) with curvature 0.12).
+    (-30,0) (``nyt``: from (34,0) to (-34,0) with curvature 0.12; ``swept``: curvature 0.2).
 
     Unknown styles give an empty list.
 
@@ -740,6 +792,8 @@ def build_legend_flow_symbols_range(flow_style: str, width_arr: Iterable[float],
             out.append(draw_full_arrow(30, 0, -30, 0, w, 0, 0, 0, None, sym))
         elif flow_style == "nyt":
             out.append(draw_full_arrow(34, 0, -34, 0, w, 0, 0, 0.12, NYT_STYLE, sym))
+        elif flow_style == "swept":
+            out.append(draw_full_arrow(34, 0, -34, 0, w, 0, 0, 0.2, SWEPT_STYLE, sym))
         else:
             return []
     return out
@@ -847,7 +901,7 @@ def relative_flow_size(v: float, top_volumes: Sequence[float], num_top_flows: An
 
 
 def nyt_default_color(dark: bool = False) -> str:
-    """Colour of the Tapered Fading Arc when the colour scheme is "All Black".
+    """Colour of the Tapered Fading Full Arrow when the colour scheme is "All Black".
 
     JS: DrawFlows.js:nytDefaultColor
     """
@@ -878,7 +932,7 @@ def nyt_flow_gradient(x0: float, y0: float, x1: float, y1: float, volume: float,
                       top_volumes: Sequence[float], num_top_flows: Any = None, fill_opacity: Any = 100,
                       clr_scheme: str = "", origin_color: str = "", destination_color: str = "",
                       dark: bool = False) -> Dict[str, Any]:
-    """Linear gradient of one Tapered Fading Arc flow (``userSpaceOnUse``).
+    """Linear gradient of one Tapered Fading Full Arrow flow (``userSpaceOnUse``).
 
     The gradient runs from the origin node centre ``(x0, y0)`` to the destination
     node centre ``(x1, y1)`` (pixels): a pale tint (the class colour mixed 55 %
@@ -908,7 +962,7 @@ def nyt_flow_gradient(x0: float, y0: float, x1: float, y1: float, volume: float,
 
 def nyt_legend_gradient(i: int, n: int, class_color: str, clr_scheme: str = "", origin_color: str = "",
                         destination_color: str = "", dark: bool = False) -> Dict[str, Any]:
-    """Gradient of the ``i``-th of ``n`` Tapered Fading Arc legend symbols
+    """Gradient of the ``i``-th of ``n`` Tapered Fading Full Arrow legend symbols
     (objectBoundingBox, from right ``x1=100%`` to left ``x2=0%``).
 
     JS: DrawFlowLegend.js:applyNytLegendFills
@@ -936,7 +990,7 @@ def flow_fill_opacity(style: str, clr_scheme: str, fill_opacity: Any) -> float:
 
 
 def flow_outline_color(style: str, stroke_color: str) -> str:
-    """Outline colour of flows (the Tapered Fading Arc has none).
+    """Outline colour of flows (the Tapered Fading Full Arrow has none).
 
     JS: DrawFlows.js:flowOutlineColor
     """
@@ -1512,15 +1566,15 @@ def bundled_flow_path_d(style: str, pixel_path: Sequence[Sequence[float]], width
     """
     sym = _sym_arg(symbology)
     w = _jsmax(_or(_tonum(width), 0), 0.5)
-    nyt = style == "nyt"
-    pts = trim_polyline(pixel_path, r0, r1 + (NYT_STYLE["endGap"] if nyt else 0))
+    so = full_style_options(style)   # Tapered Fading Full Arrow / Swept Full Arrow shape options
+    pts = trim_polyline(pixel_path, r0, r1 + (so["endGap"] if so else 0))
     if not pts:
         return None
     kind = {"curve": "half", "strtHfArw": "half", "tapered": "taper", "tearDrop": "teardrop"}.get(style, "full")
     if kind == "full":
         pts = offset_polyline(pts, w / 2 + 1)
-        spec = ({"kind": "full", "taper": NYT_STYLE["taper"], "headLen": NYT_STYLE["headLen"],
-                 "headHalf": NYT_STYLE["headHalf"]} if nyt else {"kind": "full"})
+        spec = ({"kind": "full", "taper": so["taper"], "headLen": so["headLen"], "headHalf": so["headHalf"],
+                 "barb": so.get("barb"), "taperPower": so.get("taperPower")} if so else {"kind": "full"})
         d = polyline_flow_shape(pts, w, spec, sym)
     else:
         d = polyline_flow_shape(offset_polyline(pts, w * 0.05), w, {"kind": kind}, sym)

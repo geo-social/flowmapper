@@ -1684,7 +1684,7 @@ def flow_fill_opacity(settings: Optional[Mapping] = None) -> float:
 
 
 def flow_outline_color(settings: Optional[Mapping] = None) -> Any:
-    """Outline colour of the flows ("none" for the Tapered Fading Arc).
+    """Outline colour of the flows ("none" for the Tapered Fading Full Arrow).
 
     JS: DrawFlows.js:flowOutlineColor
     """
@@ -1734,7 +1734,7 @@ def flow_styles(volumes: Sequence[Any], settings: Optional[Mapping] = None, *,
         Manual breaks (full list); default parsed from ``breakInput`` against
         the range of the displayed top flows.
     dark_mode : bool
-        Dark map (colour of the Tapered Fading Arc with "All Black").
+        Dark map (colour of the Tapered Fading Full Arrow with "All Black").
 
     JS: DrawFlows.js:resetColorSchemeAndLegendForFlows
     JS: DrawFlows.js:nytFlowFill

@@ -308,3 +308,81 @@ def test_bundled_path_every_style(style):
     d = G.bundled_flow_path_d(style, path, 5, 4, 4)
     assert d.startswith("M") and d.endswith("Z")
     assert G.bundled_flow_path_d(style, [(0, 0), (5, 0)], 5, 4, 4) is None
+
+
+# ------------------------------------------------------------------ Swept Full Arrow
+def _old_full_shape(pts, w, spec):
+    """polylineFlowShape kind "full" before 2.3 (linear taper, barbs at the head base)."""
+    pts = [(float(x), float(y)) for x, y in pts]
+    n = len(pts) - 1
+    cum = [0.0]
+    for i in range(1, n + 1):
+        cum.append(cum[-1] + G.js_hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]))
+    total = cum[n]
+
+    def at(s):
+        j = 1
+        while j < n and cum[j] < s:
+            j += 1
+        seg = (cum[j] - cum[j - 1]) or 1
+        f = (s - cum[j - 1]) / seg
+        tx, ty = pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]
+        tl = G.js_hypot(tx, ty) or 1
+        return (pts[j - 1][0] + tx * f, pts[j - 1][1] + ty * f, -ty / tl, tx / tl)
+
+    def P(p, off):
+        return G._s(G._r2(p[0] + p[2] * off)) + "," + G._s(G._r2(p[1] + p[3] * off))
+
+    head = G.full_arrow_head(w, total, spec)
+    base = total - head["len"]
+    taper = spec.get("taper", 1)
+    steps = spec["steps"]
+    left, right = [], []
+    for k in range(steps + 1):
+        p = at(base * k / steps)
+        hw = (w / 2) * (taper + (1 - taper) * (k / steps))
+        left.append(P(p, hw))
+        right.append(P(p, -hw))
+    b = at(base)
+    d = ("M" + "L".join(left) + "L" + P(b, head["half"]) + "L" + G._s(G._r2(pts[n][0])) + ","
+         + G._s(G._r2(pts[n][1])) + "L" + P(b, -head["half"]))
+    return d + "".join("L" + r for r in reversed(right)) + "Z"
+
+
+@pytest.mark.parametrize("taper", [1, 0.12, 0.5])
+@pytest.mark.parametrize("w", [0.5, 3, 11])
+def test_full_shape_without_barb_is_unchanged(taper, w):
+    pts = [(0, 0), (40, 25), (120, 30), (260, -10)]
+    spec = {"kind": "full", "taper": taper, "steps": 24, "headLen": 2.1, "headHalf": 1.35}
+    old = _old_full_shape(pts, w, spec)
+    assert G.polyline_flow_shape(pts, w, spec) == old
+    assert G.polyline_flow_shape(pts, w, {**spec, "barb": 0, "taperPower": 1}) == old
+    assert G.polyline_flow_shape(pts, w, {**spec, "barb": None, "taperPower": None}) == old
+
+
+def test_swept_style_registered():
+    assert G.FLOW_STYLES["swept"] == "Swept Full Arrow" == G.FLOW_STYLE_NAMES["swept"]
+    assert G.resolve_flow_style("Swept Full Arrow") == "swept" and G.resolve_flow_style("SA") == "swept"
+    assert G.resolve_flow_style("Swept Arrow") == "swept"          # former name
+    assert G.full_style_options("swept") is G.SWEPT_STYLE and G.full_style_options("nyt") is G.NYT_STYLE
+    assert G.full_style_options("curveFull") is None
+    assert G.flow_fill_opacity("swept", "Blues", 80) == 0.8              # no gradient
+    assert G.flow_outline_color("swept", "#333333") == "#333333"         # normal outline
+
+
+def test_swept_head_is_notched_and_shaft_tapers():
+    # horizontal flow left -> right; screen y down, so the bulge (right of travel) is +y
+    d = G.flow_path_d("swept", 0, 0, 600, 0, 12, 0, 0)
+    cmds = G.svg_path_commands(d)
+    pts = [c[1] for c in cmds if c[0] in ("M", "L")]
+    left, right = pts[:25], pts[-25:][::-1]
+    barb1, tip, barb2 = pts[25], pts[26], pts[27]
+    # the barbs sit behind the end of the shaft (swept back along the line)
+    assert barb1[0] < left[-1][0] and barb2[0] < right[-1][0]
+    # the shaft starts as a hairline and widens quickly (taperPower 0.5)
+    width = lambda k: math.dist(left[k], right[k])
+    assert width(0) < 0.1 * 12 + 0.02
+    assert width(6) > 0.5 * 12        # a quarter of the way: already above half the full width
+    assert width(24) == pytest.approx(12, abs=0.03)
+    nyt = G.flow_path_d("nyt", 0, 0, 600, 0, 12, 0, 0)
+    assert nyt != d

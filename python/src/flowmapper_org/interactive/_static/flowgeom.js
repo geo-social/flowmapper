@@ -6,10 +6,11 @@
  * FlowMapper.org draws. Regenerate after FlowMapper changes:
  *     python -m devtools.gen_widget_assets
  *
- * SOURCE_HASH 450983059b108df1
+ * SOURCE_HASH fab4a80a6ff96a60
  * Extracted (File.js:name  sha256[:16] of the whitespace-normalised source):
  *   DrawFlows.js:FULL_ARROW_CURVATURE            189c11cd31e94b3e
  *   DrawFlows.js:NYT_STYLE                       e0f30520c8e6cdaa
+ *   DrawFlows.js:SWEPT_STYLE                     46850e6241b8f746
  *   DrawFlows.js:NYT_DEFAULT_COLOR               4dfd5579e32ef8ba
  *   DrawFlows.js:NYT_DEFAULT_COLOR_DARK          c13e7ae33556cc97
  *   DrawFlows.js:FLOW_SYMBOLOGY_DEFAULTS         8bc59f003d8b5715
@@ -25,23 +26,24 @@
  *   DrawFlows.js:drawStraightWithArrow           7397559aa69b76d8
  *   DrawFlows.js:drawTapered                     cda947981aa5b709
  *   DrawFlows.js:drawTearDrop                    fde21965920207a1
- *   DrawFlows.js:drawFullArrow                   ec3b415d0edbd4f3
+ *   DrawFlows.js:drawFullArrow                   056920485ddc830e
  *   DrawFlows.js:fullArrowHead                   097a0f644eec9966
- *   DrawFlows.js:polylineFlowShape               404bdbdb2651a9f7
+ *   DrawFlows.js:polylineFlowShape               5f9e72ca4b9ae62f
  *   DrawFlows.js:nytPathFor                      570c8d51ebb18d35
+ *   DrawFlows.js:fullStyleOptions                a958b05e8baeca9a
  *   DrawFlows.js:drawArc                         ba3ec2ee6872b226
  *   DrawFlows.js:getFlowWidthRange               1005732a1ed477de
  *   FlowBundling.js:key                          bb2e35a7bc1c9efe
  *   FlowBundling.js:trimPolyline                 243a263daea9bee4
  *   FlowBundling.js:offsetPolyline               d47db7d71d31c84b
- *   FlowBundling.js:bundledPath                  c5a94833ae18ff27
+ *   FlowBundling.js:bundledPath                  7e04321f472f8500
  *   BaseMapInit.js:EXTRA_PROJECTIONS             1b8b0b370339faa4
  *   BaseMapInit.js:registerProjection            0bc29a208d4c943e
  *   BaseMapInit.js:switchToExtraProjection       dc7ac8d7e1abc92b
  *   BaseMapInit.js:switchMapProjection           ccfe74d8e1320e9f
  */
-var FLOWGEOM_SOURCE_HASH = "450983059b108df1";
-var FLOWGEOM_SOURCE_HASHES = {"DrawFlows.js:FULL_ARROW_CURVATURE": "189c11cd31e94b3e", "DrawFlows.js:NYT_STYLE": "e0f30520c8e6cdaa", "DrawFlows.js:NYT_DEFAULT_COLOR": "4dfd5579e32ef8ba", "DrawFlows.js:NYT_DEFAULT_COLOR_DARK": "c13e7ae33556cc97", "DrawFlows.js:FLOW_SYMBOLOGY_DEFAULTS": "8bc59f003d8b5715", "DrawFlows.js:FLOW_SYMBOLOGY": "44e537a36f5b1254", "DrawFlows.js:flowFrame": "21f854755c2d7fcc", "DrawFlows.js:fpt": "f0e580aee6475b0f", "DrawFlows.js:lerpPt": "cf690767ddf56a37", "DrawFlows.js:ptStr": "7ee75c54afc683bb", "DrawFlows.js:halfArrowHead": "45d5a0a2197694cd", "DrawFlows.js:pushFlowFigurePoints": "f0f02893c06835bf", "DrawFlows.js:curveControls": "621c984e5ed6be30", "DrawFlows.js:drawCurve": "eb14024bab89d86f", "DrawFlows.js:drawStraightWithArrow": "7397559aa69b76d8", "DrawFlows.js:drawTapered": "cda947981aa5b709", "DrawFlows.js:drawTearDrop": "fde21965920207a1", "DrawFlows.js:drawFullArrow": "ec3b415d0edbd4f3", "DrawFlows.js:fullArrowHead": "097a0f644eec9966", "DrawFlows.js:polylineFlowShape": "404bdbdb2651a9f7", "DrawFlows.js:nytPathFor": "570c8d51ebb18d35", "DrawFlows.js:drawArc": "ba3ec2ee6872b226", "DrawFlows.js:getFlowWidthRange": "1005732a1ed477de", "FlowBundling.js:key": "bb2e35a7bc1c9efe", "FlowBundling.js:trimPolyline": "243a263daea9bee4", "FlowBundling.js:offsetPolyline": "d47db7d71d31c84b", "FlowBundling.js:bundledPath": "c5a94833ae18ff27", "BaseMapInit.js:EXTRA_PROJECTIONS": "1b8b0b370339faa4", "BaseMapInit.js:registerProjection": "0bc29a208d4c943e", "BaseMapInit.js:switchToExtraProjection": "dc7ac8d7e1abc92b", "BaseMapInit.js:switchMapProjection": "ccfe74d8e1320e9f"};
+var FLOWGEOM_SOURCE_HASH = "fab4a80a6ff96a60";
+var FLOWGEOM_SOURCE_HASHES = {"DrawFlows.js:FULL_ARROW_CURVATURE": "189c11cd31e94b3e", "DrawFlows.js:NYT_STYLE": "e0f30520c8e6cdaa", "DrawFlows.js:SWEPT_STYLE": "46850e6241b8f746", "DrawFlows.js:NYT_DEFAULT_COLOR": "4dfd5579e32ef8ba", "DrawFlows.js:NYT_DEFAULT_COLOR_DARK": "c13e7ae33556cc97", "DrawFlows.js:FLOW_SYMBOLOGY_DEFAULTS": "8bc59f003d8b5715", "DrawFlows.js:FLOW_SYMBOLOGY": "44e537a36f5b1254", "DrawFlows.js:flowFrame": "21f854755c2d7fcc", "DrawFlows.js:fpt": "f0e580aee6475b0f", "DrawFlows.js:lerpPt": "cf690767ddf56a37", "DrawFlows.js:ptStr": "7ee75c54afc683bb", "DrawFlows.js:halfArrowHead": "45d5a0a2197694cd", "DrawFlows.js:pushFlowFigurePoints": "f0f02893c06835bf", "DrawFlows.js:curveControls": "621c984e5ed6be30", "DrawFlows.js:drawCurve": "eb14024bab89d86f", "DrawFlows.js:drawStraightWithArrow": "7397559aa69b76d8", "DrawFlows.js:drawTapered": "cda947981aa5b709", "DrawFlows.js:drawTearDrop": "fde21965920207a1", "DrawFlows.js:drawFullArrow": "056920485ddc830e", "DrawFlows.js:fullArrowHead": "097a0f644eec9966", "DrawFlows.js:polylineFlowShape": "5f9e72ca4b9ae62f", "DrawFlows.js:nytPathFor": "570c8d51ebb18d35", "DrawFlows.js:fullStyleOptions": "a958b05e8baeca9a", "DrawFlows.js:drawArc": "ba3ec2ee6872b226", "DrawFlows.js:getFlowWidthRange": "1005732a1ed477de", "FlowBundling.js:key": "bb2e35a7bc1c9efe", "FlowBundling.js:trimPolyline": "243a263daea9bee4", "FlowBundling.js:offsetPolyline": "d47db7d71d31c84b", "FlowBundling.js:bundledPath": "7e04321f472f8500", "BaseMapInit.js:EXTRA_PROJECTIONS": "1b8b0b370339faa4", "BaseMapInit.js:registerProjection": "0bc29a208d4c943e", "BaseMapInit.js:switchToExtraProjection": "dc7ac8d7e1abc92b", "BaseMapInit.js:switchMapProjection": "ccfe74d8e1320e9f"};
 
 // Factory: each map gets its own FLOW_SYMBOLOGY (several maps can share a page).
 function createFlowGeom() {
@@ -50,6 +52,8 @@ function createFlowGeom() {
 	var FULL_ARROW_CURVATURE = 0.18;
 	// --- DrawFlows.js:NYT_STYLE
 	var NYT_STYLE = { curvature: 0.22, taper: 0.12, headHalf: 1.35, headLen: 2.1, endGap: 3 };
+	// --- DrawFlows.js:SWEPT_STYLE
+	var SWEPT_STYLE = { curvature: 0.45, taper: 0.06, taperPower: 0.5, headHalf: 1.2, headLen: 1.9, barb: 0.4, endGap: 2 };
 	// --- DrawFlows.js:NYT_DEFAULT_COLOR
 	var NYT_DEFAULT_COLOR = "#1e3a8a";
 	// --- DrawFlows.js:NYT_DEFAULT_COLOR_DARK
@@ -197,7 +201,7 @@ function createFlowGeom() {
 		}
 		return polylineFlowShape(pts, w, {
 			kind: "full", taper: taper, steps: (curvature || taper !== 1) ? 24 : 1,
-			headLen: opts.headLen, headHalf: opts.headHalf, sym: sym
+			headLen: opts.headLen, headHalf: opts.headHalf, barb: opts.barb, taperPower: opts.taperPower, sym: sym
 		});
 	}
 	// --- DrawFlows.js:fullArrowHead
@@ -233,10 +237,13 @@ function createFlowGeom() {
 			var left = [], right = [];
 			for (k = 0; k <= steps; k++) {
 				p = pointAt(baseLen * k / steps);
-				var hw = (w / 2) * (taper + (1 - taper) * (k / steps));   // tapered half-width
+				// tapered half-width; spec.taperPower < 1 reaches the full width sooner
+				var hw = (w / 2) * (taper + (1 - taper) * Math.pow(k / steps, spec.taperPower || 1));
 				left.push(P(p, hw)); right.push(P(p, -hw));
 			}
-			var b = pointAt(baseLen);
+			// spec.barb (Swept Full Arrow): the barbs sweep back along the line by this
+			// fraction of the head length, giving a notched, harpoon-like head.
+			var b = pointAt(Math.max(0, baseLen - (spec.barb || 0) * head.len));
 			d = "M" + left.join("L") + "L" + P(b, head.half) + "L" + r2(tip[0]) + "," + r2(tip[1]) + "L" + P(b, -head.half);
 			for (a = right.length - 1; a >= 0; a--) d += "L" + right[a];
 			return d + "Z";
@@ -257,6 +264,10 @@ function createFlowGeom() {
 	// --- DrawFlows.js:nytPathFor
 	function nytPathFor(x0, y0, x3, y3, width, r0, r3) {
 		return drawFullArrow(x0, y0, x3, y3, width, r0, r3, NYT_STYLE.curvature, NYT_STYLE);
+	}
+	// --- DrawFlows.js:fullStyleOptions
+	function fullStyleOptions(style) {
+		return style === "nyt" ? NYT_STYLE : style === "swept" ? SWEPT_STYLE : null;
 	}
 	// --- DrawFlows.js:drawArc
 	function drawArc(x1, y1, x2, y2) {
@@ -313,14 +324,14 @@ function createFlowGeom() {
 			var g = flowScreenGeometry(d);
 			if (!g) return null;
 			var style = flowMapSettings.flowStyleName, w = Math.max(+g.w || 0, 0.5);
-			var nyt = style === "nyt";
+			var so = fullStyleOptions(style);   // Tapered Fading Full Arrow / Swept Full Arrow shape options
 			var px = path.map(function(c) { var p = map.getPixelFromCoordinate(c); return p ? [p[0], p[1]] : [NaN, NaN]; });
-			var pts = trimPolyline(px, g.r0, g.r3 + (nyt ? NYT_STYLE.endGap : 0));
+			var pts = trimPolyline(px, g.r0, g.r3 + (so ? so.endGap : 0));
 			if (!pts) return null;
 			var kind = { curve: "half", strtHfArw: "half", tapered: "taper", tearDrop: "teardrop" }[style] || "full";
 			if (kind === "full") {
 				pts = offsetPolyline(pts, w / 2 + 1);   // keep opposite bundles apart
-				return polylineFlowShape(pts, w, nyt ? { kind: "full", taper: NYT_STYLE.taper, headLen: NYT_STYLE.headLen, headHalf: NYT_STYLE.headHalf }
+				return polylineFlowShape(pts, w, so ? { kind: "full", taper: so.taper, headLen: so.headLen, headHalf: so.headHalf, barb: so.barb, taperPower: so.taperPower }
 					: { kind: "full" });
 			}
 			return polylineFlowShape(offsetPolyline(pts, w * 0.05), w, { kind: kind });
@@ -338,6 +349,7 @@ function createFlowGeom() {
 			case "curveFull": return drawFullArrow(x0, y0, x3, y3, w, r0, r3, FULL_ARROW_CURVATURE);
 			case "strtFull": return drawFullArrow(x0, y0, x3, y3, w, r0, r3, 0);
 			case "nyt": return nytPathFor(x0, y0, x3, y3, w, r0, r3);
+			case "swept": return drawFullArrow(x0, y0, x3, y3, w, r0, r3, SWEPT_STYLE.curvature, SWEPT_STYLE);
 			case "Arc": case "arc": return drawArc(x0, y0, x3, y3);
 			case "straight": return "M" + x0 + "," + y0 + "L" + x3 + "," + y3;
 		}
@@ -351,6 +363,7 @@ function createFlowGeom() {
 	return {
 		FULL_ARROW_CURVATURE: FULL_ARROW_CURVATURE,
 		NYT_STYLE: NYT_STYLE,
+		SWEPT_STYLE: SWEPT_STYLE,
 		NYT_DEFAULT_COLOR: NYT_DEFAULT_COLOR,
 		NYT_DEFAULT_COLOR_DARK: NYT_DEFAULT_COLOR_DARK,
 		FLOW_SYMBOLOGY_DEFAULTS: FLOW_SYMBOLOGY_DEFAULTS,
@@ -370,6 +383,7 @@ function createFlowGeom() {
 		fullArrowHead: fullArrowHead,
 		polylineFlowShape: polylineFlowShape,
 		nytPathFor: nytPathFor,
+		fullStyleOptions: fullStyleOptions,
 		drawArc: drawArc,
 		getFlowWidthRange: getFlowWidthRange,
 		makeBundledPath: makeBundledPath,

@@ -26,6 +26,8 @@ def make_project(regions: bool = False, refs: bool = False) -> Project:
 
 @pytest.mark.parametrize("name, value", [
     ("TAF", "nyt"), ("taf", "nyt"), ("Tapered Fading Arc", "nyt"), ("tapered fading arc", "nyt"),
+    ("Tapered Fading Full Arrow", "nyt"), ("Tapered Fading F-Arrow", "nyt"), ("tapered fading f-arrow", "nyt"),
+    ("Swept Full Arrow", "swept"), ("Swept Arrow", "swept"), ("swept arrow", "swept"), ("SA", "swept"),
     ("CHA", "curve"), ("Curve Half Arrow", "curve"), ("SHA", "strtHfArw"), ("CFA", "curveFull"),
     ("SFA", "strtFull"), ("TD", "tearDrop"), ("nyt", "nyt"), ("curve", "curve"), ("Arc", "Arc"),
     ("unknown", "unknown"), (None, None),
@@ -35,9 +37,24 @@ def test_resolve_flow_style(name, value):
 
 
 def test_every_label_resolves_to_its_value():
+    from flowmapper_org.geometry import FLOW_STYLE_NAMES, FORMER_FLOW_STYLE_NAMES
     for value, label in FLOW_STYLES.items():
         assert resolve_flow_style(label) == value
         assert resolve_flow_style(value) == value
+        assert resolve_flow_style(FLOW_STYLE_NAMES[value]) == value
+    for name, value in FORMER_FLOW_STYLE_NAMES.items():
+        assert resolve_flow_style(name) == value
+    assert FLOW_STYLE_NAMES["nyt"] == "Tapered Fading Full Arrow" and FLOW_STYLES["nyt"] == "Tapered Fading F-Arrow"
+
+
+@pytest.mark.parametrize("name", ["Tapered Fading Arc", "Tapered Fading Full Arrow", "Swept Arrow", "Swept Full Arrow"])
+def test_former_and_new_names_in_settings_and_cli(name, tmp_path):
+    from flowmapper_org.cli import build_parser
+    p = make_project()
+    p.flow_settings["flowStyleName"] = name
+    assert p.flow_settings["flowStyleName"] == resolve_flow_style(name) in ("nyt", "swept")
+    a = build_parser().parse_args(["convert", "--nodes", "n.csv", "--flow-style", name])
+    assert a.flow_style == resolve_flow_style(name)
 
 
 def test_settings_store_flowmapper_value():

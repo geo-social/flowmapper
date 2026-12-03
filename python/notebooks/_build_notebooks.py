@@ -40,7 +40,7 @@ print("flowmapper.org", fm.__version__, "- mirrors FlowMapper.org", fm.FLOWMAPPE
 
 # ---------------------------------------------------------------------------------------------
 # The look used in these notebooks: figure-ground contrast.
-#   * flows are the figure: Tapered Fading Arc (TAF), dark colour ramps, full opacity;
+#   * flows are the figure: Tapered Fading Full Arrow (TAF), dark colour ramps, full opacity;
 #   * regions are the ground: their colours are kept but drawn pale (35 % opacity);
 #   * nodes are drawn on top of the flows, dark grey with a white outline.
 # figure_ground() only sets ordinary FlowMapper settings, so the projects still open on
@@ -228,7 +228,7 @@ print("node fields:", {k: base.node_settings[k] for k in ("id", "X", "Y")})
 print("flow fields:", {k: base.flow_settings[k] for k in ("origin", "destination", "volume")})'''),
     md("""
 Every setting starts at FlowMapper.org's default. With defaults the regions are not coloured yet,
-the flows are Tapered Fading Arcs in the default navy and the nodes are not sized. Below,
+the flows are Tapered Fading Full Arrows in the default navy and the nodes are not sized. Below,
 `contrast=False` draws exactly what FlowMapper.org would draw.
 """),
     code(r'''show(base, contrast=False)'''),
@@ -255,7 +255,7 @@ show(base)'''),
 | key | what it does | values |
 |---|---|---|
 | `origin`, `destination`, `volume` | the columns of the flow table | column names |
-| `flowStyleName` | flow symbol | `"TAF"` Tapered Fading Arc (stored as `"nyt"`), `"CHA"` Curve Half Arrow (`"curve"`), `"SHA"` Straight Half Arrow (`"strtHfArw"`) |
+| `flowStyleName` | flow symbol | `"TAF"` Tapered Fading Full Arrow (stored as `"nyt"`), `"CHA"` Curve Half Arrow (`"curve"`), `"SHA"` Straight Half Arrow (`"strtHfArw"`) |
 | `numTopFlows` | *Show top flows*: only the largest N flows are drawn | 1–1000 |
 | `cfMethod` | classification of flow volumes | `"Proportional"` (unclassed), `"Quantile"`, `"EqualInterval"`, `"NaturalBreak"`, `"ManualBreak"` |
 | `clsNum` | number of classes | 2–9 |
@@ -274,7 +274,7 @@ show(base)'''),
     md("### Flow style"),
     code(r'''
 compare_settings(base, {
-    "TAF - Tapered Fading Arc": {"flow_settings": {"flowStyleName": "TAF"}},
+    "TAF - Tapered Fading Full Arrow": {"flow_settings": {"flowStyleName": "TAF"}},
     "CHA - Curve Half Arrow":   {"flow_settings": {"flowStyleName": "CHA"}},
     "SHA - Straight Half Arrow": {"flow_settings": {"flowStyleName": "SHA"}},
 }, legend=False)'''),
@@ -441,7 +441,7 @@ These options change the picture only. They are never written to the project fil
 | `title`, `north_arrow`, `projection_label`, `scale_bar` | override the project's choice |
 | `dark` | dark mode |
 | `basemap` | `"auto"` = the project's online base map (needs `contextily` and a connection) |
-| `flow_contrast` | **Python only**: 0–1, makes Tapered Fading Arcs more opaque (default off = as FlowMapper.org) |
+| `flow_contrast` | **Python only**: 0–1, makes Tapered Fading Full Arrows more opaque (default off = as FlowMapper.org) |
 | `flow_halo` | **Python only**: white casing around flows: `True`, a colour, or `(colour, width_px)` |
 """),
     code(r'''
@@ -596,7 +596,7 @@ print("node fields :", {k: p.node_settings[k] for k in ("id", "X", "Y")})
 print("flow fields :", {k: p.flow_settings[k] for k in ("origin", "destination", "volume")})
 print("projection  :", p.basemap_settings["projection"])'''),
     md("""
-FlowMapper.org's defaults: Tapered Fading Arcs, proportional widths, top 100 flows, no region
+FlowMapper.org's defaults: Tapered Fading Full Arrows, proportional widths, top 100 flows, no region
 colours, unsized nodes.
 """),
     code(r'''show(p, contrast=False)'''),
@@ -615,7 +615,7 @@ rj.update(geoId="iso3", CSVId="iso3", value="gdp_per_capita_usd_2024")
 rs.update(ifMapRegionAttribute=True, attrSource="csv", cfMethod="Quantile", clsNum=5, clrScheme="Greens",
           legendTitle="GDP per capita (USD), 2024")'''),
     md("""
-**Flows**: Tapered Fading Arc, natural breaks, a dark navy ramp, the 40 largest flows.
+**Flows**: Tapered Fading Full Arrow, natural breaks, a dark navy ramp, the 40 largest flows.
 **Nodes**: sized by in-flow (refugees received), calculated from the flows.
 `figure_ground()` sets the opacity, outlines and drawing order.
 """),
@@ -721,7 +721,7 @@ NB["03_flow_styles_and_classification.ipynb"] = [
     md("""
 # 3. Flow styles, classification, colours and projections
 
-FlowMapper's three main flow styles, Tapered Fading Arc (**TAF**), Curve Half Arrow (**CHA**) and
+FlowMapper's three main flow styles, Tapered Fading Full Arrow (**TAF**), Curve Half Arrow (**CHA**) and
 Straight Half Arrow (**SHA**), with their shape options, classification methods, colour ramps,
 projections and dark mode. Data: banana trade in South America (22 flows) and family-tree
 migration between U.S. states, 1887–1924 (2,326 flows).
@@ -746,7 +746,7 @@ from flowmapper_org.geometry import FLOW_STYLE_ALIASES
 file stores FlowMapper's values (`"nyt"`, `"curve"`, `"strtHfArw"`).
 """),
     code(r'''
-styles = {"TAF": "Tapered Fading Arc", "CHA": "Curve Half Arrow", "SHA": "Straight Half Arrow"}
+styles = {"TAF": "Tapered Fading Full Arrow", "CHA": "Curve Half Arrow", "SHA": "Straight Half Arrow"}
 compare_settings(bananas, {f"{label} ({k})": {"flow_settings": {"flowStyleName": k}} for k, label in styles.items()},
                  width=600, height=700, legend=False)
 compare_settings(family, {f"{label} ({k})": {"flow_settings": {"flowStyleName": k}} for k, label in styles.items()},

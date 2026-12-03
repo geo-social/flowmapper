@@ -9,7 +9,7 @@ into (``element``), the element type (``kind``) and its out-of-the-box value in
 ``index.html`` (``default``).
 """
 
-SOURCE_HASH = 'bff839dc0327dac4'
+SOURCE_HASH = 'd5a50b8ea7f41dda'
 
 SCHEMA = {
     "onlineBaseMapSettings": {
@@ -480,7 +480,8 @@ SCHEMA = {
                 "tapered",
                 "tearDrop",
                 "curveFull",
-                "strtFull"
+                "strtFull",
+                "swept"
             ]
         },
         "cfMethod": {

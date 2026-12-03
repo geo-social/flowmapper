@@ -64,7 +64,8 @@ def app_script_order() -> list[str]:
     """Application scripts in the order ``index.html`` loads them."""
     html = (webapp_dir() / "index.html").read_text(encoding="utf-8", errors="replace")
     out = []
-    for m in re.finditer(r'<script[^>]*src="assets/js/([^"]+)"', html):
+    # (index.html adds a cache-busting "?v=X.Y" to every script since web 2.3)
+    for m in re.finditer(r'<script[^>]*src="assets/js/([^"?]+)(?:\?[^"]*)?"', html):
         name = m.group(1)
         if not name.startswith("support/"):
             out.append(name)

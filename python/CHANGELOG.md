@@ -3,6 +3,110 @@
 All notable changes to the `flowmapper.org` Python package (import `flowmapper_org`; called `flowmapper`
 before 0.3.0). Each release names the FlowMapper.org version it mirrors (`FLOWMAPPER_WEB_VERSION`).
 
+## 0.5.0 — 2026-12-02 (mirrors FlowMapper.org 2.3)
+
+- **Flow style names follow FlowMapper.org 2.3:** `"nyt"` is now the **Tapered Fading Full Arrow**
+  (menu label "Tapered Fading F-Arrow", `geometry.FLOW_STYLES`; full names in the new
+  `geometry.FLOW_STYLE_NAMES`), formerly "Tapered Fading Arc"; the new `"swept"` style is the **Swept
+  Full Arrow**. Stored values are unchanged. The former names "Tapered Fading Arc" and "Swept Arrow"
+  are still accepted wherever a style name is (`flowStyleName`, `flow_style=`, CLI `--flow-style`;
+  `geometry.FORMER_FLOW_STYLE_NAMES`), as are `"TAF"` and `"SA"`. Sources: the Tapered Fading Full
+  Arrow follows the New York Times map by Gregor Aisch and Josh Keller, "How Gun Traffickers Get Around
+  State Gun Laws" (*The New York Times*, 2015); the Swept Full Arrow follows the hand-drawn migration
+  maps in Poncet & Zhu (2005), *China Perspectives* 62, figs 9–10.
+
+- **Swept Full Arrow flow style** (`flowStyleName` `"swept"`, label "Swept Full Arrow", short name `"SA"`), new in
+  FlowMapper.org 2.3: a strongly bowed arc to the right of travel (curvature 0.45) whose width grows
+  quickly from a hairline (`taper` 0.06, `taperPower` 0.5) to a two-sided arrowhead with swept-back
+  barbs (`barb` 0.4 of the head length: a notched head), stopping 2 px short of the destination node.
+  Plain class colour, normal outline and fill opacity (no gradient, unlike the Tapered Fading Full Arrow).
+  `geometry.SWEPT_STYLE`, `swept_path_for` (`pathstyle_swept`), `full_style_options`
+  (`fullStyleOptions`); `polyline_flow_shape` kind `"full"` takes `taperPower` and `barb` (without them
+  the outline is unchanged); the legend symbol (curvature 0.2), edge bundling (`bundled_flow_path_d`
+  uses the style's end gap and shape options), the vectorised renderer outlines (`render.fastgeom`),
+  the interactive widget (regenerated `flowgeom.js`), the CLI `--flow-style swept` and the schema
+  (`flowStyleName` enum) all support it. Parity tests against the live JS: the `pathstyle_swept` entry
+  point, several widths and curvatures, symbology sliders, random `barb`/`taperPower` specs, the legend
+  symbols and bundled paths.
+- **Extract data files tool** (FlowMapper.org 2.3 *File › Project › Extract data files…*, spec
+  "Extract data files tool" in `docs/PROJECT_FILES.md`): `flowmapper_org.extract_project(path,
+  folder=None, *, on_exists="error"|"replace"|"rename")` and CLI `flowmapper-org extract PROJECT.json
+  [--out DIR] [--on-exists ...]` convert a project *file* into `<stem>_flows.csv` …
+  `<stem>_references.geojson` plus a linked project `<stem>_linked.json` (default folder: the project
+  file's; the file itself is never changed). Tables pass through `normalize_project_data` on a copy;
+  links the file already has are kept unchanged (hybrid); the linked project copies the settings
+  blocks unchanged, header `formatVersion` 2 / `projectType` "linked" / `appVersion` / today's date,
+  `projectName` (the file's, or `<stem>` when empty or "test project"), keys in `TOP_ORDER` then the
+  file's other keys in their original order, written like `JSON.stringify(obj, null, 2)`. Returns an
+  `ExtractResult` (`project_file`, `data_files`, `written`, `kept`, `notes`, `stem`, `project`).
+  Ports of `planFileExtraction`, `extractionFile`, `fileExtractionFiles`, `fileExtractionNames`,
+  `linkedProjectFromFile` in `flowmapper_org.extract`. Parity: the 15 FlowMapper sample projects give
+  byte-identical data files, `dataSources` entries and linked-project JSON text in V8 and Python.
+- `data.js_json_stringify(value, indent=None)` takes an indent (`JSON.stringify(v, null, indent)`).
+- Extracted CSV fingerprints (`rows`, `columns`) are now what FlowMapper's CSV reader reads back from
+  the written text, as in `ProjectFiles.js:extractionFile` (also for `link()` / `save(extract=True)`).
+
+## 0.4.0 — 2026-12-01 (mirrors FlowMapper.org 2.2)
+
+- **Self-contained and linked projects** (project file format 2, shared with FlowMapper.org 2.2;
+  specification `docs/PROJECT_FILES.md` in the FlowMapper repository). A *linked project* stores the
+  settings and the names of the data files (`dataSources`) instead of a copy of the data; the files are
+  read again on loading. New top-level keys after `date`: `formatVersion` (2), `projectType`
+  (`"self-contained"` / `"linked"`), `appVersion` (`"python-0.4.0"`), `dataSources`; `TOP_ORDER` updated.
+  - `Project.load(path, search=None, missing="warn")` resolves linked files (saved relative path, bare
+    name next to the project, case-insensitive search below its folder with a notice when ambiguous,
+    then the `search` folders; shapefile sets by their `.shp` and siblings, a missing `.dbf` leaves the
+    regions out, a missing `.prj` is a notice). Missing files never stop loading: `p.missing_sources`,
+    `p.load_notices` ("Flows are not shown: flows.csv was not found next to the project file.");
+    `missing="error"` raises the new `MissingDataError` listing every missing file. Changed files are
+    reported from their fingerprints ("flows.csv has changed since the project was saved (1,520 → 1,604
+    rows).", removed columns used by the settings). A resolved linked project equals the same project
+    with the data embedded. `project_dir=` for dicts and JSON text.
+  - `p.sources` (same shape as `dataSources`, absolute paths), `p.project_dir`, `p.project_type`,
+    `p.format_version`, `p.source_status`, `p.save_notices`. `Project.from_data` records a source with
+    fingerprints (size, modified, rows, columns, features) for every dataset given as a path, a built-in
+    region id (`regions="us-states"` → `{"library": "us-states"}`), and takes `references=`.
+  - `p.save(path, data="embedded" | "linked")`: relative paths with forward slashes (absolute, with a
+    notice, across drives); in a linked save, tables without a file (DataFrames, tool output) or changed
+    in Python since they were read are embedded and listed in `p.save_notices`.
+  - `p.relink(key_or_filename, new_path)`, `p.embed()`.
+  - **Extracting data files** (spec section "Extracting data files", same as FlowMapper.org's *Extract
+    data files…*): `p.link(folder, write_tables=True, prefix=None, on_exists="error")` and
+    `p.save(path, data="linked", extract=True, on_exists=...)` write the datasets without a data file
+    flat as `<stem>_flows.csv`, `<stem>_nodes.csv`, `<stem>_region_attributes.csv`,
+    `<stem>_regions.geojson`, `<stem>_references.geojson` (`<stem>`: the stem of the saved project file,
+    or for `link()` the project name via `project_file_stem`, a port of `projectStem`: "My map:
+    2022/23?" → `My_map_202223`; an unnamed project or "test project" → `FlowMapper_project`, as on the
+    web site). Checked against the web app's extraction of all 15 example projects: 67 of 67 data files
+    byte-identical. Existing `<stem>.json` / data files are never overwritten silently:
+    `on_exists="error"` (`FileExistsError` naming them), `"replace"`, `"rename"` (next free `<stem>_N`
+    for the project and all its files; `save` returns the new path). Bytes as the web app writes them:
+    new `data.csv_format` (port of `d3.csvFormat`, JavaScript key order) plus `\n` after every row,
+    new `data.js_json_stringify` (compact `JSON.stringify`, JavaScript number formatting) without
+    `__fm_id`; parity tests against d3, `JSON.stringify`, `tableToCSV`, `featuresToGeoJSON` and
+    `projectStem`. `p.extract_stem`, `p.extracted_files`.
+  - Project files saved before 2.2 load as self-contained projects and, without data sources, are
+    written back unchanged (no new keys); `embed()` or a linked save gives them the format-2 header.
+    A file with a newer `formatVersion` loads with the notice "This project was saved by a newer
+    FlowMapper (format N)."
+  - New module `flowmapper_org.linked` (lookup, fingerprints, notices), ported from the web app's
+    `ProjectFiles.js` / `DataFiles.js` (`JS:` references; parity tests for `fingerprintChanges`, `isoTime`).
+    Notices use the web app's wording (`DATA_INFO` effects such as "Nodes and flows are not shown",
+    the used-column check of `SETTING_FIELDS`, the newer-format note). As on the web site, a
+    self-contained save leaves out a linked dataset that was not loaded (with a save notice), and
+    `dataSources` lists only file/library sources.
+  - `community.build_region_project` (`buildRegionProject`): the region project is self-contained and
+    has no `dataSources`. The "not a project file" message matches `loadProjectObject`.
+  - Sync with FlowMapper.org 2.2 (2026-12-01): schema regenerated; the CSV/GeoJSON/reference parsers
+    only gained the web app's `quiet` collector (no behaviour change for Python); 83 new JS functions
+    classified (ported / covered / ui-only), no `todo` left.
+  - CLI: `convert --linked` (and `--references`, built-in region ids for `--regions`); new
+    `bundle in.json -o out.json --embed | --link [--on-exists error|replace|rename] [--no-extract]
+    [--data-dir DIR]` (`--link` extracts the tables without a file next to `out.json`, named after it;
+    `--data-dir` only moves them to another folder); new `check in.json [--search DIR]`
+    (found / missing / changed, exit code 1 when a file is missing); `info` lists the data sources,
+    missing files and load notices (`--search`).
+
 ## 0.3.0 — 2026-11-26 (mirrors FlowMapper.org 2.1)
 
 - **Renamed** (breaking): the PyPI name `flowmapper` belongs to an unrelated project. The distribution is

@@ -9,7 +9,7 @@ axes whose data coordinates are those pixels (see :mod:`flowmapper_org.render._s
 * flows: ``DrawFlows.js:drawFlows`` - the top flows in drawing order (smallest
   first), outlines from :func:`flowmapper_org.geometry.flow_path`, fills from
   :func:`flowmapper_org.classify.flow_styles` (colours, LinGrad and Tapered Fading
-  Arc gradients), outline stroke, fill opacity, edge bundling
+  Full Arrow gradients), outline stroke, fill opacity, edge bundling
   (``FlowBundling.js``);
 * nodes: ``DrawPoints.js`` / ``NodeCategories.js`` circles (only the nodes the
   displayed flows use, unless *show nodes without flows*);
@@ -532,7 +532,7 @@ def draw_flows(ax, flows: Sequence[FlowGeometry], fstyles: K.FlowStyles, zorder:
 
     Solid fills: one path per flow (the :func:`flowmapper_org.geometry.flow_path`
     outline) with its fill colour and the outline stroke. Gradient fills (LinGrad,
-    Tapered Fading Arc): the flow's gradient bands (see :func:`gradient_bands`)
+    Tapered Fading Full Arrow): the flow's gradient bands (see :func:`gradient_bands`)
     followed by the outline path without fill, which carries the stroke; with
     ``gradient="image"`` an image clipped to the outline is drawn instead of bands
     (one extra artist per flow - slower).

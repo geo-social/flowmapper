@@ -9,16 +9,17 @@ here.
 >>> fm.node_measures(p.flows, "origin", "destination", "volume")  # doctest: +SKIP
 >>> fm.render_map(p).save("map.png")                          # doctest: +SKIP
 >>> p.save("projectfile.json")   # open on FlowMapper.org     # doctest: +SKIP
+>>> p.save("linked.json", data="linked")   # linked project   # doctest: +SKIP
 
 Submodules: ``project``, ``data``, ``colors``, ``classify``, ``measures``,
-``tools``, ``community``, ``shapefile``, ``regions``, ``geometry``,
+``tools``, ``community``, ``shapefile``, ``regions``, ``linked``, ``geometry``,
 ``projections``, ``render``.
 """
 from importlib import import_module as _import_module
 
 from ._version import FLOWMAPPER_WEB_VERSION, __version__
 from .data import read_csv
-from .project import Project, ProjectFormatError, Settings, load_project
+from .project import MissingDataError, Project, ProjectFormatError, Settings, load_project
 
 # Public names provided lazily (submodule, attribute), so that importing the
 # package stays fast and optional heavy parts load only when used.
@@ -44,9 +45,10 @@ _LAZY = {
     "get_projection": ("projections", "get_projection"),
     "render_map": ("render", "render"),
     "save_map": ("render", "save_map"),
+    "extract_project": ("extract", "extract_project"),
 }
 _SUBMODULES = {"project", "data", "colors", "classify", "measures", "tools", "community", "shapefile",
-               "regions", "geometry", "projections", "render", "cli"}
+               "regions", "linked", "geometry", "projections", "render", "cli", "extract"}
 
 
 def __getattr__(name):
@@ -64,5 +66,5 @@ def __dir__():
     return sorted(set(globals()) | set(_LAZY) | _SUBMODULES)
 
 
-__all__ = ["Project", "ProjectFormatError", "Settings", "load_project", "read_csv",
+__all__ = ["Project", "ProjectFormatError", "MissingDataError", "Settings", "load_project", "read_csv",
            "__version__", "FLOWMAPPER_WEB_VERSION", *_LAZY]

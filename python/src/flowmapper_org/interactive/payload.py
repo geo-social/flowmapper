@@ -107,7 +107,7 @@ def apply_options(project, options: Dict[str, Any]):
             v = G.resolve_flow_style(v)
             if v not in G.FLOW_STYLES and v not in G.LEGACY_FLOW_STYLES:
                 raise ValueError(f"unknown flow style {v!r}; valid: {', '.join(G.FLOW_STYLES)} "
-                                 f"(or TAF, CHA, SHA, CFA, SFA, TD)")
+                                 f"(or TAF, CHA, SHA, CFA, SFA, TD, SA, or a style name)")
         getattr(p, attr)[sk] = v
     if unknown:
         raise TypeError(f"unknown option(s) {', '.join(map(repr, unknown))}. View options: "
@@ -225,7 +225,7 @@ def _legend(lg: Optional[K.Legend], sym: Dict[str, float]) -> Optional[dict]:
     if lg.shape == "flow":
         widths = [e.size if e.size is not None else 1 for e in lg.entries]
         out["symbols"] = G.build_legend_flow_symbols_range(lg.flow_style or "", widths, sym)
-        out["symbol_span"] = 34 if lg.flow_style == "nyt" else 30
+        out["symbol_span"] = 34 if lg.flow_style in ("nyt", "swept") else 30
     return out
 
 

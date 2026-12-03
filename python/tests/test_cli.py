@@ -174,6 +174,103 @@ def test_project_info_no_data():
     assert info["layers"] == {}
 
 
+def test_convert_linked_bundle_info_check(csvs, capsys):
+    d = csvs["dir"]
+    out = d / "linked.json"
+    assert main(["convert", "--nodes", str(csvs["nodes"]), "--flows", str(csvs["flows"]), "--regions",
+                 str(csvs["regions"]), "--region-table", str(csvs["table"]), "--linked", "-o", str(out)]) == 0
+    assert "Project (linked) written" in capsys.readouterr().out
+    raw = json.loads(out.read_text(encoding="utf-8"))
+    assert raw["projectType"] == "linked" and "flowData" not in raw
+    assert raw["dataSources"]["flowData"]["file"] == "flows.csv"
+    assert raw["dataSources"]["selfDesignedBaseMapData"]["file"] == "regions.geojson"
+    # info lists the sources
+    assert main(["info", str(out)]) == 0
+    txt = capsys.readouterr().out
+    assert "linked project" in txt and "flow table: flows.csv [found]" in txt and "flows: 56" in txt
+    # check: all found
+    assert main(["check", str(out)]) == 0
+    assert "found" in capsys.readouterr().out
+    # bundle --embed: self-contained copy
+    emb = d / "bundled.json"
+    assert main(["bundle", str(out), "-o", str(emb), "--embed"]) == 0
+    capsys.readouterr()
+    braw = json.loads(emb.read_text(encoding="utf-8"))
+    assert braw["projectType"] == "self-contained" and len(braw["flowData"]) == 56
+    assert Project.load(emb).to_dict() == Project.load(out).to_dict()
+    # missing file: info reports it, check exits 1, bundle --embed fails
+    moved = d.parent / (d.name + "_moved")            # outside the project folder (subfolders are searched)
+    moved.mkdir()
+    csvs["flows"].rename(moved / "flows.csv")
+    assert main(["info", str(out)]) == 0
+    txt = capsys.readouterr().out
+    assert "Missing: flows.csv" in txt and "Flows are not shown: flows.csv was not found" in txt
+    assert main(["info", str(out), "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["missing"] == ["flows.csv"]
+    assert main(["check", str(out)]) == 1
+    assert "missing" in capsys.readouterr().out
+    assert main(["check", str(out), "--search", str(moved)]) == 0
+    capsys.readouterr()
+    assert main(["check", str(out), "--json"]) == 1
+    rep = json.loads(capsys.readouterr().out)
+    assert {r["key"]: r["status"] for r in rep["sources"]}["flowData"] == "missing"
+    assert main(["bundle", str(out), "-o", str(d / "x.json"), "--embed"]) == 1
+    assert "flows.csv" in capsys.readouterr().err
+    # changed file
+    (moved / "flows.csv").rename(csvs["flows"])
+    with open(csvs["flows"], "a", encoding="utf-8", newline="") as fh:
+        fh.write("Extra,Other,1\n")
+    assert main(["check", str(out)]) == 0
+    txt = capsys.readouterr().out
+    assert "changed" in txt and "56 → 57 rows" in txt
+
+
+def test_bundle_link_extracts_next_to_project(tmp_path, capsys):
+    proj = tmp_path / "p.json"
+    make_project().save(proj)                          # built from DataFrames: no data files
+    out = tmp_path / "out" / "study.json"
+    out.parent.mkdir()
+    assert main(["bundle", str(proj), "-o", str(out), "--link"]) == 0
+    txt = capsys.readouterr().out
+    assert "Data written to" in txt and "study_flows.csv" in txt
+    raw = json.loads(out.read_text(encoding="utf-8"))
+    assert raw["projectType"] == "linked" and "flowData" not in raw and "pointData" not in raw
+    assert raw["dataSources"]["flowData"]["file"] == "study_flows.csv"
+    assert raw["dataSources"]["pointData"]["file"] == "study_nodes.csv"
+    assert Project.load(out).to_dict()["flowData"] == Project.load(proj).to_dict()["flowData"]
+    # existing files: error (exit 1, nothing overwritten), replace, rename
+    assert main(["bundle", str(proj), "-o", str(out), "--link"]) == 1
+    assert "already exist" in capsys.readouterr().err
+    assert main(["bundle", str(proj), "-o", str(out), "--link", "--on-exists", "replace"]) == 0
+    assert "study.json" in capsys.readouterr().out
+    assert main(["bundle", str(proj), "-o", str(out), "--link", "--on-exists", "rename"]) == 0
+    assert "study_2.json" in capsys.readouterr().out
+    assert (out.parent / "study_2_flows.csv").exists()
+    assert main(["bundle", str(proj), "-o", str(out), "--link", "--on-exists", "rename"]) == 0
+    assert (out.parent / "study_3.json").exists() and (out.parent / "study_3_nodes.csv").exists()
+    capsys.readouterr()
+    # --data-dir: the data files elsewhere, still named after the project file
+    out4 = tmp_path / "x" / "elsewhere.json"
+    out4.parent.mkdir()
+    assert main(["bundle", str(proj), "-o", str(out4), "--link", "--data-dir", str(tmp_path / "x" / "data")]) == 0
+    raw4 = json.loads(out4.read_text(encoding="utf-8"))
+    assert raw4["dataSources"]["flowData"]["file"] == "data/elsewhere_flows.csv"
+    # --no-extract: tables without a file stay inside (hybrid) with a notice
+    capsys.readouterr()
+    out2 = tmp_path / "hybrid.json"
+    assert main(["bundle", str(proj), "-o", str(out2), "--link", "--no-extract"]) == 0
+    assert "stored inside the project file" in capsys.readouterr().err
+    raw2 = json.loads(out2.read_text(encoding="utf-8"))
+    assert raw2["projectType"] == "linked" and "flowData" in raw2
+
+
+def test_check_self_contained(tmp_path, capsys):
+    proj = tmp_path / "p.json"
+    make_project().save(proj)
+    assert main(["check", str(proj)]) == 0
+    assert "no data sources" in capsys.readouterr().out
+
+
 @pytest.mark.realdata
 def test_cli_real_project(fm_data_dir, tmp_path, capsys):
     f = fm_data_dir / "familytree" / "childladder" / "historical" / "nbreaks7hb" / "project_files" / "1789_1819.json"

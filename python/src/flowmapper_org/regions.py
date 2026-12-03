@@ -823,7 +823,11 @@ def parse_reference_json(source: Union[str, dict], errors: Optional[list] = None
     if skipped > 0 and notices is not None:
         notices.append(f"{skipped} of {len(feats)} reference features are not points (or have no coordinates) "
                        "and are left out.")
-    return {"type": "FeatureCollection", "features": points}
+    # other top-level members (name, crs ...) are kept, so an extracted file reads back unchanged
+    out = {k: parsed[k] for k in js_object_keys(parsed)}
+    out["type"] = "FeatureCollection"
+    out["features"] = points
+    return out
 
 
 def reference_fields(refs: dict) -> List[str]:

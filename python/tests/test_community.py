@@ -423,9 +423,12 @@ def test_region_project_roundtrip(states, tmp_path):
     nodes, flows, polys = states
     base = Project.from_data(nodes, flows, regions=polys, **STATE_KW)
     base.flow_settings["cfMethod"] = "ManualBreak"
+    base.sources["flowData"] = {"file": "flows.csv", "format": "csv"}   # as if read from a file
     res = detect_communities(base, method="leiden")
     p = res.to_project()
     assert isinstance(p, Project)
+    d = p.to_dict()
+    assert "dataSources" not in d and d["projectType"] == "self-contained" and d["formatVersion"] == 2
     assert p.name == "Regions (Leiden)"
     assert len(p.nodes) == res.n_regions and len(p.flows) == len(res.region_flows)
     assert p.node_settings["id"] == "id" and p.node_settings["volume"] == "total_flow"

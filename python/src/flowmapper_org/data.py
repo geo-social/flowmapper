@@ -255,6 +255,129 @@ def to_csv_string(rows: Union[pd.DataFrame, Sequence[dict]], columns: Optional[S
     return buf.getvalue().rstrip("\n")
 
 
+def csv_format(rows: Union[pd.DataFrame, Sequence[dict]]) -> str:
+    """``d3.csvFormat(rows)`` (d3-dsv v2), byte for byte.
+
+    Columns are the keys of the first row, then keys first seen in later rows
+    (``inferColumns``); a cell is quoted only when it contains ``,``, ``"``,
+    ``\\n`` or ``\\r`` (quotes doubled); missing and null cells are empty; rows
+    are joined with ``\\n`` and there is no line end after the last row. Values
+    that are not strings are written as JavaScript's ``String(value)``.
+    """
+    from .tools._js import js_object_keys
+    recs = [{str(k): v for k, v in r.items()} for r in
+            (records(rows) if isinstance(rows, pd.DataFrame) else rows)]
+    cols: List[str] = []
+    seen: set = set()
+    for r in recs:                      # inferColumns: for (column in row), JS key order
+        for k in js_object_keys(r):
+            if k not in seen:
+                seen.add(k)
+                cols.append(k)
+    if isinstance(rows, pd.DataFrame) and not recs:
+        cols = [str(c) for c in rows.columns]
+    lines = [",".join(_d3_cell(c) for c in cols)]
+    for r in recs:
+        lines.append(",".join(_d3_cell(r.get(c)) for c in cols))
+    return "\n".join(lines)
+
+
+def _d3_cell(v: Any) -> str:
+    if v is None:
+        return ""
+    if isinstance(v, (bool, int, float)):
+        v = js_number_to_string(v)
+    elif not isinstance(v, str):
+        v = str(v)
+    if any(ch in v for ch in ',"\n\r'):
+        return '"' + v.replace('"', '""') + '"'
+    return v
+
+
+def js_json_stringify(value: Any, indent: Optional[int] = None) -> str:
+    """``JSON.stringify(value)`` (compact), or ``JSON.stringify(value, null, indent)``,
+    byte for byte for JSON data.
+
+    Numbers follow JavaScript (``5.0`` -> ``5``, ``1e-7`` -> ``1e-7``,
+    ``1e16`` -> ``10000000000000000``; NaN and Infinity -> ``null``); strings
+    escape ``"``, ``\\``, ``\\b \\f \\n \\r \\t`` and other control characters as
+    ``\\u00xx``; non-ASCII text is written as is. With ``indent`` (1-10 spaces),
+    members go on their own lines and keys are followed by ``": "``; empty
+    objects and arrays stay ``{}`` / ``[]``.
+    """
+    out: List[str] = []
+    gap = " " * max(0, min(10, int(indent))) if indent else ""
+    _stringify(value, out, gap, "")
+    return "".join(out)
+
+
+_JS_ESC = {'"': '\\"', "\\": "\\\\", "\b": "\\b", "\f": "\\f", "\n": "\\n", "\r": "\\r", "\t": "\\t"}
+_JS_ESC_RE = re.compile(r'["\\\x00-\x1f\ud800-\udfff]')
+
+
+def _js_str(s: str) -> str:
+    def esc(m):
+        ch = m.group(0)
+        return _JS_ESC.get(ch) or "\\u%04x" % ord(ch)
+    return '"' + _JS_ESC_RE.sub(esc, s) + '"'
+
+
+def _stringify(v: Any, out: List[str], gap: str = "", cur: str = "") -> None:
+    import numpy as np
+    if v is None:
+        out.append("null")
+    elif isinstance(v, (bool, np.bool_)):
+        out.append("true" if v else "false")
+    elif isinstance(v, (int, np.integer)):
+        v = int(v)
+        out.append(str(v) if abs(v) < 2 ** 53 else js_number_to_string(float(v)))
+    elif isinstance(v, (float, np.floating)):
+        v = float(v)
+        out.append("null" if (math.isnan(v) or math.isinf(v)) else js_number_to_string(v))
+    elif isinstance(v, str):
+        out.append(_js_str(v))
+    elif isinstance(v, dict):
+        from .tools._js import js_object_keys
+        keys = js_object_keys(v)   # array-index keys first, as JS objects
+        if gap and keys:
+            inner = cur + gap
+            out.append("{\n" + inner)
+            for i, k in enumerate(keys):
+                if i:
+                    out.append(",\n" + inner)
+                out.append(_js_str(str(k)))
+                out.append(": ")
+                _stringify(v[k], out, gap, inner)
+            out.append("\n" + cur + "}")
+            return
+        out.append("{")
+        for i, k in enumerate(keys):
+            if i:
+                out.append(",")
+            out.append(_js_str(str(k)))
+            out.append(":")
+            _stringify(v[k], out)
+        out.append("}")
+    elif isinstance(v, (list, tuple, np.ndarray)):
+        if gap and len(v):
+            inner = cur + gap
+            out.append("[\n" + inner)
+            for i, x in enumerate(v):
+                if i:
+                    out.append(",\n" + inner)
+                _stringify(x, out, gap, inner)
+            out.append("\n" + cur + "]")
+            return
+        out.append("[")
+        for i, x in enumerate(v):
+            if i:
+                out.append(",")
+            _stringify(x, out)
+        out.append("]")
+    else:
+        out.append(_js_str(str(v)))
+
+
 def _fmt_cell(v: Any) -> str:
     if v is None:
         return ""

@@ -41,7 +41,7 @@ of #7. The Python package was re-synced and now follows the fixed JavaScript; th
 
 | # | P | Behaviour | Where |
 |---|---|---|---|
-| 14 | M | Curve/Straight Full Arrow: the two-sided head is wider than the right-hand offset, so reciprocal flows' heads reach over the start of the opposite flow. Very wide, short Tapered Fading Arcs overlap slightly at the ends. | `DrawFlows.js` |
+| 14 | M | Curve/Straight Full Arrow: the two-sided head is wider than the right-hand offset, so reciprocal flows' heads reach over the start of the opposite flow. Very wide, short Tapered Fading Full Arrows overlap slightly at the ends. | `DrawFlows.js` |
 | 15 | L | Half-arrow curve outlines self-intersect when width < 2 px. | `DrawFlows.js:drawCurve` |
 | 16 | L | **Fixed (N-55, N-58).** ~~Bundling keeps flows with non-finite y (only x is checked); flows tiny relative to the frame become NaN and fall back to the unbundled style.~~ x and y are checked; only the flows on the map are bundled. (Flows tiny relative to the frame can still become NaN and fall back to the unbundled style.) | `FlowBundling.js:compute` |
 | 17 | L | `relativeFlowSize` returns 1 when numTopFlows is "0" or non-numeric. | `DrawFlows.js` |

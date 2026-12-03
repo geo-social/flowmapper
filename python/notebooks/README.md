@@ -20,7 +20,7 @@ flowmap.gl) to be readable; that is a TODO for FlowMapper.
 
 ## The look
 
-The notebooks use figure-ground contrast: Tapered Fading Arc (TAF) flows in dark colours at full
+The notebooks use figure-ground contrast: Tapered Fading Full Arrow (TAF) flows in dark colours at full
 opacity, pale regions (35 % opacity), and nodes sized by total flow and drawn on top of the flows.
 `figure_ground()` in each notebook's setup cell sets these with ordinary FlowMapper settings, so the
 projects still open on FlowMapper.org. `CONTRAST` adds two Python-only drawing options,

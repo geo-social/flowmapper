@@ -297,13 +297,13 @@ def render(project, *, width: float = 1200, height: float = 800, dpi: float = CS
     references : draw custom reference labels when the project has them.
     drawing_order_ : ``"flows"`` or ``"nodes"`` on top (default from the project).
     num_top_flows : override *Show top flows*.
-    gradient, gradient_bands : how LinGrad / Tapered Fading Arc gradients are
+    gradient, gradient_bands : how LinGrad / Tapered Fading Full Arrow gradients are
         emulated: ``"bands"`` (default; ``gradient_bands`` bands per flow in one
         collection) or ``"image"`` (one clipped image per flow).
     background : page colour (default white; dark mode: the app's dark background).
-    flow_contrast : Python-only emphasis of gradient flows (Tapered Fading Arc, LinGrad),
+    flow_contrast : Python-only emphasis of gradient flows (Tapered Fading Full Arrow, LinGrad),
         0 - 1 (default ``None`` = exactly as FlowMapper.org). FlowMapper's Tapered Fading
-        Arc fades from opacity 0.05-0.20 at the origin to 0.35-1.0 at the destination, so
+        Full Arrow fades from opacity 0.05-0.20 at the origin to 0.35-1.0 at the destination, so
         small flows are faint on a busy map. ``flow_contrast=c`` raises every stop's opacity
         ``a`` to ``a + (1 - a) * c`` at the destination end and ``a + (1 - a) * c / 2``
         elsewhere: the fade is kept, small flows stay visible. The flow legend follows.

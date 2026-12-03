@@ -642,4 +642,8 @@ def build_region_project(res: CommunityResult, base: Any = None):
     p["pointMapFileSettings"]["breakInput"] = ""
     p.pop("refData", None)
     p.setdefault("onlineBaseMapSettings", {})["ifUploadReferences"] = False
+    # the region layers are computed, not read from files: a self-contained project
+    p.pop("dataSources", None)
+    p.setdefault("formatVersion", 2)   # buildProjectObject always writes the format-2 header
+    p["projectType"] = "self-contained"
     return Project.from_dict(p)

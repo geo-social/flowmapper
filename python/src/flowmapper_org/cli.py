@@ -4,7 +4,10 @@
 
     flowmapper-org render projectfile.json -o map.png [--width 1200 --height 800 --dpi 96]
     flowmapper-org info projectfile.json
-    flowmapper-org convert --nodes nodes.csv --flows flows.csv [--regions states.geojson] -o projectfile.json
+    flowmapper-org convert --nodes nodes.csv --flows flows.csv [--regions states.geojson] [--linked] -o projectfile.json
+    flowmapper-org bundle projectfile.json -o out.json --embed | --link [--on-exists error|replace|rename]
+    flowmapper-org check projectfile.json [--search DIR ...]
+    flowmapper-org extract projectfile.json [--out DIR] [--on-exists error|replace|rename]
     flowmapper-org measures projectfile.json -o node_measures.csv
     flowmapper-org tools matrix-to-list matrix.csv -o flow_list.csv
     flowmapper-org tools coords-to-nodes flows_xy.csv --nodes-out nodes.csv --flows-out flows.csv
@@ -15,7 +18,9 @@
     flowmapper-org --version
 
 Every command mirrors a FlowMapper.org feature: ``render`` the map export,
-``convert`` loading files and saving a project, ``measures`` the node measures
+``convert`` loading files and saving a project, ``bundle`` *Save Project (data
+included)* / *Save Project (linked to data files)*, ``check`` the missing-files
+check of a linked project, ``extract`` *File > Project > Extract data files...*, ``measures`` the node measures
 calculated from flows, ``tools`` the Tools menu (with the same options as the
 web tools).
 """
@@ -46,9 +51,38 @@ def _write_frame(path: Optional[str], df) -> None:
     _write_text(path, to_csv_string(df))
 
 
-def _load(path: str):
+def _load(path: str, search: Optional[Sequence[str]] = None, missing: str = "warn"):
     from .project import Project
-    return Project.load(path)
+    return Project.load(path, search=search or None, missing=missing)
+
+
+def _flow_style_arg(v: str) -> str:
+    """``--flow-style``: FlowMapper's value, or a style name / short name (also the former names)."""
+    from .geometry import resolve_flow_style
+    return resolve_flow_style(v)
+
+
+def _print_notices(notes: Sequence[str], prefix: str = "Notice") -> None:
+    for n in notes:
+        print(f"{prefix}: {n}", file=sys.stderr)
+
+
+def source_report(p) -> List[dict]:
+    """One row per data source: key, dataset, file, status, path, notes (``info``/``check``)."""
+    from .linked import KEY_INFO, is_library, main_path
+    rows = []
+    for key, src in p.sources.items():
+        if not isinstance(src, dict):
+            continue
+        st = dict(p.source_status.get(key) or {})
+        name = (f"built-in region set {src['library']}" if is_library(src) else (main_path(src) or "?"))
+        status = st.get("status")
+        if status is None:
+            status = "missing" if any(k == key for k, _ in p.missing_sources) else "found"
+        rows.append({"key": key, "dataset": KEY_INFO.get(key, {}).get("what", key), "file": st.get("file") or name,
+                     "status": status, "path": st.get("path") or (None if is_library(src) else name),
+                     "notes": list(st.get("notes") or [])})
+    return rows
 
 
 # ---------------------------------------------------------------------------- render
@@ -100,6 +134,15 @@ def project_info(p) -> dict:
     from .measures import MapDataError, prepare_map_data
     from .projections import PROJECTIONS
     info: dict = {"name": p.name, "date": p.date, "layers": {}, "settings": {}, "notices": []}
+    info["project_type"] = p.project_type
+    if p.sources:
+        info["sources"] = source_report(p)
+    if p.missing_sources:
+        from .linked import is_library, main_path
+        info["missing"] = [(p.source_status.get(k) or {}).get("file") or main_path(s)
+                           or (f"built-in region set {s.get('library')}" if is_library(s) else k)
+                           for k, s in p.missing_sources]
+    info["notices"].extend(p.load_notices)
     feats = []
     if p.regions is not None:
         from .render.layers import region_features
@@ -152,12 +195,19 @@ def project_info(p) -> dict:
 
 
 def cmd_info(a: argparse.Namespace) -> int:
-    p = _load(a.project)
+    p = _load(a.project, a.search)
     info = project_info(p)
     if a.json:
         print(json.dumps(info, indent=2, default=str))
         return 0
-    print(f"Project: {info['name']} ({info['date']})")
+    print(f"Project: {info['name']} ({info['date']}), {info['project_type']} project")
+    if info.get("sources"):
+        print("Data sources:")
+        for r in info["sources"]:
+            where = f" -> {r['path']}" if r["path"] and r["status"] in ("found", "changed") else ""
+            print(f"  {r['dataset']}: {r['file']} [{r['status']}]{where}")
+    for f in info.get("missing", []):
+        print(f"Missing: {f}")
     print("Layers:")
     for k, v in info["layers"].items():
         cnt = v.get("rows", v.get("features"))
@@ -178,14 +228,11 @@ def cmd_info(a: argparse.Namespace) -> int:
 # ---------------------------------------------------------------------------- convert
 def cmd_convert(a: argparse.Namespace) -> int:
     from .project import Project
-    regions = None
-    if a.regions:
-        from .regions import read_regions
-        regions = read_regions(a.regions)
     p = Project.from_data(a.nodes, a.flows, node_id=a.id, x=a.x, y=a.y, node_value=a.node_value,
-                          origin=a.origin, destination=a.destination, volume=a.volume, regions=regions,
-                          region_table=a.region_table, name=a.name or "flowmapper project",
-                          guess_fields=not a.no_guess)
+                          origin=a.origin, destination=a.destination, volume=a.volume, regions=a.regions or None,
+                          region_table=a.region_table, references=a.references or None,
+                          name=a.name or "flowmapper project", guess_fields=not a.no_guess)
+    regions = p.regions
     if a.top_flows is not None:
         p.flow_settings["numTopFlows"] = a.top_flows
     if a.flow_style:
@@ -218,11 +265,85 @@ def cmd_convert(a: argparse.Namespace) -> int:
             print(f"Warning: could not guess the node {k} field; set it with --{k.lower()}.", file=sys.stderr)
     if p.flows is not None and not all(p.flow_settings.get(k) for k in ("origin", "destination", "volume")):
         print("Warning: could not guess all flow fields; set --origin/--destination/--volume.", file=sys.stderr)
-    out = p.save(a.output)
+    out = p.save(a.output, data="linked" if a.linked else "embedded")
+    _print_notices(p.save_notices)
     ns, fs = p.node_settings, p.flow_settings
-    print(f"Project written to {out} (nodes: id={ns.get('id')}, x={ns.get('X')}, y={ns.get('Y')}; "
+    kind = "linked" if a.linked else "self-contained"
+    print(f"Project ({kind}) written to {out} (nodes: id={ns.get('id')}, x={ns.get('X')}, y={ns.get('Y')}; "
           f"flows: origin={fs.get('origin')}, destination={fs.get('destination')}, volume={fs.get('volume')})")
     return 0
+
+
+# ---------------------------------------------------------------------------- bundle / check
+def cmd_bundle(a: argparse.Namespace) -> int:
+    """Re-save a project as self-contained (``--embed``) or linked (``--link``)."""
+    if a.embed:
+        p = _load(a.project, a.search, missing="error")
+        p.embed()
+        out = p.save(a.output, data="embedded")
+        _print_notices(p.save_notices)
+        print(f"Self-contained project written to {out}")
+        return 0
+    p = _load(a.project, a.search)
+    _print_notices(p.load_notices)
+    out = Path(a.output)
+    if a.no_extract:
+        p.link(out.parent, write_tables=False)
+        out = p.save(out, data="linked")
+    elif a.data_dir:
+        # data files in another folder, still named after the project file
+        name = out.name
+        stem = name[:-5] if name.lower().endswith(".json") else name
+        final, _ = p._extract(Path(a.data_dir), stem, a.on_exists, out.absolute().parent)
+        out = p.save(out.with_name(final + (name[len(stem):] or ".json")), data="linked")
+    else:
+        out = p.save(out, data="linked", extract=True, on_exists=a.on_exists)
+    for w in p.extracted_files:
+        print(f"Data written to {w}")
+    _print_notices(p.save_notices)
+    print(f"Linked project written to {out}")
+    return 0
+
+
+def cmd_extract(a: argparse.Namespace) -> int:
+    """Write the tables stored in a project file as data files plus ``<stem>_linked.json``."""
+    from .extract import extract_project
+    try:
+        r = extract_project(a.project, a.out, on_exists=a.on_exists)
+    except FileExistsError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return 1
+    _print_notices(r.notes)
+    if r.project_file is None:
+        return 0
+    for w in r.data_files:
+        print(f"Data written to {w}")
+    for k in r.kept:
+        print(f"Kept the link to the existing data file(s) of {k}")
+    print(f"Linked project written to {r.project_file}")
+    return 0
+
+
+def cmd_check(a: argparse.Namespace) -> int:
+    """Report found / missing / changed data files of a project (exit code 1 when any is missing)."""
+    p = _load(a.project, a.search)
+    rows = source_report(p)
+    if a.json:
+        print(json.dumps({"project_type": p.project_type, "sources": rows, "notices": p.load_notices},
+                         indent=2, default=str))
+    else:
+        print(f"{a.project}: {p.project_type} project")
+        if not rows:
+            print("  no data sources (all data are stored inside the project file)")
+        for r in rows:
+            where = f" -> {r['path']}" if r["path"] and r["status"] in ("found", "changed") else ""
+            print(f"  {r['status']:<10} {r['dataset']}: {r['file']}{where}")
+            for n in r["notes"]:
+                print(f"             {n}")
+        for n in p.load_notices:
+            if not any(n in r["notes"] for r in rows):
+                print(f"Notice: {n}")
+    return 1 if p.missing_sources else 0
 
 
 # ---------------------------------------------------------------------------- measures
@@ -367,13 +488,49 @@ def build_parser() -> argparse.ArgumentParser:
     i = sub.add_parser("info", help="layers, counts, key settings and notices of a project")
     i.add_argument("project")
     i.add_argument("--json", action="store_true")
+    i.add_argument("--search", action="append", metavar="DIR", help="extra folder to look in for linked data files")
     i.set_defaults(func=cmd_info)
+
+    b = sub.add_parser("bundle", help="re-save a project as self-contained (--embed) or linked (--link)")
+    b.add_argument("project")
+    b.add_argument("-o", "--output", required=True)
+    g = b.add_mutually_exclusive_group(required=True)
+    g.add_argument("--embed", action="store_true", help="store every dataset inside the project file")
+    g.add_argument("--link", action="store_true", help="store only the names of the data files")
+    b.add_argument("--on-exists", choices=["error", "replace", "rename"], default="error",
+                   help="with --link, when the project file or a data file to be written exists: stop (default), "
+                   "replace them, or save the whole set as <stem>_2, <stem>_3 ...")
+    b.add_argument("--no-extract", action="store_true", help="with --link: keep tables that have no data file "
+                   "inside the project file instead of writing <stem>_flows.csv etc. next to it")
+    b.add_argument("--data-dir", metavar="DIR", help="with --link: write the extracted data files into DIR instead "
+                   "of next to the project file (override; they are still named after the project file)")
+    b.add_argument("--search", action="append", metavar="DIR", help="extra folder to look in for linked data files")
+    b.set_defaults(func=cmd_bundle)
+
+    e = sub.add_parser("extract", help="write the tables stored in a project file as data files plus a linked "
+                       "project <stem>_linked.json (the project file is not changed)")
+    e.add_argument("project")
+    e.add_argument("--out", metavar="DIR", help="folder to write into (default: the project file's folder)")
+    e.add_argument("--on-exists", choices=["error", "replace", "rename"], default="error",
+                   help="when <stem>_linked.json or a data file exists: stop (default), replace them, or write the "
+                   "whole set as <stem>_2, <stem>_3 ...")
+    e.set_defaults(func=cmd_extract)
+
+    k = sub.add_parser("check", help="report found / missing / changed data files of a project")
+    k.add_argument("project")
+    k.add_argument("--search", action="append", metavar="DIR", help="extra folder to look in for linked data files")
+    k.add_argument("--json", action="store_true")
+    k.set_defaults(func=cmd_check)
 
     c = sub.add_parser("convert", help="build a project file from node/flow CSVs (+ regions)")
     c.add_argument("--nodes", required=True)
     c.add_argument("--flows")
-    c.add_argument("--regions", help="GeoJSON, TopoJSON or shapefile (.zip/.shp)")
+    c.add_argument("--regions", help="GeoJSON, TopoJSON or shapefile (.zip/.shp), or a built-in region set id "
+                   "(e.g. us-states)")
     c.add_argument("--region-table", help="attribute CSV joined to the regions")
+    c.add_argument("--references", help="reference-point GeoJSON (custom labels)")
+    c.add_argument("--linked", action="store_true", help="write a linked project (names of the data files, "
+                   "relative to the project file) instead of a self-contained one")
     c.add_argument("--region-csv-id")
     c.add_argument("--region-geo-id")
     c.add_argument("--region-value", help="field to map on the regions (choropleth)")
@@ -386,7 +543,9 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--volume")
     c.add_argument("--no-guess", action="store_true", help="do not guess missing field names")
     c.add_argument("--top-flows", type=float)
-    c.add_argument("--flow-style", choices=["nyt", "curve", "strtHfArw", "tapered", "tearDrop", "curveFull", "strtFull"])
+    c.add_argument("--flow-style", type=_flow_style_arg,
+                   choices=["nyt", "curve", "strtHfArw", "tapered", "tearDrop", "curveFull", "strtFull", "swept"],
+                   help="FlowMapper's value, or a style name / short name (\"Tapered Fading Full Arrow\", TAF, SA ...)")
     c.add_argument("--projection")
     c.add_argument("--title")
     c.add_argument("--name")
@@ -470,7 +629,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 2
     try:
         return int(a.func(a) or 0)
-    except (FileNotFoundError, ValueError, KeyError) as e:
+    except (FileNotFoundError, FileExistsError, ValueError, KeyError) as e:
         print(f"flowmapper-org: error: {e}", file=sys.stderr)
         return 1
 
