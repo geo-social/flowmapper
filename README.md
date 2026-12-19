@@ -31,6 +31,7 @@ The data used in the FlowMapper paper is published here, together with newer exa
 * [Family tree flows](Data/FamilyTree/): Family tree data movement from 1887-1924 within the U.S. (Koylu et al., 2020)
 * [Bikeshare flows](Data/Bikeshare): Bikeshare flows within Chicago from April 2021 (Divvy system data, 2021).
 * [Migration flows](Data/Migration): Internal Migration flows between 2005 and 2010 across various continents (WHO, 2015).
+* [U.S. internal migration](Data/Migration/US/internal_migration/): State-to-state and county-to-county migration flows for the United States, from the IRS (2011–12 to 2023–24) and the American Community Survey (state flows 2005–2024, county flows 2006–2010 to 2016–2020), with a linked FlowMapper project for each (IRS, 2026; U.S. Census Bureau, 2026).
 * [Refugee flows](Data/Refugees/): Refugees from Ukraine (2022–2024) and Syria (2015, 2024) by country of asylum, with population, GDP and percent foreign-born of every country (UNHCR, 2026; World Bank, 2026).
 * [Disaster migration](Data/DisasterMigration/): County-to-county migration before, during and after Hurricane Katrina (2004–2008) and the Camp Fire in Butte County, California (2017–2020) (IRS, 2026).
 

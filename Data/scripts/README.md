@@ -51,3 +51,19 @@ The script also needs the `flowmapper` Python package, which writes FlowMapper p
 previews. To add a new year (for example UNHCR end-of-2025 figures), download it, add the year to the
 `refugee_case(...)` calls at the bottom of the script, and run it again. To study another disaster, copy
 `camp_fire()` and change the county FIPS code and the IRS years.
+
+## `build_us_internal_migration.py` and `check_us_internal_migration.py`
+
+Build and check [Data/Migration/US/internal_migration](../Migration/US/internal_migration/): IRS and ACS
+state-to-state and county-to-county flows, node tables, state totals, four linked projects and their previews.
+All sources are public and need no login or API key. From the repository root:
+
+```bash
+pip install pandas python-calamine shapely flowmapper.org
+python Data/scripts/build_us_internal_migration.py C:\temp\us_migration_raw --download
+python Data/scripts/check_us_internal_migration.py
+```
+
+`--download` fetches the raw IRS CSV files, Census Excel tables and Gazetteer files (about 760 MB) into the
+folder first; leave it out to rebuild from files already there. The build stops if any of its checks against
+the published totals fail. To add a year, add it to `IRS_YEARS` or `ACS_STATE_FILES` at the top of the script.

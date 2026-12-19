@@ -1,0 +1,156 @@
+{
+  "projectName": "County-to-county migration, 2016-2020 (ACS 5-year)",
+  "date": "12/19/2026",
+  "formatVersion": 2,
+  "projectType": "linked",
+  "appVersion": "python-0.5.0",
+  "dataSources": {
+    "selfDesignedBaseMapData": {
+      "library": "us-states"
+    },
+    "pointData": {
+      "file": "nodes_counties.csv",
+      "format": "csv",
+      "size": 171301,
+      "rows": 3226,
+      "columns": [
+        "fips",
+        "name",
+        "state",
+        "lon",
+        "lat",
+        "gazetteer_years"
+      ],
+      "modified": "2026-12-19T20:21:59Z"
+    },
+    "flowData": {
+      "file": "flows_acs_county_2016_2020.csv",
+      "format": "csv",
+      "size": 4530553,
+      "rows": 254348,
+      "columns": [
+        "origin",
+        "destination",
+        "movers",
+        "moe"
+      ],
+      "modified": "2026-12-19T20:21:58Z"
+    }
+  },
+  "onlineBaseMapSettings": {
+    "baseMap": "esriLightGray",
+    "projection": "abEqAreaUS",
+    "ifDisplayReferences": false,
+    "baseMapOpacity": 100,
+    "ifAddTitle": true,
+    "title": "County-to-county migration, 2016-2020 (ACS 5-year)",
+    "ifAddNorthArrow": false,
+    "ifAddProjectionLabel": false,
+    "ifUploadReferences": false,
+    "description": "Map Description",
+    "ifAddDescription": false,
+    "titleColor": "#000000",
+    "titleSize": 22,
+    "referenceField": null,
+    "labelFontSize": 10,
+    "refRadius": 1,
+    "refColor": "#7D7D7D",
+    "refOpacity": 80,
+    "ifRefTop": false
+  },
+  "selfDesignedBaseMapSettings": {
+    "cfMethod": "Quantile",
+    "clrScheme": "Blues",
+    "minCustomColor": "#000000",
+    "maxCustomColor": "#000000",
+    "ifFlipColor": false,
+    "decimalPlaces": 0,
+    "clsNum": 5,
+    "fillOpacity": 60,
+    "strokeColor": "#ffffff",
+    "strokeWidth": 0.5,
+    "legendTitle": "Choropleth Map Legend",
+    "breakInput": "",
+    "ifHideNull": false,
+    "ifMapRegionAttribute": false,
+    "fillColorNoAttr": "#c2c2c2",
+    "attrSource": "csv"
+  },
+  "choroplethMapSettings": {
+    "CSVId": null,
+    "geoId": null,
+    "value": null
+  },
+  "pointMapFileSettings": {
+    "id": "fips",
+    "X": "lon",
+    "Y": "lat",
+    "volume": "fips",
+    "ifMapAttribute": false,
+    "cfMethod": "Proportional",
+    "clsNum": 5,
+    "clrScheme": "Black",
+    "minCustomColor": "#000000",
+    "maxCustomColor": "#000000",
+    "noAttrFillColor": "#333333",
+    "noAttrRadius": 2,
+    "showNoFlowNodes": false,
+    "fillOpacity": 100,
+    "radiusMin": 2,
+    "radiusMax": 20,
+    "strokeColor": "#000000",
+    "ifFlipColor": false,
+    "strokeWidth": 0,
+    "decimalPlaces": 0,
+    "legendTitle": "Node Legend",
+    "breakInput": "",
+    "isDisplayedAsAbs": false,
+    "titleWidth": 200
+  },
+  "flowMapFileSettings": {
+    "origin": "origin",
+    "destination": "destination",
+    "volume": "movers",
+    "flowStyleName": "nyt",
+    "cfMethod": "NaturalBreak",
+    "clrScheme": "Custom",
+    "minCustomColor": "#f4a259",
+    "maxCustomColor": "#9b2226",
+    "fillOpacity": 85,
+    "ifFlipColor": false,
+    "decimalPlaces": 0,
+    "clsNum": 5,
+    "numTopFlows": 300,
+    "breakInput": "",
+    "widthMax": 14,
+    "widthMin": 1,
+    "strokeWidth": 0.3,
+    "strokeColor": "#ffffff",
+    "legendTitle": "Movers per year, 2016-2020",
+    "isDisplayedAsAbs": false,
+    "originColor": "#0571b0",
+    "destinationColor": "#ca0020",
+    "flowLinGradMiddleColor": "#ffffff",
+    "flowLinGradMidFillOpacity": 100,
+    "flowLinGradStops": "2",
+    "symbology": {
+      "curvature": 1,
+      "bend": 0,
+      "headLength": 1,
+      "headWidth": 1,
+      "bundle": false,
+      "bundleStrength": 50
+    },
+    "titleWidth": 200
+  },
+  "viewSettings": {
+    "legendVisibility": {
+      "regions": true,
+      "nodes": true,
+      "flows": true
+    },
+    "drawingOrder": "flows",
+    "darkMode": false,
+    "northArrow": null
+  }
+}

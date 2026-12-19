@@ -1,0 +1,2435 @@
+origin,destination,origin_name,destination_name,movers,moe
+06,48,California,Texas,66318,7774
+36,12,New York,Florida,55419,5760
+36,34,New York,New Jersey,48078,5495
+06,04,California,Arizona,47959,5024
+06,32,California,Nevada,47897,6890
+12,13,Florida,Georgia,38798,5074
+53,06,Washington,California,37246,4028
+06,53,California,Washington,37150,5426
+04,06,Arizona,California,36567,4824
+34,42,New Jersey,Pennsylvania,36413,3204
+13,12,Georgia,Florida,35386,5530
+36,42,New York,Pennsylvania,33475,4246
+12,48,Florida,Texas,32619,4787
+48,06,Texas,California,32290,4473
+12,36,Florida,New York,31672,3835
+06,41,California,Oregon,31380,4781
+34,12,New Jersey,Florida,30914,4603
+36,06,New York,California,30704,3551
+17,18,Illinois,Indiana,30618,6093
+51,37,Virginia,North Carolina,30058,4051
+32,06,Nevada,California,29897,4278
+53,41,Washington,Oregon,29782,3669
+24,51,Maryland,Virginia,29736,4072
+34,36,New Jersey,New York,29210,3440
+40,48,Oklahoma,Texas,29169,4707
+37,12,North Carolina,Florida,29097,5326
+22,48,Louisiana,Texas,29042,4690
+17,48,Illinois,Texas,28900,5615
+42,12,Pennsylvania,Florida,28771,5754
+41,53,Oregon,Washington,27560,4004
+48,40,Texas,Oklahoma,27391,3132
+06,12,California,Florida,26690,3726
+12,06,Florida,California,25950,4573
+17,55,Illinois,Wisconsin,25364,3287
+29,20,Missouri,Kansas,25100,4134
+12,37,Florida,North Carolina,24551,4252
+17,29,Illinois,Missouri,24343,4006
+51,24,Virginia,Maryland,24308,3508
+42,36,Pennsylvania,New York,24243,3737
+48,12,Texas,Florida,24226,6092
+37,45,North Carolina,South Carolina,23792,4731
+06,08,California,Colorado,23714,4175
+06,36,California,New York,23533,4535
+48,08,Texas,Colorado,23490,4241
+12,51,Florida,Virginia,23161,4741
+36,09,New York,Connecticut,23051,4261
+45,37,South Carolina,North Carolina,22996,3454
+36,37,New York,North Carolina,22751,3821
+35,48,New Mexico,Texas,22695,5753
+39,12,Ohio,Florida,22597,3639
+37,51,North Carolina,Virginia,22524,3294
+20,29,Kansas,Missouri,22434,3200
+48,22,Texas,Louisiana,21747,3957
+72,12,Puerto Rico,Florida,21245,7079
+11,24,District of Columbia,Maryland,20845,3326
+13,37,Georgia,North Carolina,20440,3273
+41,06,Oregon,California,20128,3608
+13,48,Georgia,Texas,19988,3856
+17,12,Illinois,Florida,19973,3120
+17,06,Illinois,California,19961,2816
+36,48,New York,Texas,19935,4228
+26,12,Michigan,Florida,19860,3073
+37,13,North Carolina,Georgia,19781,4329
+25,12,Massachusetts,Florida,19621,3508
+42,34,Pennsylvania,New Jersey,19547,2738
+04,48,Arizona,Texas,19224,4037
+08,48,Colorado,Texas,18979,3593
+12,47,Florida,Tennessee,18886,3545
+47,13,Tennessee,Georgia,18867,3633
+01,13,Alabama,Georgia,18739,4366
+13,47,Georgia,Tennessee,18553,3562
+06,17,California,Illinois,18305,3087
+51,12,Virginia,Florida,18132,2871
+13,01,Georgia,Alabama,17867,3622
+48,04,Texas,Arizona,17742,4107
+55,27,Wisconsin,Minnesota,17649,2740
+24,42,Maryland,Pennsylvania,17561,2687
+25,33,Massachusetts,New Hampshire,17285,2602
+05,48,Arkansas,Texas,16844,3714
+36,25,New York,Massachusetts,16555,2587
+06,51,California,Virginia,16513,3088
+26,39,Michigan,Ohio,16503,3461
+36,13,New York,Georgia,16217,3111
+08,06,Colorado,California,16151,2658
+12,39,Florida,Ohio,16042,3206
+13,45,Georgia,South Carolina,15856,2668
+55,17,Wisconsin,Illinois,15844,2798
+18,17,Indiana,Illinois,15836,2826
+06,49,California,Utah,15794,2562
+27,38,Minnesota,North Dakota,15790,2994
+39,21,Ohio,Kentucky,15754,2412
+27,55,Minnesota,Wisconsin,15722,2601
+12,45,Florida,South Carolina,15347,2838
+26,17,Michigan,Illinois,15022,3118
+48,13,Texas,Georgia,14949,3929
+45,13,South Carolina,Georgia,14861,3189
+53,04,Washington,Arizona,14756,3227
+36,51,New York,Virginia,14647,3044
+25,36,Massachusetts,New York,14626,2145
+37,48,North Carolina,Texas,14589,3314
+09,36,Connecticut,New York,14393,2433
+12,17,Florida,Illinois,14375,2599
+47,48,Tennessee,Texas,14363,3371
+06,37,California,North Carolina,14315,2791
+51,48,Virginia,Texas,14313,2521
+12,42,Florida,Pennsylvania,14195,2193
+18,12,Indiana,Florida,14148,2901
+18,39,Indiana,Ohio,14000,2501
+06,13,California,Georgia,13792,2727
+48,53,Texas,Washington,13742,3236
+48,35,Texas,New Mexico,13726,2525
+17,26,Illinois,Michigan,13669,2339
+42,51,Pennsylvania,Virginia,13613,2587
+15,06,Hawaii,California,13610,3649
+24,37,Maryland,North Carolina,13538,3445
+36,24,New York,Maryland,13454,3124
+12,26,Florida,Michigan,13416,2122
+21,39,Kentucky,Ohio,13311,3138
+29,48,Missouri,Texas,13310,2677
+42,37,Pennsylvania,North Carolina,13268,3125
+47,12,Tennessee,Florida,13232,3130
+48,36,Texas,New York,13125,2518
+25,06,Massachusetts,California,12947,2162
+48,05,Texas,Arkansas,12937,2721
+06,15,California,Hawaii,12901,2561
+51,06,Virginia,California,12810,2526
+48,51,Texas,Virginia,12790,2930
+42,24,Pennsylvania,Maryland,12752,2517
+49,06,Utah,California,12631,3067
+29,17,Missouri,Illinois,12589,2120
+13,51,Georgia,Virginia,12566,3145
+12,34,Florida,New Jersey,12460,2614
+18,26,Indiana,Michigan,12309,3065
+33,25,New Hampshire,Massachusetts,12184,2976
+48,47,Texas,Tennessee,12023,2824
+24,12,Maryland,Florida,12022,2639
+47,28,Tennessee,Mississippi,11928,3237
+51,36,Virginia,New York,11810,2127
+48,17,Texas,Illinois,11775,2125
+13,06,Georgia,California,11773,2152
+42,39,Pennsylvania,Ohio,11772,2199
+39,42,Ohio,Pennsylvania,11615,2006
+06,25,California,Massachusetts,11587,1992
+12,01,Florida,Alabama,11518,2283
+42,06,Pennsylvania,California,11426,2661
+39,48,Ohio,Texas,11290,2843
+28,47,Mississippi,Tennessee,11146,3321
+37,39,North Carolina,Ohio,11127,5317
+53,48,Washington,Texas,11124,2921
+45,12,South Carolina,Florida,11074,3484
+18,21,Indiana,Kentucky,10989,2527
+02,12,Alaska,Florida,10876,3781
+37,36,North Carolina,New York,10866,2636
+37,06,North Carolina,California,10858,2456
+42,10,Pennsylvania,Delaware,10778,2458
+29,12,Missouri,Florida,10754,2720
+09,25,Connecticut,Massachusetts,10718,1767
+04,53,Arizona,Washington,10591,2521
+24,48,Maryland,Texas,10564,3806
+34,06,New Jersey,California,10498,2475
+12,25,Florida,Massachusetts,10470,2401
+38,27,North Dakota,Minnesota,10312,2090
+01,12,Alabama,Florida,10281,2527
+18,48,Indiana,Texas,10255,3083
+42,48,Pennsylvania,Texas,10205,2476
+06,26,California,Michigan,10087,2260
+53,16,Washington,Idaho,10059,1911
+39,13,Ohio,Georgia,9980,2375
+26,48,Michigan,Texas,9969,2876
+39,45,Ohio,South Carolina,9940,3254
+48,29,Texas,Missouri,9905,2101
+54,39,West Virginia,Ohio,9890,2304
+26,18,Michigan,Indiana,9807,2309
+24,06,Maryland,California,9781,1955
+06,45,California,South Carolina,9781,2424
+37,47,North Carolina,Tennessee,9730,2652
+21,47,Kentucky,Tennessee,9676,2316
+48,42,Texas,Pennsylvania,9631,2227
+48,37,Texas,North Carolina,9617,2552
+39,26,Ohio,Michigan,9599,1981
+32,48,Nevada,Texas,9526,3773
+45,51,South Carolina,Virginia,9525,2884
+51,13,Virginia,Georgia,9464,2605
+12,08,Florida,Colorado,9448,2187
+32,04,Nevada,Arizona,9442,2867
+17,19,Illinois,Iowa,9428,1354
+51,42,Virginia,Pennsylvania,9392,2291
+11,51,District of Columbia,Virginia,9389,1731
+41,04,Oregon,Arizona,9331,1965
+48,20,Texas,Kansas,9309,2511
+39,54,Ohio,West Virginia,9284,2058
+24,11,Maryland,District of Columbia,9237,1988
+06,16,California,Idaho,9232,2033
+20,48,Kansas,Texas,9225,2639
+16,53,Idaho,Washington,9196,2855
+26,06,Michigan,California,9172,2295
+13,36,Georgia,New York,9165,2113
+34,51,New Jersey,Virginia,9152,2381
+06,39,California,Ohio,9126,2034
+49,04,Utah,Arizona,9093,2703
+25,44,Massachusetts,Rhode Island,9091,1920
+39,18,Ohio,Indiana,9035,1923
+17,47,Illinois,Tennessee,9006,2155
+17,13,Illinois,Georgia,8958,3418
+39,37,Ohio,North Carolina,8939,2359
+42,45,Pennsylvania,South Carolina,8892,2533
+40,05,Oklahoma,Arkansas,8892,3969
+21,18,Kentucky,Indiana,8870,2093
+47,01,Tennessee,Alabama,8806,2373
+18,06,Indiana,California,8799,2483
+04,08,Arizona,Colorado,8798,2202
+17,36,Illinois,New York,8723,2041
+09,12,Connecticut,Florida,8709,2579
+05,40,Arkansas,Oklahoma,8702,2337
+34,48,New Jersey,Texas,8689,2159
+72,42,Puerto Rico,Pennsylvania,8640,3713
+39,36,Ohio,New York,8574,2495
+36,17,New York,Illinois,8508,1592
+01,47,Alabama,Tennessee,8500,2095
+02,06,Alaska,California,8457,2353
+01,48,Alabama,Texas,8404,2036
+22,28,Louisiana,Mississippi,8391,2664
+36,45,New York,South Carolina,8362,1822
+47,21,Tennessee,Kentucky,8355,1994
+17,39,Illinois,Ohio,8352,2036
+26,13,Michigan,Georgia,8336,2586
+28,22,Mississippi,Louisiana,8326,2322
+08,04,Colorado,Arizona,8325,1749
+24,54,Maryland,West Virginia,8320,2812
+34,24,New Jersey,Maryland,8317,1742
+37,24,North Carolina,Maryland,8287,2491
+12,18,Florida,Indiana,8282,2418
+27,19,Minnesota,Iowa,8281,1957
+06,24,California,Maryland,8255,2404
+48,41,Texas,Oregon,8185,2236
+39,17,Ohio,Illinois,8183,1698
+48,28,Texas,Mississippi,8157,2638
+26,04,Michigan,Arizona,8099,2549
+19,27,Iowa,Minnesota,8059,1986
+05,29,Arkansas,Missouri,8024,1957
+36,39,New York,Ohio,8011,2133
+06,47,California,Tennessee,7988,2052
+44,25,Rhode Island,Massachusetts,7964,2168
+06,40,California,Oklahoma,7959,1810
+06,18,California,Indiana,7959,2866
+24,10,Maryland,Delaware,7932,2369
+19,17,Iowa,Illinois,7859,1632
+36,08,New York,Colorado,7848,2055
+12,24,Florida,Maryland,7820,1738
+51,11,Virginia,District of Columbia,7814,1263
+32,49,Nevada,Utah,7708,3673
+28,01,Mississippi,Alabama,7706,2173
+34,37,New Jersey,North Carolina,7690,1944
+25,09,Massachusetts,Connecticut,7645,1659
+04,41,Arizona,Oregon,7611,2104
+08,12,Colorado,Florida,7608,1872
+17,27,Illinois,Minnesota,7601,1956
+21,12,Kentucky,Florida,7592,2020
+04,12,Arizona,Florida,7553,2339
+19,31,Iowa,Nebraska,7552,1836
+17,08,Illinois,Colorado,7528,1829
+16,49,Idaho,Utah,7484,2082
+37,42,North Carolina,Pennsylvania,7480,1856
+12,53,Florida,Washington,7437,2151
+13,42,Georgia,Pennsylvania,7412,2179
+48,15,Texas,Hawaii,7385,2400
+12,21,Florida,Kentucky,7382,2711
+27,06,Minnesota,California,7376,2910
+51,45,Virginia,South Carolina,7352,2030
+25,42,Massachusetts,Pennsylvania,7336,2093
+55,12,Wisconsin,Florida,7321,2277
+45,06,South Carolina,California,7283,2431
+06,42,California,Pennsylvania,7269,1507
+17,04,Illinois,Arizona,7264,2229
+02,48,Alaska,Texas,7252,2436
+47,37,Tennessee,North Carolina,7249,1922
+45,48,South Carolina,Texas,7217,2081
+16,41,Idaho,Oregon,7191,2168
+13,26,Georgia,Michigan,7187,2232
+29,06,Missouri,California,7146,2024
+48,26,Texas,Michigan,7139,1763
+48,18,Texas,Indiana,7136,2114
+40,29,Oklahoma,Missouri,7092,1988
+01,28,Alabama,Mississippi,7077,1846
+08,49,Colorado,Utah,7051,1977
+28,48,Mississippi,Texas,7023,2434
+47,06,Tennessee,California,7020,2214
+51,08,Virginia,Colorado,6980,2383
+53,12,Washington,Florida,6975,1832
+42,17,Pennsylvania,Illinois,6935,2265
+28,12,Mississippi,Florida,6919,3309
+22,12,Louisiana,Florida,6856,3219
+36,04,New York,Arizona,6846,2186
+06,29,California,Missouri,6832,1694
+13,53,Georgia,Washington,6831,3407
+12,04,Florida,Arizona,6828,1804
+17,53,Illinois,Washington,6827,2242
+02,36,Alaska,New York,6790,2773
+49,16,Utah,Idaho,6771,2109
+22,47,Louisiana,Tennessee,6748,2382
+39,06,Ohio,California,6742,1469
+49,32,Utah,Nevada,6727,2051
+27,48,Minnesota,Texas,6721,2431
+13,08,Georgia,Colorado,6671,2804
+55,48,Wisconsin,Texas,6646,2032
+06,34,California,New Jersey,6640,2144
+20,40,Kansas,Oklahoma,6628,1346
+51,47,Virginia,Tennessee,6612,1683
+42,09,Pennsylvania,Connecticut,6571,2462
+20,08,Kansas,Colorado,6545,2428
+35,04,New Mexico,Arizona,6526,1994
+17,51,Illinois,Virginia,6518,1838
+17,37,Illinois,North Carolina,6500,2139
+22,13,Louisiana,Georgia,6493,2113
+31,19,Nebraska,Iowa,6466,1894
+26,37,Michigan,North Carolina,6438,1724
+34,45,New Jersey,South Carolina,6386,1930
+06,19,California,Iowa,6346,1974
+48,27,Texas,Minnesota,6343,2085
+10,42,Delaware,Pennsylvania,6338,2047
+29,08,Missouri,Colorado,6317,2285
+24,36,Maryland,New York,6310,1591
+17,21,Illinois,Kentucky,6306,1711
+42,13,Pennsylvania,Georgia,6298,2774
+35,06,New Mexico,California,6290,1344
+49,08,Utah,Colorado,6240,2073
+12,72,Florida,Puerto Rico,6238,1791
+16,06,Idaho,California,6192,2344
+13,17,Georgia,Illinois,6178,2443
+25,37,Massachusetts,North Carolina,6177,1780
+53,08,Washington,Colorado,6173,2458
+13,24,Georgia,Maryland,6161,2211
+54,51,West Virginia,Virginia,6047,1758
+51,54,Virginia,West Virginia,6045,1629
+08,41,Colorado,Oregon,6024,3381
+47,17,Tennessee,Illinois,6023,2186
+34,25,New Jersey,Massachusetts,5991,1476
+48,21,Texas,Kentucky,5983,2086
+35,08,New Mexico,Colorado,5968,1603
+51,25,Virginia,Massachusetts,5964,1772
+26,47,Michigan,Tennessee,5950,1614
+12,29,Florida,Missouri,5924,1844
+26,55,Michigan,Wisconsin,5920,1171
+12,22,Florida,Louisiana,5877,1918
+48,45,Texas,South Carolina,5834,1606
+39,51,Ohio,Virginia,5821,1456
+12,32,Florida,Nevada,5800,2353
+48,39,Texas,Ohio,5773,1733
+12,09,Florida,Connecticut,5768,1836
+28,13,Mississippi,Georgia,5746,2225
+37,17,North Carolina,Illinois,5744,1952
+45,36,South Carolina,New York,5743,1819
+42,04,Pennsylvania,Arizona,5726,2168
+08,13,Colorado,Georgia,5704,2574
+06,35,California,New Mexico,5697,1806
+15,48,Hawaii,Texas,5694,2442
+55,04,Wisconsin,Arizona,5694,1918
+49,48,Utah,Texas,5684,1986
+13,21,Georgia,Kentucky,5679,2078
+37,01,North Carolina,Alabama,5663,2370
+41,16,Oregon,Idaho,5645,1887
+27,17,Minnesota,Illinois,5643,1188
+48,49,Texas,Utah,5635,1897
+27,04,Minnesota,Arizona,5618,1572
+24,13,Maryland,Georgia,5607,2196
+04,17,Arizona,Illinois,5598,1586
+27,12,Minnesota,Florida,5576,1910
+45,47,South Carolina,Tennessee,5568,2246
+06,27,California,Minnesota,5557,1373
+04,35,Arizona,New Mexico,5551,1670
+49,53,Utah,Washington,5536,2109
+34,09,New Jersey,Connecticut,5504,1596
+21,48,Kentucky,Texas,5496,1995
+08,53,Colorado,Washington,5420,1409
+15,32,Hawaii,Nevada,5416,2116
+09,42,Connecticut,Pennsylvania,5411,1895
+25,48,Massachusetts,Texas,5391,1496
+53,30,Washington,Montana,5390,1863
+48,24,Texas,Maryland,5385,2264
+27,46,Minnesota,South Dakota,5375,1293
+47,51,Tennessee,Virginia,5372,1428
+51,17,Virginia,Illinois,5314,2065
+37,29,North Carolina,Missouri,5303,2033
+55,26,Wisconsin,Michigan,5297,1189
+29,05,Missouri,Arkansas,5273,1809
+04,49,Arizona,Utah,5259,1277
+25,51,Massachusetts,Virginia,5225,1580
+06,20,California,Kansas,5225,1861
+55,19,Wisconsin,Iowa,5219,1371
+42,54,Pennsylvania,West Virginia,5216,1256
+48,32,Texas,Nevada,5212,1855
+51,39,Virginia,Ohio,5206,1385
+16,32,Idaho,Nevada,5194,2390
+25,23,Massachusetts,Maine,5156,1467
+06,55,California,Wisconsin,5149,1811
+09,06,Connecticut,California,5145,1975
+40,08,Oklahoma,Colorado,5138,2017
+47,39,Tennessee,Ohio,5100,2115
+53,51,Washington,Virginia,5051,1816
+39,47,Ohio,Tennessee,5035,1618
+33,12,New Hampshire,Florida,4987,1500
+23,25,Maine,Massachusetts,4929,1590
+06,05,California,Arkansas,4925,1930
+06,01,California,Alabama,4918,2121
+40,20,Oklahoma,Kansas,4904,1505
+01,51,Alabama,Virginia,4894,2063
+51,34,Virginia,New Jersey,4877,1644
+37,08,North Carolina,Colorado,4858,1748
+09,13,Connecticut,Georgia,4838,1680
+02,26,Alaska,Michigan,4783,2017
+36,11,New York,District of Columbia,4770,1660
+24,25,Maryland,Massachusetts,4761,1580
+42,25,Pennsylvania,Massachusetts,4759,1215
+05,47,Arkansas,Tennessee,4753,2106
+36,26,New York,Michigan,4727,1490
+06,22,California,Louisiana,4710,1589
+55,06,Wisconsin,California,4704,1494
+20,06,Kansas,California,4680,1771
+08,31,Colorado,Nebraska,4670,1315
+34,13,New Jersey,Georgia,4664,1390
+54,24,West Virginia,Maryland,4653,1982
+56,48,Wyoming,Texas,4640,2083
+19,12,Iowa,Florida,4597,2873
+08,20,Colorado,Kansas,4590,1373
+39,08,Ohio,Colorado,4566,1308
+08,37,Colorado,North Carolina,4554,1429
+15,53,Hawaii,Washington,4546,1590
+37,53,North Carolina,Washington,4541,2144
+72,36,Puerto Rico,New York,4536,1114
+21,13,Kentucky,Georgia,4532,1677
+47,26,Tennessee,Michigan,4529,1923
+34,10,New Jersey,Delaware,4520,1272
+33,23,New Hampshire,Maine,4489,1715
+08,35,Colorado,New Mexico,4478,1450
+53,32,Washington,Nevada,4469,2126
+22,05,Louisiana,Arkansas,4467,2095
+13,18,Georgia,Indiana,4453,1839
+09,51,Connecticut,Virginia,4448,1422
+04,37,Arizona,North Carolina,4437,1555
+13,20,Georgia,Kansas,4435,1850
+12,55,Florida,Wisconsin,4423,1098
+02,04,Alaska,Arizona,4418,1665
+48,01,Texas,Alabama,4413,1353
+13,39,Georgia,Ohio,4389,1477
+40,12,Oklahoma,Florida,4386,2262
+41,48,Oregon,Texas,4362,1587
+08,40,Colorado,Oklahoma,4354,1400
+29,40,Missouri,Oklahoma,4330,1605
+13,22,Georgia,Louisiana,4325,1449
+53,49,Washington,Utah,4316,1405
+56,08,Wyoming,Colorado,4307,1254
+48,34,Texas,New Jersey,4302,1575
+53,17,Washington,Illinois,4300,1541
+47,05,Tennessee,Arkansas,4285,1570
+54,12,West Virginia,Florida,4250,1764
+06,30,California,Montana,4228,1378
+08,29,Colorado,Missouri,4218,1534
+06,09,California,Connecticut,4206,1730
+02,37,Alaska,North Carolina,4199,2237
+55,53,Wisconsin,Washington,4190,1503
+21,17,Kentucky,Illinois,4175,1532
+19,55,Iowa,Wisconsin,4172,1374
+20,12,Kansas,Florida,4171,1711
+19,29,Iowa,Missouri,4160,1176
+42,26,Pennsylvania,Michigan,4154,1370
+06,31,California,Nebraska,4136,1406
+25,50,Massachusetts,Vermont,4121,1167
+37,40,North Carolina,Oklahoma,4120,1640
+37,25,North Carolina,Massachusetts,4112,1867
+12,41,Florida,Oregon,4099,1836
+72,34,Puerto Rico,New Jersey,4072,1719
+08,36,Colorado,New York,4058,944
+18,13,Indiana,Georgia,4057,1487
+08,51,Colorado,Virginia,4048,1771
+19,48,Iowa,Texas,4033,1563
+26,21,Michigan,Kentucky,4020,1921
+31,48,Nebraska,Texas,3947,1654
+04,32,Arizona,Nevada,3921,1046
+09,37,Connecticut,North Carolina,3918,1886
+21,37,Kentucky,North Carolina,3911,1279
+21,06,Kentucky,California,3895,1651
+17,42,Illinois,Pennsylvania,3865,1172
+25,34,Massachusetts,New Jersey,3858,1075
+36,44,New York,Rhode Island,3856,1030
+45,42,South Carolina,Pennsylvania,3853,1134
+15,51,Hawaii,Virginia,3842,1571
+12,19,Florida,Iowa,3834,1547
+11,06,District of Columbia,California,3823,973
+34,04,New Jersey,Arizona,3817,1606
+48,55,Texas,Wisconsin,3799,1181
+04,47,Arizona,Tennessee,3787,1460
+42,08,Pennsylvania,Colorado,3773,1418
+32,53,Nevada,Washington,3772,1405
+51,04,Virginia,Arizona,3771,1476
+22,06,Louisiana,California,3764,1221
+72,13,Puerto Rico,Georgia,3763,1815
+04,29,Arizona,Missouri,3763,1290
+27,08,Minnesota,Colorado,3754,1395
+04,55,Arizona,Wisconsin,3749,1387
+17,28,Illinois,Mississippi,3739,1734
+13,28,Georgia,Mississippi,3732,1146
+36,53,New York,Washington,3728,1076
+40,06,Oklahoma,California,3717,917
+56,49,Wyoming,Utah,3700,1700
+39,04,Ohio,Arizona,3692,1018
+18,04,Indiana,Arizona,3688,1236
+05,06,Arkansas,California,3687,1348
+54,37,West Virginia,North Carolina,3684,1684
+39,01,Ohio,Alabama,3678,1931
+72,48,Puerto Rico,Texas,3656,1365
+08,39,Colorado,Ohio,3654,1463
+04,36,Arizona,New York,3642,1008
+18,29,Indiana,Missouri,3641,1438
+29,19,Missouri,Iowa,3625,986
+44,09,Rhode Island,Connecticut,3607,1445
+51,53,Virginia,Washington,3592,1241
+33,50,New Hampshire,Vermont,3584,1109
+47,22,Tennessee,Louisiana,3566,1796
+19,06,Iowa,California,3563,1461
+16,04,Idaho,Arizona,3563,1466
+24,45,Maryland,South Carolina,3540,1689
+29,47,Missouri,Tennessee,3539,1091
+34,17,New Jersey,Illinois,3533,1471
+31,29,Nebraska,Missouri,3529,1762
+36,10,New York,Delaware,3527,1445
+54,42,West Virginia,Pennsylvania,3524,1170
+04,51,Arizona,Virginia,3518,1287
+49,41,Utah,Oregon,3518,1694
+42,47,Pennsylvania,Tennessee,3508,1218
+32,12,Nevada,Florida,3508,1554
+27,53,Minnesota,Washington,3477,1320
+04,13,Arizona,Georgia,3464,1455
+31,08,Nebraska,Colorado,3457,1147
+10,24,Delaware,Maryland,3445,1126
+02,41,Alaska,Oregon,3439,1206
+19,46,Iowa,South Dakota,3426,1258
+02,53,Alaska,Washington,3422,1246
+48,19,Texas,Iowa,3420,1253
+29,53,Missouri,Washington,3420,1023
+04,27,Arizona,Minnesota,3389,1349
+08,56,Colorado,Wyoming,3387,1131
+04,26,Arizona,Michigan,3372,1340
+36,32,New York,Nevada,3343,1498
+47,42,Tennessee,Pennsylvania,3335,1146
+42,72,Pennsylvania,Puerto Rico,3335,1519
+39,55,Ohio,Wisconsin,3331,1271
+51,21,Virginia,Kentucky,3330,1306
+13,29,Georgia,Missouri,3322,1246
+17,32,Illinois,Nevada,3322,1800
+13,25,Georgia,Massachusetts,3316,1131
+24,53,Maryland,Washington,3312,1482
+51,01,Virginia,Alabama,3303,1384
+18,47,Indiana,Tennessee,3300,1165
+42,29,Pennsylvania,Missouri,3297,1432
+47,04,Tennessee,Arizona,3292,1678
+21,51,Kentucky,Virginia,3273,1105
+01,37,Alabama,North Carolina,3268,1477
+51,41,Virginia,Oregon,3264,1670
+12,20,Florida,Kansas,3251,1295
+24,34,Maryland,New Jersey,3249,1377
+26,51,Michigan,Virginia,3243,999
+45,26,South Carolina,Michigan,3231,1031
+53,15,Washington,Hawaii,3225,1294
+47,55,Tennessee,Wisconsin,3223,1347
+04,40,Arizona,Oklahoma,3203,1382
+44,12,Rhode Island,Florida,3201,1143
+34,39,New Jersey,Ohio,3181,1093
+26,42,Michigan,Pennsylvania,3179,1081
+72,06,Puerto Rico,California,3179,2894
+09,45,Connecticut,South Carolina,3174,1767
+42,23,Pennsylvania,Maine,3165,2658
+17,22,Illinois,Louisiana,3163,1276
+37,26,North Carolina,Michigan,3157,1126
+24,39,Maryland,Ohio,3155,1267
+20,19,Kansas,Iowa,3153,1592
+40,13,Oklahoma,Georgia,3148,1938
+25,39,Massachusetts,Ohio,3147,1476
+30,06,Montana,California,3147,1095
+02,13,Alaska,Georgia,3143,1209
+12,49,Florida,Utah,3142,1839
+30,53,Montana,Washington,3134,1102
+72,39,Puerto Rico,Ohio,3130,1778
+17,01,Illinois,Alabama,3126,1616
+21,29,Kentucky,Missouri,3126,1369
+17,05,Illinois,Arkansas,3117,1162
+31,20,Nebraska,Kansas,3111,975
+37,34,North Carolina,New Jersey,3102,1376
+53,39,Washington,Ohio,3099,1337
+04,18,Arizona,Indiana,3093,1335
+23,33,Maine,New Hampshire,3078,1032
+06,28,California,Mississippi,3074,1150
+11,36,District of Columbia,New York,3066,925
+55,13,Wisconsin,Georgia,3066,1769
+46,16,South Dakota,Idaho,3043,3288
+26,36,Michigan,New York,3030,1079
+08,18,Colorado,Indiana,3029,1347
+18,51,Indiana,Virginia,3025,953
+36,50,New York,Vermont,3019,1038
+12,54,Florida,West Virginia,3018,1042
+48,31,Texas,Nebraska,3003,1388
+12,40,Florida,Oklahoma,2998,956
+23,12,Maine,Florida,2995,1149
+08,17,Colorado,Illinois,2992,1212
+13,34,Georgia,New Jersey,2989,1537
+48,38,Texas,North Dakota,2989,1087
+26,45,Michigan,South Carolina,2988,1106
+36,15,New York,Hawaii,2987,1271
+53,02,Washington,Alaska,2984,1199
+36,27,New York,Minnesota,2979,1080
+31,46,Nebraska,South Dakota,2971,962
+36,29,New York,Missouri,2968,1147
+13,27,Georgia,Minnesota,2958,1307
+01,06,Alabama,California,2958,1545
+47,45,Tennessee,South Carolina,2952,1138
+06,56,California,Wyoming,2951,1627
+36,41,New York,Oregon,2951,1729
+08,15,Colorado,Hawaii,2950,1176
+46,38,South Dakota,North Dakota,2940,1791
+36,47,New York,Tennessee,2937,1235
+06,21,California,Kentucky,2932,959
+37,18,North Carolina,Indiana,2931,1031
+01,08,Alabama,Colorado,2926,1122
+24,08,Maryland,Colorado,2920,1388
+38,46,North Dakota,South Dakota,2916,1247
+04,16,Arizona,Idaho,2915,1498
+36,72,New York,Puerto Rico,2898,1065
+30,41,Montana,Oregon,2889,1930
+02,16,Alaska,Idaho,2887,1826
+48,25,Texas,Massachusetts,2884,915
+50,25,Vermont,Massachusetts,2881,1020
+06,02,California,Alaska,2874,914
+13,05,Georgia,Arkansas,2870,1667
+19,08,Iowa,Colorado,2868,1288
+25,17,Massachusetts,Illinois,2865,898
+39,25,Ohio,Massachusetts,2863,983
+13,40,Georgia,Oklahoma,2855,1007
+19,13,Iowa,Georgia,2851,1440
+46,31,South Dakota,Nebraska,2839,1116
+24,17,Maryland,Illinois,2832,1076
+18,45,Indiana,South Carolina,2828,1049
+49,35,Utah,New Mexico,2818,1970
+29,51,Missouri,Virginia,2811,994
+44,36,Rhode Island,New York,2810,1927
+55,47,Wisconsin,Tennessee,2809,1575
+16,30,Idaho,Montana,2804,1502
+41,22,Oregon,Louisiana,2802,2907
+26,01,Michigan,Alabama,2801,1067
+41,30,Oregon,Montana,2795,1278
+41,08,Oregon,Colorado,2793,1542
+04,39,Arizona,Ohio,2793,901
+53,36,Washington,New York,2792,914
+39,29,Ohio,Missouri,2777,1342
+15,04,Hawaii,Arizona,2776,1195
+39,53,Ohio,Washington,2774,1096
+06,23,California,Maine,2773,1862
+29,04,Missouri,Arizona,2768,1118
+72,09,Puerto Rico,Connecticut,2761,1418
+41,49,Oregon,Utah,2757,1482
+46,27,South Dakota,Minnesota,2757,1123
+31,04,Nebraska,Arizona,2749,1628
+17,25,Illinois,Massachusetts,2747,959
+09,44,Connecticut,Rhode Island,2746,1080
+37,02,North Carolina,Alaska,2744,1781
+12,23,Florida,Maine,2740,1387
+36,01,New York,Alabama,2735,912
+12,27,Florida,Minnesota,2734,948
+17,24,Illinois,Maryland,2721,1377
+30,16,Montana,Idaho,2719,1286
+20,51,Kansas,Virginia,2719,1222
+26,08,Michigan,Colorado,2718,1356
+01,22,Alabama,Louisiana,2683,1094
+36,21,New York,Kentucky,2681,1297
+19,04,Iowa,Arizona,2680,1173
+20,31,Kansas,Nebraska,2677,898
+36,49,New York,Utah,2676,2092
+51,09,Virginia,Connecticut,2665,1281
+51,22,Virginia,Louisiana,2662,1084
+25,45,Massachusetts,South Carolina,2657,1099
+13,04,Georgia,Arizona,2647,1272
+30,08,Montana,Colorado,2636,1073
+05,20,Arkansas,Kansas,2632,1549
+05,26,Arkansas,Michigan,2628,1877
+13,49,Georgia,Utah,2626,1249
+47,18,Tennessee,Indiana,2626,942
+02,17,Alaska,Illinois,2624,1856
+55,08,Wisconsin,Colorado,2623,1163
+16,47,Idaho,Tennessee,2616,2195
+12,15,Florida,Hawaii,2613,975
+39,24,Ohio,Maryland,2596,1056
+37,04,North Carolina,Arizona,2583,1073
+18,19,Indiana,Iowa,2574,984
+08,45,Colorado,South Carolina,2570,1107
+32,16,Nevada,Idaho,2563,1125
+09,23,Connecticut,Maine,2561,1088
+12,28,Florida,Mississippi,2551,913
+33,09,New Hampshire,Connecticut,2547,1095
+16,08,Idaho,Colorado,2542,1040
+51,18,Virginia,Indiana,2520,1026
+01,26,Alabama,Michigan,2517,1136
+32,41,Nevada,Oregon,2513,1166
+08,26,Colorado,Michigan,2508,798
+04,25,Arizona,Massachusetts,2507,1667
+27,29,Minnesota,Missouri,2504,1529
+21,01,Kentucky,Alabama,2498,1288
+32,08,Nevada,Colorado,2498,1195
+38,30,North Dakota,Montana,2494,1090
+55,18,Wisconsin,Indiana,2490,1204
+08,32,Colorado,Nevada,2484,1118
+48,02,Texas,Alaska,2477,1055
+53,27,Washington,Minnesota,2476,1232
+08,27,Colorado,Minnesota,2467,931
+47,29,Tennessee,Missouri,2465,1115
+53,42,Washington,Pennsylvania,2460,1383
+27,41,Minnesota,Oregon,2457,1394
+40,22,Oklahoma,Louisiana,2456,1747
+28,06,Mississippi,California,2450,1131
+53,29,Washington,Missouri,2443,843
+26,53,Michigan,Washington,2437,865
+06,11,California,District of Columbia,2427,847
+17,45,Illinois,South Carolina,2421,1119
+50,33,Vermont,New Hampshire,2417,972
+25,13,Massachusetts,Georgia,2413,1340
+50,36,Vermont,New York,2412,993
+15,41,Hawaii,Oregon,2404,1038
+55,39,Wisconsin,Ohio,2390,825
+25,24,Massachusetts,Maryland,2388,894
+22,08,Louisiana,Colorado,2374,969
+08,22,Colorado,Louisiana,2372,2009
+40,53,Oklahoma,Washington,2372,1252
+53,45,Washington,South Carolina,2371,1008
+51,40,Virginia,Oklahoma,2369,1151
+26,34,Michigan,New Jersey,2363,1276
+08,02,Colorado,Alaska,2359,1304
+32,17,Nevada,Illinois,2357,1007
+25,26,Massachusetts,Michigan,2349,1426
+22,40,Louisiana,Oklahoma,2348,925
+53,18,Washington,Indiana,2348,1504
+55,29,Wisconsin,Missouri,2343,1550
+35,32,New Mexico,Nevada,2340,1325
+37,21,North Carolina,Kentucky,2337,1288
+35,17,New Mexico,Illinois,2335,1664
+53,47,Washington,Tennessee,2328,1105
+24,29,Maryland,Missouri,2321,1259
+13,09,Georgia,Connecticut,2303,1426
+47,08,Tennessee,Colorado,2295,790
+27,20,Minnesota,Kansas,2294,1055
+21,08,Kentucky,Colorado,2287,1084
+51,49,Virginia,Utah,2279,931
+29,18,Missouri,Indiana,2274,1112
+06,44,California,Rhode Island,2272,941
+42,53,Pennsylvania,Washington,2266,1283
+10,34,Delaware,New Jersey,2265,1390
+37,55,North Carolina,Wisconsin,2250,851
+37,54,North Carolina,West Virginia,2230,819
+31,12,Nebraska,Florida,2228,1139
+02,51,Alaska,Virginia,2226,1337
+53,24,Washington,Maryland,2223,944
+41,56,Oregon,Wyoming,2215,1275
+33,36,New Hampshire,New York,2212,855
+35,41,New Mexico,Oregon,2203,1242
+18,08,Indiana,Colorado,2197,852
+49,51,Utah,Virginia,2195,1022
+25,08,Massachusetts,Colorado,2194,895
+25,53,Massachusetts,Washington,2192,1151
+04,42,Arizona,Pennsylvania,2189,848
+42,44,Pennsylvania,Rhode Island,2178,1890
+42,11,Pennsylvania,District of Columbia,2177,791
+19,18,Iowa,Indiana,2176,1067
+08,25,Colorado,Massachusetts,2176,925
+34,11,New Jersey,District of Columbia,2173,949
+32,37,Nevada,North Carolina,2165,1189
+35,12,New Mexico,Florida,2164,921
+39,27,Ohio,Minnesota,2164,853
+53,22,Washington,Louisiana,2162,1085
+36,18,New York,Indiana,2153,1010
+21,53,Kentucky,Washington,2152,1653
+46,19,South Dakota,Iowa,2151,1058
+29,42,Missouri,Pennsylvania,2151,931
+01,04,Alabama,Arizona,2140,1423
+41,17,Oregon,Illinois,2133,1451
+09,48,Connecticut,Texas,2129,1242
+49,12,Utah,Florida,2129,891
+34,53,New Jersey,Washington,2121,980
+51,26,Virginia,Michigan,2106,1228
+20,36,Kansas,New York,2093,954
+53,13,Washington,Georgia,2090,862
+05,53,Arkansas,Washington,2088,1099
+30,04,Montana,Arizona,2087,1130
+40,42,Oklahoma,Pennsylvania,2085,1078
+26,28,Michigan,Mississippi,2083,1840
+48,30,Texas,Montana,2082,883
+08,24,Colorado,Maryland,2081,873
+02,47,Alaska,Tennessee,2079,1357
+37,22,North Carolina,Louisiana,2075,1451
+29,31,Missouri,Nebraska,2070,832
+29,36,Missouri,New York,2058,712
+08,30,Colorado,Montana,2054,861
+47,53,Tennessee,Washington,2054,949
+04,45,Arizona,South Carolina,2054,1115
+06,38,California,North Dakota,2051,1187
+22,29,Louisiana,Missouri,2047,938
+45,04,South Carolina,Arizona,2045,1281
+01,17,Alabama,Illinois,2044,876
+09,34,Connecticut,New Jersey,2042,1002
+17,09,Illinois,Connecticut,2040,917
+08,42,Colorado,Pennsylvania,2039,1200
+11,37,District of Columbia,North Carolina,2032,694
+15,13,Hawaii,Georgia,2028,1467
+41,36,Oregon,New York,2020,977
+22,39,Louisiana,Ohio,2020,1042
+02,30,Alaska,Montana,2017,1335
+18,40,Indiana,Oklahoma,2016,932
+17,02,Illinois,Alaska,2012,1054
+45,17,South Carolina,Illinois,2006,997
+72,25,Puerto Rico,Massachusetts,2005,873
+37,15,North Carolina,Hawaii,2004,845
+48,09,Texas,Connecticut,1997,1133
+27,45,Minnesota,South Carolina,1989,1528
+21,26,Kentucky,Michigan,1985,693
+21,54,Kentucky,West Virginia,1977,1038
+05,42,Arkansas,Pennsylvania,1971,1256
+05,45,Arkansas,South Carolina,1970,2020
+34,72,New Jersey,Puerto Rico,1970,1175
+10,12,Delaware,Florida,1969,862
+27,37,Minnesota,North Carolina,1969,823
+26,29,Michigan,Missouri,1967,871
+27,18,Minnesota,Indiana,1955,995
+12,35,Florida,New Mexico,1953,1456
+20,17,Kansas,Illinois,1950,981
+28,40,Mississippi,Oklahoma,1950,1246
+45,53,South Carolina,Washington,1947,885
+29,13,Missouri,Georgia,1944,840
+48,16,Texas,Idaho,1937,680
+53,37,Washington,North Carolina,1929,862
+33,37,New Hampshire,North Carolina,1923,1130
+42,18,Pennsylvania,Indiana,1922,712
+29,21,Missouri,Kentucky,1921,1023
+01,24,Alabama,Maryland,1918,1157
+21,05,Kentucky,Arkansas,1915,1701
+24,21,Maryland,Kentucky,1890,1090
+18,37,Indiana,North Carolina,1888,992
+20,13,Kansas,Georgia,1885,1019
+51,32,Virginia,Nevada,1881,1043
+49,01,Utah,Alabama,1881,1653
+36,33,New York,New Hampshire,1877,611
+13,15,Georgia,Hawaii,1867,1122
+41,18,Oregon,Indiana,1862,1544
+27,26,Minnesota,Michigan,1860,706
+22,45,Louisiana,South Carolina,1852,1104
+45,28,South Carolina,Mississippi,1841,1109
+35,01,New Mexico,Alabama,1838,1580
+56,04,Wyoming,Arizona,1838,909
+49,24,Utah,Maryland,1836,1641
+39,05,Ohio,Arkansas,1836,1265
+24,47,Maryland,Tennessee,1836,934
+42,32,Pennsylvania,Nevada,1833,773
+29,49,Missouri,Utah,1825,898
+09,17,Connecticut,Illinois,1824,853
+22,17,Louisiana,Illinois,1822,1105
+20,04,Kansas,Arizona,1818,859
+41,12,Oregon,Florida,1816,979
+24,04,Maryland,Arizona,1812,852
+16,48,Idaho,Texas,1811,1020
+13,02,Georgia,Alaska,1808,1319
+37,09,North Carolina,Connecticut,1806,1090
+49,30,Utah,Montana,1797,1220
+29,45,Missouri,South Carolina,1795,764
+45,01,South Carolina,Alabama,1795,1169
+49,39,Utah,Ohio,1794,972
+72,51,Puerto Rico,Virginia,1792,1102
+04,09,Arizona,Connecticut,1791,1306
+41,32,Oregon,Nevada,1776,937
+54,21,West Virginia,Kentucky,1772,763
+39,49,Ohio,Utah,1770,1000
+19,47,Iowa,Tennessee,1762,1990
+11,12,District of Columbia,Florida,1762,622
+36,22,New York,Louisiana,1762,630
+45,29,South Carolina,Missouri,1759,1029
+12,05,Florida,Arkansas,1751,675
+40,37,Oklahoma,North Carolina,1743,1271
+45,24,South Carolina,Maryland,1737,642
+12,44,Florida,Rhode Island,1731,795
+45,39,South Carolina,Ohio,1730,992
+24,26,Maryland,Michigan,1727,792
+35,29,New Mexico,Missouri,1726,1413
+20,47,Kansas,Tennessee,1726,1082
+35,36,New Mexico,New York,1723,1545
+39,32,Ohio,Nevada,1722,1042
+09,33,Connecticut,New Hampshire,1718,728
+01,45,Alabama,South Carolina,1715,910
+37,27,North Carolina,Minnesota,1711,683
+44,51,Rhode Island,Virginia,1711,903
+28,21,Mississippi,Kentucky,1711,1169
+55,32,Wisconsin,Nevada,1703,1133
+51,35,Virginia,New Mexico,1701,1222
+40,04,Oklahoma,Arizona,1701,1308
+05,28,Arkansas,Mississippi,1700,762
+34,44,New Jersey,Rhode Island,1696,733
+40,45,Oklahoma,South Carolina,1693,1313
+32,36,Nevada,New York,1692,1175
+04,46,Arizona,South Dakota,1691,892
+08,46,Colorado,South Dakota,1690,775
+02,09,Alaska,Connecticut,1688,1368
+18,24,Indiana,Maryland,1688,882
+41,27,Oregon,Minnesota,1687,1622
+05,13,Arkansas,Georgia,1685,889
+26,27,Michigan,Minnesota,1678,606
+27,47,Minnesota,Tennessee,1669,1012
+25,72,Massachusetts,Puerto Rico,1663,988
+28,37,Mississippi,North Carolina,1661,799
+17,40,Illinois,Oklahoma,1659,956
+44,06,Rhode Island,California,1658,775
+26,49,Michigan,Utah,1656,1060
+36,40,New York,Oklahoma,1655,698
+46,08,South Dakota,Colorado,1651,1209
+38,51,North Dakota,Virginia,1651,1755
+20,05,Kansas,Arkansas,1650,762
+01,36,Alabama,New York,1648,769
+06,33,California,New Hampshire,1642,813
+17,34,Illinois,New Jersey,1639,740
+05,32,Arkansas,Nevada,1636,1069
+02,25,Alaska,Massachusetts,1634,1023
+08,19,Colorado,Iowa,1633,1085
+48,11,Texas,District of Columbia,1625,716
+53,55,Washington,Wisconsin,1616,705
+02,15,Alaska,Hawaii,1615,1368
+30,56,Montana,Wyoming,1612,952
+45,09,South Carolina,Connecticut,1609,1007
+34,26,New Jersey,Michigan,1608,663
+02,08,Alaska,Colorado,1606,759
+11,42,District of Columbia,Pennsylvania,1601,721
+24,32,Maryland,Nevada,1599,919
+09,11,Connecticut,District of Columbia,1597,631
+32,26,Nevada,Michigan,1591,851
+02,24,Alaska,Maryland,1589,1143
+55,42,Wisconsin,Pennsylvania,1586,711
+05,17,Arkansas,Illinois,1586,785
+04,31,Arizona,Nebraska,1585,742
+04,20,Arizona,Kansas,1582,680
+29,26,Missouri,Michigan,1578,761
+54,48,West Virginia,Texas,1578,1313
+25,41,Massachusetts,Oregon,1577,754
+17,41,Illinois,Oregon,1577,671
+36,23,New York,Maine,1577,636
+05,12,Arkansas,Florida,1577,1000
+22,36,Louisiana,New York,1576,588
+34,29,New Jersey,Missouri,1572,786
+42,40,Pennsylvania,Oklahoma,1572,746
+08,47,Colorado,Tennessee,1570,689
+49,13,Utah,Georgia,1568,804
+06,54,California,West Virginia,1568,1195
+21,40,Kentucky,Oklahoma,1566,810
+36,56,New York,Wyoming,1564,808
+02,27,Alaska,Minnesota,1564,769
+30,38,Montana,North Dakota,1563,789
+31,17,Nebraska,Illinois,1560,848
+29,22,Missouri,Louisiana,1560,734
+25,11,Massachusetts,District of Columbia,1557,616
+08,05,Colorado,Arkansas,1557,1112
+25,47,Massachusetts,Tennessee,1556,689
+02,40,Alaska,Oklahoma,1550,605
+35,26,New Mexico,Michigan,1549,645
+21,32,Kentucky,Nevada,1547,1596
+16,12,Idaho,Florida,1541,1065
+02,19,Alaska,Iowa,1539,1276
+39,20,Ohio,Kansas,1537,726
+40,51,Oklahoma,Virginia,1534,722
+37,20,North Carolina,Kansas,1533,901
+08,55,Colorado,Wisconsin,1528,787
+34,54,New Jersey,West Virginia,1527,895
+38,19,North Dakota,Iowa,1527,851
+09,50,Connecticut,Vermont,1527,672
+72,37,Puerto Rico,North Carolina,1526,959
+55,51,Wisconsin,Virginia,1524,782
+18,53,Indiana,Washington,1521,805
+05,22,Arkansas,Louisiana,1516,629
+18,55,Indiana,Wisconsin,1515,602
+04,24,Arizona,Maryland,1515,1025
+51,27,Virginia,Minnesota,1512,721
+46,04,South Dakota,Arizona,1508,725
+56,16,Wyoming,Idaho,1508,838
+41,42,Oregon,Pennsylvania,1503,1022
+29,01,Missouri,Alabama,1501,982
+13,11,Georgia,District of Columbia,1497,599
+42,01,Pennsylvania,Alabama,1488,907
+46,53,South Dakota,Washington,1483,1354
+44,45,Rhode Island,South Carolina,1480,803
+22,04,Louisiana,Arizona,1478,763
+23,36,Maine,New York,1477,629
+22,37,Louisiana,North Carolina,1474,1072
+35,49,New Mexico,Utah,1470,666
+44,33,Rhode Island,New Hampshire,1468,621
+39,28,Ohio,Mississippi,1466,910
+02,32,Alaska,Nevada,1466,816
+08,38,Colorado,North Dakota,1463,1377
+40,39,Oklahoma,Ohio,1459,827
+47,36,Tennessee,New York,1458,720
+42,41,Pennsylvania,Oregon,1456,810
+19,53,Iowa,Washington,1451,648
+55,37,Wisconsin,North Carolina,1449,749
+33,48,New Hampshire,Texas,1449,886
+41,37,Oregon,North Carolina,1442,710
+32,15,Nevada,Hawaii,1439,850
+11,48,District of Columbia,Texas,1435,926
+50,12,Vermont,Florida,1434,614
+22,01,Louisiana,Alabama,1429,944
+34,08,New Jersey,Colorado,1426,640
+45,54,South Carolina,West Virginia,1425,752
+28,05,Mississippi,Arkansas,1422,662
+35,53,New Mexico,Washington,1420,771
+15,17,Hawaii,Illinois,1418,993
+01,21,Alabama,Kentucky,1418,717
+26,22,Michigan,Louisiana,1418,976
+55,36,Wisconsin,New York,1412,532
+20,26,Kansas,Michigan,1410,881
+40,17,Oklahoma,Illinois,1409,614
+35,40,New Mexico,Oklahoma,1408,883
+40,49,Oklahoma,Utah,1407,892
+21,42,Kentucky,Pennsylvania,1402,854
+29,35,Missouri,New Mexico,1399,833
+12,33,Florida,New Hampshire,1396,504
+24,44,Maryland,Rhode Island,1395,951
+49,56,Utah,Wyoming,1395,1076
+48,46,Texas,South Dakota,1390,815
+49,18,Utah,Indiana,1390,1142
+02,21,Alaska,Kentucky,1388,915
+25,49,Massachusetts,Utah,1386,698
+47,40,Tennessee,Oklahoma,1385,557
+42,55,Pennsylvania,Wisconsin,1384,763
+21,45,Kentucky,South Carolina,1384,677
+17,31,Illinois,Nebraska,1381,611
+19,37,Iowa,North Carolina,1380,808
+55,24,Wisconsin,Maryland,1379,1221
+40,36,Oklahoma,New York,1379,741
+20,24,Kansas,Maryland,1378,649
+32,29,Nevada,Missouri,1377,649
+26,40,Michigan,Oklahoma,1376,751
+37,10,North Carolina,Delaware,1374,884
+32,18,Nevada,Indiana,1374,1077
+51,15,Virginia,Hawaii,1373,697
+18,36,Indiana,New York,1371,586
+29,39,Missouri,Ohio,1370,582
+02,22,Alaska,Louisiana,1369,796
+09,39,Connecticut,Ohio,1365,754
+39,22,Ohio,Louisiana,1365,817
+25,29,Massachusetts,Missouri,1364,564
+49,02,Utah,Alaska,1363,931
+15,08,Hawaii,Colorado,1363,673
+16,39,Idaho,Ohio,1359,1289
+50,23,Vermont,Maine,1358,1659
+24,33,Maryland,New Hampshire,1355,712
+29,27,Missouri,Minnesota,1355,543
+28,39,Mississippi,Ohio,1354,934
+31,53,Nebraska,Washington,1353,756
+34,47,New Jersey,Tennessee,1352,766
+05,37,Arkansas,North Carolina,1350,861
+49,17,Utah,Illinois,1349,849
+54,45,West Virginia,South Carolina,1347,1005
+02,49,Alaska,Utah,1341,881
+08,34,Colorado,New Jersey,1338,736
+27,51,Minnesota,Virginia,1337,734
+06,46,California,South Dakota,1336,843
+27,39,Minnesota,Ohio,1334,865
+10,09,Delaware,Connecticut,1332,1588
+25,04,Massachusetts,Arizona,1331,681
+51,29,Virginia,Missouri,1326,599
+40,41,Oklahoma,Oregon,1323,740
+13,54,Georgia,West Virginia,1320,680
+22,51,Louisiana,Virginia,1318,704
+17,15,Illinois,Hawaii,1318,755
+01,39,Alabama,Ohio,1318,685
+11,18,District of Columbia,Indiana,1316,1208
+19,26,Iowa,Michigan,1314,500
+45,08,South Carolina,Colorado,1312,917
+42,21,Pennsylvania,Kentucky,1312,767
+04,38,Arizona,North Dakota,1312,1178
+26,25,Michigan,Massachusetts,1311,728
+12,11,Florida,District of Columbia,1307,640
+18,01,Indiana,Alabama,1303,752
+21,25,Kentucky,Massachusetts,1299,820
+46,48,South Dakota,Texas,1290,1383
+45,22,South Carolina,Louisiana,1287,759
+40,47,Oklahoma,Tennessee,1286,667
+20,53,Kansas,Washington,1285,831
+26,41,Michigan,Oregon,1283,1122
+33,45,New Hampshire,South Carolina,1283,635
+24,05,Maryland,Arkansas,1281,1845
+28,45,Mississippi,South Carolina,1274,689
+29,56,Missouri,Wyoming,1274,1421
+20,18,Kansas,Indiana,1264,740
+41,02,Oregon,Alaska,1264,550
+47,49,Tennessee,Utah,1263,909
+31,06,Nebraska,California,1262,630
+49,22,Utah,Louisiana,1261,1210
+45,18,South Carolina,Indiana,1260,746
+24,20,Maryland,Kansas,1258,733
+44,48,Rhode Island,Texas,1254,812
+37,11,North Carolina,District of Columbia,1253,452
+20,39,Kansas,Ohio,1247,703
+39,23,Ohio,Maine,1247,715
+13,35,Georgia,New Mexico,1238,870
+20,37,Kansas,North Carolina,1237,608
+55,21,Wisconsin,Kentucky,1237,729
+16,56,Idaho,Wyoming,1236,686
+05,08,Arkansas,Colorado,1235,645
+01,18,Alabama,Indiana,1235,700
+47,54,Tennessee,West Virginia,1235,662
+28,51,Mississippi,Virginia,1233,844
+31,40,Nebraska,Oklahoma,1232,917
+55,45,Wisconsin,South Carolina,1229,983
+24,09,Maryland,Connecticut,1228,743
+22,42,Louisiana,Pennsylvania,1226,725
+12,31,Florida,Nebraska,1223,555
+45,40,South Carolina,Oklahoma,1219,720
+37,30,North Carolina,Montana,1217,711
+10,51,Delaware,Virginia,1216,496
+47,24,Tennessee,Maryland,1215,550
+49,19,Utah,Iowa,1212,909
+21,20,Kentucky,Kansas,1210,1046
+22,15,Louisiana,Hawaii,1209,1229
+27,36,Minnesota,New York,1209,709
+35,39,New Mexico,Ohio,1208,1046
+29,37,Missouri,North Carolina,1207,581
+09,26,Connecticut,Michigan,1202,486
+09,72,Connecticut,Puerto Rico,1202,867
+48,54,Texas,West Virginia,1199,547
+33,06,New Hampshire,California,1198,1045
+36,54,New York,West Virginia,1197,555
+48,72,Texas,Puerto Rico,1193,719
+26,09,Michigan,Connecticut,1193,1107
+02,05,Alaska,Arkansas,1193,869
+19,20,Iowa,Kansas,1190,569
+47,34,Tennessee,New Jersey,1187,722
+53,20,Washington,Kansas,1185,884
+17,49,Illinois,Utah,1183,743
+45,20,South Carolina,Kansas,1183,953
+40,28,Oklahoma,Mississippi,1182,987
+08,16,Colorado,Idaho,1177,1007
+19,21,Iowa,Kentucky,1175,883
+19,22,Iowa,Louisiana,1174,1432
+28,08,Mississippi,Colorado,1168,864
+10,36,Delaware,New York,1167,570
+49,27,Utah,Minnesota,1166,1031
+19,39,Iowa,Ohio,1163,655
+18,42,Indiana,Pennsylvania,1157,457
+39,09,Ohio,Connecticut,1156,1056
+41,35,Oregon,New Mexico,1155,796
+38,41,North Dakota,Oregon,1154,999
+32,40,Nevada,Oklahoma,1153,768
+04,15,Arizona,Hawaii,1153,746
+44,11,Rhode Island,District of Columbia,1150,864
+05,49,Arkansas,Utah,1149,1026
+42,27,Pennsylvania,Minnesota,1148,509
+53,21,Washington,Kentucky,1144,789
+32,35,Nevada,New Mexico,1144,608
+35,37,New Mexico,North Carolina,1143,736
+32,27,Nevada,Minnesota,1141,559
+47,09,Tennessee,Connecticut,1139,1171
+28,17,Mississippi,Illinois,1131,555
+04,28,Arizona,Mississippi,1129,632
+02,45,Alaska,South Carolina,1128,1042
+37,19,North Carolina,Iowa,1125,616
+55,40,Wisconsin,Oklahoma,1125,820
+09,24,Connecticut,Maryland,1118,485
+51,16,Virginia,Idaho,1117,579
+51,28,Virginia,Mississippi,1116,663
+39,34,Ohio,New Jersey,1114,723
+31,32,Nebraska,Nevada,1112,852
+10,37,Delaware,North Carolina,1111,594
+45,15,South Carolina,Hawaii,1111,830
+12,38,Florida,North Dakota,1109,606
+05,01,Arkansas,Alabama,1108,614
+23,06,Maine,California,1104,769
+30,32,Montana,Nevada,1098,1065
+53,19,Washington,Iowa,1097,673
+45,32,South Carolina,Nevada,1095,791
+23,45,Maine,South Carolina,1094,810
+31,27,Nebraska,Minnesota,1092,473
+29,55,Missouri,Wisconsin,1089,564
+40,31,Oklahoma,Nebraska,1089,598
+26,32,Michigan,Nevada,1085,821
+38,26,North Dakota,Michigan,1085,782
+05,33,Arkansas,New Hampshire,1084,742
+49,37,Utah,North Carolina,1084,861
+49,31,Utah,Nebraska,1083,594
+04,56,Arizona,Wyoming,1081,679
+30,49,Montana,Utah,1080,605
+04,01,Arizona,Alabama,1077,701
+53,40,Washington,Oklahoma,1076,449
+01,20,Alabama,Kansas,1074,733
+27,13,Minnesota,Georgia,1074,606
+54,17,West Virginia,Illinois,1074,723
+42,02,Pennsylvania,Alaska,1074,702
+42,19,Pennsylvania,Iowa,1073,843
+53,35,Washington,New Mexico,1073,785
+27,21,Minnesota,Kentucky,1072,1082
+29,34,Missouri,New Jersey,1068,801
+08,09,Colorado,Connecticut,1066,661
+11,13,District of Columbia,Georgia,1064,607
+55,41,Wisconsin,Oregon,1064,769
+38,48,North Dakota,Texas,1062,479
+41,38,Oregon,North Dakota,1058,775
+04,21,Arizona,Kentucky,1057,661
+72,24,Puerto Rico,Maryland,1057,771
+53,26,Washington,Michigan,1057,432
+36,55,New York,Wisconsin,1056,486
+23,48,Maine,Texas,1053,1050
+27,22,Minnesota,Louisiana,1050,732
+33,44,New Hampshire,Rhode Island,1037,615
+11,17,District of Columbia,Illinois,1035,576
+15,36,Hawaii,New York,1034,587
+36,05,New York,Arkansas,1034,673
+12,10,Florida,Delaware,1034,549
+50,17,Vermont,Illinois,1032,772
+29,15,Missouri,Hawaii,1032,752
+37,35,North Carolina,New Mexico,1030,874
+32,39,Nevada,Ohio,1030,710
+56,06,Wyoming,California,1030,722
+23,15,Maine,Hawaii,1030,799
+09,04,Connecticut,Arizona,1029,556
+50,06,Vermont,California,1029,478
+21,55,Kentucky,Wisconsin,1027,578
+02,01,Alaska,Alabama,1026,819
+01,40,Alabama,Oklahoma,1024,805
+56,41,Wyoming,Oregon,1022,792
+44,39,Rhode Island,Ohio,1021,1266
+15,37,Hawaii,North Carolina,1016,656
+16,15,Idaho,Hawaii,1014,638
+25,32,Massachusetts,Nevada,1012,790
+31,41,Nebraska,Oregon,1011,804
+15,12,Hawaii,Florida,1009,552
+37,28,North Carolina,Mississippi,1008,575
+72,17,Puerto Rico,Illinois,1005,635
+01,29,Alabama,Missouri,1004,761
+18,05,Indiana,Arkansas,999,709
+15,21,Hawaii,Kentucky,995,909
+24,27,Maryland,Minnesota,993,511
+02,34,Alaska,New Jersey,990,852
+19,51,Iowa,Virginia,989,609
+45,35,South Carolina,New Mexico,989,821
+56,30,Wyoming,Montana,987,475
+17,35,Illinois,New Mexico,985,574
+13,31,Georgia,Nebraska,985,728
+20,02,Kansas,Alaska,984,895
+40,18,Oklahoma,Indiana,984,597
+46,06,South Dakota,California,981,502
+56,46,Wyoming,South Dakota,981,580
+04,34,Arizona,New Jersey,979,740
+20,45,Kansas,South Carolina,979,767
+26,54,Michigan,West Virginia,978,598
+34,55,New Jersey,Wisconsin,976,547
+47,32,Tennessee,Nevada,976,750
+38,08,North Dakota,Colorado,974,595
+24,15,Maryland,Hawaii,974,713
+25,01,Massachusetts,Alabama,972,788
+49,42,Utah,Pennsylvania,972,605
+45,49,South Carolina,Utah,971,650
+41,29,Oregon,Missouri,970,633
+47,20,Tennessee,Kansas,970,585
+45,34,South Carolina,New Jersey,968,730
+04,19,Arizona,Iowa,968,683
+54,06,West Virginia,California,967,626
+32,47,Nevada,Tennessee,966,764
+51,72,Virginia,Puerto Rico,964,1109
+48,56,Texas,Wyoming,964,621
+24,01,Maryland,Alabama,960,641
+02,20,Alaska,Kansas,958,876
+40,19,Oklahoma,Iowa,956,563
+37,23,North Carolina,Maine,954,596
+27,24,Minnesota,Maryland,953,676
+05,27,Arkansas,Minnesota,952,534
+32,34,Nevada,New Jersey,951,547
+34,27,New Jersey,Minnesota,951,674
+23,42,Maine,Pennsylvania,951,519
+19,05,Iowa,Arkansas,949,701
+53,25,Washington,Massachusetts,940,510
+26,24,Michigan,Maryland,935,600
+13,55,Georgia,Wisconsin,932,482
+27,30,Minnesota,Montana,931,614
+24,40,Maryland,Oklahoma,930,665
+13,10,Georgia,Delaware,926,706
+28,41,Mississippi,Oregon,926,989
+41,39,Oregon,Ohio,925,423
+11,47,District of Columbia,Tennessee,924,462
+11,34,District of Columbia,New Jersey,923,624
+72,27,Puerto Rico,Minnesota,922,1011
+42,28,Pennsylvania,Mississippi,922,775
+20,23,Kansas,Maine,922,715
+23,55,Maine,Wisconsin,921,962
+20,21,Kansas,Kentucky,919,790
+26,31,Michigan,Nebraska,915,789
+04,30,Arizona,Montana,914,548
+35,13,New Mexico,Georgia,913,541
+25,35,Massachusetts,New Mexico,913,572
+02,23,Alaska,Maine,912,574
+27,15,Minnesota,Hawaii,911,594
+33,42,New Hampshire,Pennsylvania,906,623
+38,04,North Dakota,Arizona,906,764
+26,56,Michigan,Wyoming,905,1106
+48,33,Texas,New Hampshire,902,732
+27,42,Minnesota,Pennsylvania,902,515
+21,24,Kentucky,Maryland,898,696
+32,55,Nevada,Wisconsin,898,627
+17,16,Illinois,Idaho,897,726
+39,19,Ohio,Iowa,897,528
+06,50,California,Vermont,896,462
+72,26,Puerto Rico,Michigan,891,891
+17,30,Illinois,Montana,890,622
+23,51,Maine,Virginia,890,465
+41,15,Oregon,Hawaii,889,440
+56,32,Wyoming,Nevada,887,651
+72,21,Puerto Rico,Kentucky,887,840
+42,49,Pennsylvania,Utah,885,437
+21,04,Kentucky,Arizona,885,540
+22,33,Louisiana,New Hampshire,882,1254
+23,04,Maine,Arizona,881,633
+23,08,Maine,Colorado,881,763
+53,46,Washington,South Dakota,881,809
+38,55,North Dakota,Wisconsin,881,420
+32,13,Nevada,Georgia,879,556
+20,35,Kansas,New Mexico,878,755
+29,02,Missouri,Alaska,876,683
+55,30,Wisconsin,Montana,875,542
+19,41,Iowa,Oregon,872,788
+50,34,Vermont,New Jersey,871,763
+09,05,Connecticut,Arkansas,870,1061
+27,40,Minnesota,Oklahoma,870,454
+35,21,New Mexico,Kentucky,868,1169
+53,56,Washington,Wyoming,867,639
+50,37,Vermont,North Carolina,863,636
+41,34,Oregon,New Jersey,861,453
+20,27,Kansas,Minnesota,861,689
+09,08,Connecticut,Colorado,861,473
+35,16,New Mexico,Idaho,860,1111
+22,11,Louisiana,District of Columbia,858,475
+50,44,Vermont,Rhode Island,857,772
+56,38,Wyoming,North Dakota,857,750
+16,45,Idaho,South Carolina,855,786
+18,20,Indiana,Kansas,853,690
+01,34,Alabama,New Jersey,853,551
+33,34,New Hampshire,New Jersey,848,467
+40,35,Oklahoma,New Mexico,848,955
+11,25,District of Columbia,Massachusetts,845,379
+18,41,Indiana,Oregon,845,446
+72,45,Puerto Rico,South Carolina,844,397
+29,28,Missouri,Mississippi,839,461
+54,47,West Virginia,Tennessee,835,532
+11,29,District of Columbia,Missouri,833,433
+19,36,Iowa,New York,831,616
+44,13,Rhode Island,Georgia,828,512
+22,21,Louisiana,Kentucky,827,742
+34,41,New Jersey,Oregon,823,548
+49,36,Utah,New York,822,441
+21,36,Kentucky,New York,820,441
+31,51,Nebraska,Virginia,819,964
+15,16,Hawaii,Idaho,818,641
+42,50,Pennsylvania,Vermont,818,576
+41,47,Oregon,Tennessee,818,829
+24,22,Maryland,Louisiana,817,431
+09,53,Connecticut,Washington,814,352
+55,72,Wisconsin,Puerto Rico,813,698
+15,24,Hawaii,Maryland,813,658
+35,27,New Mexico,Minnesota,811,758
+06,10,California,Delaware,810,732
+28,24,Mississippi,Maryland,810,789
+08,21,Colorado,Kentucky,808,429
+51,55,Virginia,Wisconsin,804,389
+34,33,New Jersey,New Hampshire,803,502
+53,34,Washington,New Jersey,801,540
+36,20,New York,Kansas,800,583
+47,25,Tennessee,Massachusetts,800,460
+20,41,Kansas,Oregon,798,531
+18,27,Indiana,Minnesota,796,395
+44,49,Rhode Island,Utah,795,889
+22,26,Louisiana,Michigan,795,515
+24,49,Maryland,Utah,792,717
+22,44,Louisiana,Rhode Island,792,865
+05,51,Arkansas,Virginia,790,564
+47,19,Tennessee,Iowa,789,453
+42,30,Pennsylvania,Montana,789,640
+15,27,Hawaii,Minnesota,787,816
+31,49,Nebraska,Utah,786,1127
+45,27,South Carolina,Minnesota,786,1012
+41,05,Oregon,Arkansas,786,661
+72,22,Puerto Rico,Louisiana,785,516
+12,02,Florida,Alaska,781,702
+37,41,North Carolina,Oregon,779,454
+37,49,North Carolina,Utah,779,415
+28,18,Mississippi,Indiana,778,431
+51,10,Virginia,Delaware,776,413
+18,02,Indiana,Alaska,775,936
+27,09,Minnesota,Connecticut,775,782
+27,31,Minnesota,Nebraska,772,422
+32,30,Nevada,Montana,771,394
+11,26,District of Columbia,Michigan,769,381
+18,38,Indiana,North Dakota,769,899
+16,29,Idaho,Missouri,768,601
+47,46,Tennessee,South Dakota,767,811
+30,29,Montana,Missouri,764,668
+09,32,Connecticut,Nevada,763,770
+29,24,Missouri,Maryland,762,584
+37,32,North Carolina,Nevada,761,464
+28,29,Mississippi,Missouri,759,630
+54,29,West Virginia,Missouri,756,507
+17,33,Illinois,New Hampshire,753,633
+17,11,Illinois,District of Columbia,753,398
+18,34,Indiana,New Jersey,751,476
+08,50,Colorado,Vermont,751,555
+16,37,Idaho,North Carolina,750,767
+30,37,Montana,North Carolina,750,622
+41,19,Oregon,Iowa,746,511
+33,39,New Hampshire,Ohio,745,802
+34,01,New Jersey,Alabama,743,352
+32,45,Nevada,South Carolina,742,505
+40,15,Oklahoma,Hawaii,742,712
+46,29,South Dakota,Missouri,742,725
+32,22,Nevada,Louisiana,741,420
+47,41,Tennessee,Oregon,741,625
+37,44,North Carolina,Rhode Island,740,589
+72,32,Puerto Rico,Nevada,740,1232
+27,25,Minnesota,Massachusetts,739,470
+05,39,Arkansas,Ohio,738,546
+46,35,South Dakota,New Mexico,737,792
+39,02,Ohio,Alaska,734,464
+04,02,Arizona,Alaska,733,446
+41,55,Oregon,Wisconsin,730,603
+51,20,Virginia,Kansas,729,524
+18,56,Indiana,Wyoming,727,632
+51,02,Virginia,Alaska,727,552
+54,22,West Virginia,Louisiana,726,1115
+22,18,Louisiana,Indiana,726,781
+31,26,Nebraska,Michigan,726,368
+54,36,West Virginia,New York,725,421
+09,29,Connecticut,Missouri,723,535
+15,55,Hawaii,Wisconsin,723,691
+01,42,Alabama,Pennsylvania,720,471
+15,47,Hawaii,Tennessee,720,491
+15,01,Hawaii,Alabama,718,733
+55,25,Wisconsin,Massachusetts,718,451
+41,40,Oregon,Oklahoma,716,401
+23,53,Maine,Washington,716,687
+06,72,California,Puerto Rico,713,598
+20,42,Kansas,Pennsylvania,713,476
+41,25,Oregon,Massachusetts,712,404
+45,25,South Carolina,Massachusetts,712,553
+38,06,North Dakota,California,710,453
+46,32,South Dakota,Nevada,710,692
+55,20,Wisconsin,Kansas,709,663
+49,26,Utah,Michigan,708,375
+25,27,Massachusetts,Minnesota,707,483
+02,54,Alaska,West Virginia,707,622
+01,41,Alabama,Oregon,704,1069
+28,36,Mississippi,New York,702,471
+05,16,Arkansas,Idaho,701,481
+05,36,Arkansas,New York,699,500
+19,01,Iowa,Alabama,699,518
+42,22,Pennsylvania,Louisiana,698,365
+08,01,Colorado,Alabama,698,386
+17,20,Illinois,Kansas,698,307
+13,23,Georgia,Maine,698,447
+44,42,Rhode Island,Pennsylvania,697,488
+23,50,Maine,Vermont,697,324
+27,34,Minnesota,New Jersey,697,499
+29,32,Missouri,Nevada,696,507
+36,02,New York,Alaska,694,480
+27,16,Minnesota,Idaho,694,547
+48,23,Texas,Maine,694,346
+30,27,Montana,Minnesota,693,493
+35,55,New Mexico,Wisconsin,692,467
+37,72,North Carolina,Puerto Rico,690,687
+22,41,Louisiana,Oregon,690,623
+50,08,Vermont,Colorado,689,370
+01,53,Alabama,Washington,686,422
+72,08,Puerto Rico,Colorado,686,603
+45,21,South Carolina,Kentucky,685,425
+05,19,Arkansas,Iowa,684,481
+19,42,Iowa,Pennsylvania,682,430
+10,48,Delaware,Texas,679,670
+16,40,Idaho,Oklahoma,679,664
+72,55,Puerto Rico,Wisconsin,678,638
+34,23,New Jersey,Maine,677,537
+35,51,New Mexico,Virginia,676,457
+53,09,Washington,Connecticut,672,506
+31,21,Nebraska,Kentucky,670,703
+20,72,Kansas,Puerto Rico,670,676
+40,01,Oklahoma,Alabama,669,573
+15,20,Hawaii,Kansas,669,583
+40,55,Oklahoma,Wisconsin,668,469
+18,32,Indiana,Nevada,667,529
+26,19,Michigan,Iowa,667,350
+02,42,Alaska,Pennsylvania,667,397
+45,41,South Carolina,Oregon,666,633
+37,33,North Carolina,New Hampshire,666,643
+41,13,Oregon,Georgia,666,428
+15,49,Hawaii,Utah,666,545
+02,39,Alaska,Ohio,663,538
+44,17,Rhode Island,Illinois,663,464
+21,41,Kentucky,Oregon,663,674
+34,20,New Jersey,Kansas,663,394
+04,05,Arizona,Arkansas,661,561
+25,55,Massachusetts,Wisconsin,654,370
+22,24,Louisiana,Maryland,653,818
+44,53,Rhode Island,Washington,652,492
+15,40,Hawaii,Oklahoma,649,501
+02,18,Alaska,Indiana,649,513
+30,48,Montana,Texas,649,548
+31,37,Nebraska,North Carolina,648,506
+39,15,Ohio,Hawaii,647,376
+15,22,Hawaii,Louisiana,646,440
+54,13,West Virginia,Georgia,645,493
+22,20,Louisiana,Kansas,644,416
+12,50,Florida,Vermont,644,518
+53,38,Washington,North Dakota,642,369
+40,27,Oklahoma,Minnesota,642,516
+24,35,Maryland,New Mexico,638,511
+15,29,Hawaii,Missouri,638,519
+32,51,Nevada,Virginia,637,478
+20,33,Kansas,New Hampshire,637,979
+47,27,Tennessee,Minnesota,631,327
+49,21,Utah,Kentucky,629,730
+32,20,Nevada,Kansas,628,425
+20,49,Kansas,Utah,626,534
+39,40,Ohio,Oklahoma,625,360
+47,16,Tennessee,Idaho,625,644
+26,11,Michigan,District of Columbia,622,325
+47,35,Tennessee,New Mexico,622,670
+50,09,Vermont,Connecticut,621,553
+11,53,District of Columbia,Washington,621,428
+50,42,Vermont,Pennsylvania,621,359
+35,02,New Mexico,Alaska,620,509
+55,49,Wisconsin,Utah,618,391
+21,34,Kentucky,New Jersey,618,647
+24,18,Maryland,Indiana,617,461
+21,22,Kentucky,Louisiana,617,353
+23,37,Maine,North Carolina,615,581
+26,44,Michigan,Rhode Island,613,549
+24,55,Maryland,Wisconsin,609,457
+05,41,Arkansas,Oregon,608,470
+13,41,Georgia,Oregon,605,476
+51,31,Virginia,Nebraska,605,438
+18,28,Indiana,Mississippi,604,537
+51,44,Virginia,Rhode Island,603,424
+09,10,Connecticut,Delaware,602,454
+32,25,Nevada,Massachusetts,601,550
+02,33,Alaska,New Hampshire,598,552
+40,21,Oklahoma,Kentucky,597,388
+54,27,West Virginia,Minnesota,596,581
+32,42,Nevada,Pennsylvania,595,409
+20,56,Kansas,Wyoming,594,459
+01,15,Alabama,Hawaii,593,471
+19,24,Iowa,Maryland,590,365
+41,24,Oregon,Maryland,589,487
+54,40,West Virginia,Oklahoma,589,551
+53,01,Washington,Alabama,589,514
+24,31,Maryland,Nebraska,589,703
+44,23,Rhode Island,Maine,589,424
+22,34,Louisiana,New Jersey,589,492
+27,49,Minnesota,Utah,587,430
+41,45,Oregon,South Carolina,584,373
+30,55,Montana,Wisconsin,583,572
+02,11,Alaska,District of Columbia,579,658
+32,46,Nevada,South Dakota,578,439
+40,26,Oklahoma,Michigan,578,383
+45,23,South Carolina,Maine,578,469
+30,12,Montana,Florida,576,426
+44,26,Rhode Island,Michigan,574,456
+01,49,Alabama,Utah,574,642
+01,02,Alabama,Alaska,572,589
+46,56,South Dakota,Wyoming,572,375
+42,20,Pennsylvania,Kansas,570,337
+13,32,Georgia,Nevada,570,409
+47,02,Tennessee,Alaska,570,359
+48,44,Texas,Rhode Island,569,607
+22,49,Louisiana,Utah,569,487
+32,01,Nevada,Alabama,569,531
+49,40,Utah,Oklahoma,568,462
+20,01,Kansas,Alabama,566,397
+12,16,Florida,Idaho,566,367
+16,21,Idaho,Kentucky,564,615
+35,30,New Mexico,Montana,564,490
+26,02,Michigan,Alaska,563,389
+24,23,Maryland,Maine,563,444
+56,13,Wyoming,Georgia,562,459
+56,40,Wyoming,Oklahoma,561,396
+39,35,Ohio,New Mexico,561,324
+11,54,District of Columbia,West Virginia,561,330
+44,37,Rhode Island,North Carolina,560,349
+47,11,Tennessee,District of Columbia,560,408
+25,22,Massachusetts,Louisiana,559,434
+21,19,Kentucky,Iowa,559,387
+51,38,Virginia,North Dakota,558,480
+34,50,New Jersey,Vermont,558,232
+24,19,Maryland,Iowa,558,491
+29,41,Missouri,Oregon,558,365
+21,31,Kentucky,Nebraska,557,390
+16,02,Idaho,Alaska,555,405
+37,50,North Carolina,Vermont,553,289
+10,08,Delaware,Colorado,551,577
+38,53,North Dakota,Washington,551,372
+54,33,West Virginia,New Hampshire,550,884
+41,20,Oregon,Kansas,549,321
+34,18,New Jersey,Indiana,549,607
+51,23,Virginia,Maine,548,390
+15,25,Hawaii,Massachusetts,548,419
+37,05,North Carolina,Arkansas,542,481
+28,53,Mississippi,Washington,539,564
+20,55,Kansas,Wisconsin,537,450
+30,01,Montana,Alabama,537,527
+33,08,New Hampshire,Colorado,536,764
+17,54,Illinois,West Virginia,535,217
+10,04,Delaware,Arizona,534,371
+46,12,South Dakota,Florida,533,352
+32,19,Nevada,Iowa,532,413
+25,18,Massachusetts,Indiana,532,323
+45,10,South Carolina,Delaware,532,421
+09,15,Connecticut,Hawaii,530,476
+23,13,Maine,Georgia,530,591
+24,02,Maryland,Alaska,528,499
+31,13,Nebraska,Georgia,525,579
+45,55,South Carolina,Wisconsin,524,406
+44,08,Rhode Island,Colorado,522,435
+49,15,Utah,Hawaii,521,376
+21,28,Kentucky,Mississippi,520,326
+53,05,Washington,Arkansas,520,421
+26,35,Michigan,New Mexico,517,385
+23,29,Maine,Missouri,517,298
+31,56,Nebraska,Wyoming,517,515
+55,22,Wisconsin,Louisiana,517,291
+02,55,Alaska,Wisconsin,516,606
+15,56,Hawaii,Wyoming,515,535
+56,42,Wyoming,Pennsylvania,515,681
+51,05,Virginia,Arkansas,514,519
+53,23,Washington,Maine,513,825
+53,33,Washington,New Hampshire,513,436
+13,33,Georgia,New Hampshire,513,500
+26,38,Michigan,North Dakota,513,388
+34,35,New Jersey,New Mexico,513,387
+37,56,North Carolina,Wyoming,512,779
+28,49,Mississippi,Utah,510,658
+04,23,Arizona,Maine,510,488
+72,40,Puerto Rico,Oklahoma,509,437
+48,50,Texas,Vermont,509,355
+55,35,Wisconsin,New Mexico,509,332
+45,11,South Carolina,District of Columbia,506,316
+49,47,Utah,Tennessee,506,424
+34,32,New Jersey,Nevada,502,331
+51,30,Virginia,Montana,501,301
+51,33,Virginia,New Hampshire,501,427
+28,04,Mississippi,Arizona,500,287
+29,25,Missouri,Massachusetts,498,341
+53,31,Washington,Nebraska,498,289
+55,46,Wisconsin,South Dakota,498,300
+15,35,Hawaii,New Mexico,497,283
+21,23,Kentucky,Maine,497,599
+56,31,Wyoming,Nebraska,496,291
+40,24,Oklahoma,Maryland,495,489
+01,27,Alabama,Minnesota,493,442
+29,38,Missouri,North Dakota,492,356
+31,44,Nebraska,Rhode Island,491,787
+42,35,Pennsylvania,New Mexico,491,500
+01,32,Alabama,Nevada,491,510
+20,46,Kansas,South Dakota,489,300
+42,33,Pennsylvania,New Hampshire,489,294
+09,18,Connecticut,Indiana,488,680
+15,42,Hawaii,Pennsylvania,487,460
+51,19,Virginia,Iowa,487,389
+27,01,Minnesota,Alabama,487,373
+49,38,Utah,North Dakota,487,570
+40,30,Oklahoma,Montana,486,364
+45,44,South Carolina,Rhode Island,486,419
+42,15,Pennsylvania,Hawaii,484,333
+30,31,Montana,Nebraska,482,392
+39,41,Ohio,Oregon,482,369
+23,24,Maine,Maryland,479,357
+22,30,Louisiana,Montana,477,696
+29,10,Missouri,Delaware,477,415
+28,55,Mississippi,Wisconsin,477,438
+28,25,Mississippi,Massachusetts,475,547
+33,47,New Hampshire,Tennessee,475,458
+19,15,Iowa,Hawaii,473,705
+32,02,Nevada,Alaska,469,302
+23,34,Maine,New Jersey,469,498
+16,28,Idaho,Mississippi,469,270
+18,49,Indiana,Utah,468,328
+15,18,Hawaii,Indiana,468,317
+16,13,Idaho,Georgia,466,467
+30,39,Montana,Ohio,465,302
+55,38,Wisconsin,North Dakota,464,382
+44,04,Rhode Island,Arizona,464,374
+38,42,North Dakota,Pennsylvania,464,485
+12,46,Florida,South Dakota,464,318
+33,04,New Hampshire,Arizona,462,536
+35,31,New Mexico,Nebraska,461,722
+54,34,West Virginia,New Jersey,461,311
+37,46,North Carolina,South Dakota,460,482
+35,25,New Mexico,Massachusetts,459,290
+20,22,Kansas,Louisiana,457,454
+39,50,Ohio,Vermont,455,385
+41,51,Oregon,Virginia,455,342
+39,31,Ohio,Nebraska,454,365
+10,22,Delaware,Louisiana,453,722
+39,10,Ohio,Delaware,453,315
+17,56,Illinois,Wyoming,450,364
+33,51,New Hampshire,Virginia,449,273
+32,31,Nevada,Nebraska,448,286
+08,28,Colorado,Mississippi,448,396
+26,15,Michigan,Hawaii,447,289
+40,32,Oklahoma,Nevada,446,527
+26,20,Michigan,Kansas,445,428
+46,36,South Dakota,New York,443,310
+13,56,Georgia,Wyoming,441,528
+02,31,Alaska,Nebraska,440,321
+09,01,Connecticut,Alabama,439,460
+19,32,Iowa,Nevada,439,405
+02,29,Alaska,Missouri,438,415
+34,05,New Jersey,Arkansas,437,289
+49,50,Utah,Vermont,436,473
+42,56,Pennsylvania,Wyoming,436,368
+55,09,Wisconsin,Connecticut,435,361
+34,49,New Jersey,Utah,434,412
+49,09,Utah,Connecticut,433,605
+19,25,Iowa,Massachusetts,433,415
+45,19,South Carolina,Iowa,432,469
+32,28,Nevada,Mississippi,429,465
+26,05,Michigan,Arkansas,429,341
+09,27,Connecticut,Minnesota,425,402
+72,49,Puerto Rico,Utah,424,416
+56,19,Wyoming,Iowa,423,503
+36,30,New York,Montana,421,449
+10,54,Delaware,West Virginia,421,446
+02,35,Alaska,New Mexico,420,387
+25,21,Massachusetts,Kentucky,419,402
+23,44,Maine,Rhode Island,418,319
+08,23,Colorado,Maine,418,464
+72,31,Puerto Rico,Nebraska,418,674
+11,45,District of Columbia,South Carolina,417,385
+16,17,Idaho,Illinois,416,305
+28,16,Mississippi,Idaho,416,662
+50,24,Vermont,Maryland,416,376
+51,50,Virginia,Vermont,416,215
+42,16,Pennsylvania,Idaho,416,338
+22,56,Louisiana,Wyoming,415,382
+25,56,Massachusetts,Wyoming,415,441
+39,33,Ohio,New Hampshire,413,369
+24,41,Maryland,Oregon,412,413
+35,11,New Mexico,District of Columbia,411,481
+01,25,Alabama,Massachusetts,409,318
+35,20,New Mexico,Kansas,407,256
+27,32,Minnesota,Nevada,406,348
+72,47,Puerto Rico,Tennessee,405,350
+45,31,South Carolina,Nebraska,405,297
+30,51,Montana,Virginia,404,322
+28,10,Mississippi,Delaware,404,577
+13,16,Georgia,Idaho,403,339
+05,02,Arkansas,Alaska,403,329
+21,35,Kentucky,New Mexico,402,452
+09,40,Connecticut,Oklahoma,402,612
+49,25,Utah,Massachusetts,402,411
+72,20,Puerto Rico,Kansas,401,500
+02,28,Alaska,Mississippi,401,388
+15,26,Hawaii,Michigan,401,226
+56,53,Wyoming,Washington,400,325
+27,56,Minnesota,Wyoming,399,463
+15,09,Hawaii,Connecticut,398,249
+31,45,Nebraska,South Carolina,397,368
+26,30,Michigan,Montana,397,310
+28,26,Mississippi,Michigan,396,290
+09,35,Connecticut,New Mexico,395,435
+50,39,Vermont,Ohio,393,267
+11,22,District of Columbia,Louisiana,393,307
+22,27,Louisiana,Minnesota,392,362
+09,54,Connecticut,West Virginia,391,344
+54,11,West Virginia,District of Columbia,391,245
+54,55,West Virginia,Wisconsin,389,511
+11,41,District of Columbia,Oregon,388,360
+17,50,Illinois,Vermont,388,216
+28,44,Mississippi,Rhode Island,387,459
+44,40,Rhode Island,Oklahoma,387,368
+16,27,Idaho,Minnesota,387,353
+19,40,Iowa,Oklahoma,386,274
+53,50,Washington,Vermont,386,376
+33,30,New Hampshire,Montana,386,458
+46,20,South Dakota,Kansas,386,484
+47,15,Tennessee,Hawaii,385,274
+31,16,Nebraska,Idaho,384,306
+35,42,New Mexico,Pennsylvania,383,312
+31,39,Nebraska,Ohio,383,509
+09,49,Connecticut,Utah,379,290
+38,31,North Dakota,Nebraska,378,244
+26,16,Michigan,Idaho,378,462
+38,16,North Dakota,Idaho,377,340
+27,44,Minnesota,Rhode Island,377,437
+49,20,Utah,Kansas,376,363
+72,04,Puerto Rico,Arizona,376,194
+05,18,Arkansas,Indiana,375,269
+20,25,Kansas,Massachusetts,373,295
+23,21,Maine,Kentucky,373,305
+38,22,North Dakota,Louisiana,373,408
+36,31,New York,Nebraska,372,273
+29,16,Missouri,Idaho,372,445
+49,34,Utah,New Jersey,370,297
+46,30,South Dakota,Montana,370,264
+11,09,District of Columbia,Connecticut,367,316
+46,40,South Dakota,Oklahoma,367,394
+50,19,Vermont,Iowa,367,596
+23,09,Maine,Connecticut,366,426
+31,22,Nebraska,Louisiana,364,325
+13,19,Georgia,Iowa,362,302
+41,46,Oregon,South Dakota,362,284
+33,05,New Hampshire,Arkansas,361,494
+35,19,New Mexico,Iowa,360,411
+33,32,New Hampshire,Nevada,360,404
+04,33,Arizona,New Hampshire,360,312
+46,24,South Dakota,Maryland,359,407
+37,31,North Carolina,Nebraska,357,326
+44,34,Rhode Island,New Jersey,356,362
+15,31,Hawaii,Nebraska,356,247
+45,02,South Carolina,Alaska,354,422
+55,31,Wisconsin,Nebraska,352,258
+50,51,Vermont,Virginia,349,430
+17,46,Illinois,South Dakota,349,312
+24,28,Maryland,Mississippi,348,240
+32,05,Nevada,Arkansas,348,386
+05,31,Arkansas,Nebraska,348,280
+40,72,Oklahoma,Puerto Rico,346,283
+08,33,Colorado,New Hampshire,346,221
+29,30,Missouri,Montana,345,276
+72,44,Puerto Rico,Rhode Island,345,268
+30,50,Montana,Vermont,345,361
+31,55,Nebraska,Wisconsin,345,277
+35,45,New Mexico,South Carolina,345,315
+30,46,Montana,South Dakota,344,324
+22,53,Louisiana,Washington,343,366
+56,12,Wyoming,Florida,341,398
+05,21,Arkansas,Kentucky,340,301
+36,19,New York,Iowa,340,250
+16,26,Idaho,Michigan,339,210
+30,22,Montana,Louisiana,339,379
+45,05,South Carolina,Arkansas,339,426
+33,26,New Hampshire,Michigan,339,247
+29,09,Missouri,Connecticut,339,239
+15,11,Hawaii,District of Columbia,339,526
+01,09,Alabama,Connecticut,337,353
+55,33,Wisconsin,New Hampshire,337,323
+08,11,Colorado,District of Columbia,337,242
+10,44,Delaware,Rhode Island,337,359
+10,11,Delaware,District of Columbia,336,254
+28,32,Mississippi,Nevada,336,281
+18,54,Indiana,West Virginia,335,286
+16,25,Idaho,Massachusetts,335,251
+39,16,Ohio,Idaho,334,252
+55,16,Wisconsin,Idaho,334,364
+30,20,Montana,Kansas,333,305
+27,35,Minnesota,New Mexico,332,300
+39,30,Ohio,Montana,331,307
+16,42,Idaho,Pennsylvania,331,461
+55,05,Wisconsin,Arkansas,331,274
+11,05,District of Columbia,Arkansas,330,334
+54,20,West Virginia,Kansas,330,408
+28,42,Mississippi,Pennsylvania,329,254
+18,22,Indiana,Louisiana,329,260
+50,49,Vermont,Utah,329,534
+31,34,Nebraska,New Jersey,328,350
+17,23,Illinois,Maine,328,317
+33,54,New Hampshire,West Virginia,328,459
+72,15,Puerto Rico,Hawaii,327,418
+16,51,Idaho,Virginia,327,321
+13,30,Georgia,Montana,327,266
+23,17,Maine,Illinois,327,276
+42,46,Pennsylvania,South Dakota,326,375
+41,26,Oregon,Michigan,326,227
+18,35,Indiana,New Mexico,325,313
+33,17,New Hampshire,Illinois,325,407
+36,35,New York,New Mexico,323,307
+34,19,New Jersey,Iowa,323,250
+17,44,Illinois,Rhode Island,323,308
+45,16,South Carolina,Idaho,323,318
+25,19,Massachusetts,Iowa,322,399
+10,41,Delaware,Oregon,321,339
+12,30,Florida,Montana,321,283
+47,33,Tennessee,New Hampshire,321,299
+18,33,Indiana,New Hampshire,320,297
+54,26,West Virginia,Michigan,319,295
+46,01,South Dakota,Alabama,318,544
+40,02,Oklahoma,Alaska,318,226
+50,30,Vermont,Montana,318,285
+39,38,Ohio,North Dakota,316,326
+01,11,Alabama,District of Columbia,316,217
+39,11,Ohio,District of Columbia,315,262
+39,72,Ohio,Puerto Rico,314,257
+46,26,South Dakota,Michigan,314,271
+10,45,Delaware,South Carolina,313,292
+56,24,Wyoming,Maryland,313,284
+72,01,Puerto Rico,Alabama,312,330
+24,50,Maryland,Vermont,311,185
+22,25,Louisiana,Massachusetts,310,250
+05,04,Arkansas,Arizona,310,260
+56,36,Wyoming,New York,309,332
+35,24,New Mexico,Maryland,309,300
+28,38,Mississippi,North Dakota,309,277
+25,28,Massachusetts,Mississippi,308,384
+50,04,Vermont,Arizona,306,279
+13,38,Georgia,North Dakota,305,293
+18,09,Indiana,Connecticut,305,180
+20,30,Kansas,Montana,305,303
+31,28,Nebraska,Mississippi,304,449
+31,42,Nebraska,Pennsylvania,302,227
+36,28,New York,Mississippi,302,241
+45,56,South Carolina,Wyoming,302,486
+10,06,Delaware,California,300,260
+33,29,New Hampshire,Missouri,300,326
+51,46,Virginia,South Dakota,298,317
+33,40,New Hampshire,Oklahoma,298,296
+33,53,New Hampshire,Washington,297,281
+32,38,Nevada,North Dakota,297,291
+18,15,Indiana,Hawaii,296,314
+55,01,Wisconsin,Alabama,296,233
+35,15,New Mexico,Hawaii,296,317
+19,45,Iowa,South Carolina,295,363
+11,39,District of Columbia,Ohio,295,280
+30,23,Montana,Maine,295,269
+01,55,Alabama,Wisconsin,294,252
+01,31,Alabama,Nebraska,294,295
+01,72,Alabama,Puerto Rico,293,473
+18,25,Indiana,Massachusetts,293,218
+33,13,New Hampshire,Georgia,293,255
+11,10,District of Columbia,Delaware,292,206
+09,21,Connecticut,Kentucky,291,180
+31,38,Nebraska,North Dakota,289,207
+27,05,Minnesota,Arkansas,289,337
+44,29,Rhode Island,Missouri,288,320
+16,31,Idaho,Nebraska,288,261
+38,29,North Dakota,Missouri,288,239
+05,25,Arkansas,Massachusetts,287,320
+30,40,Montana,Oklahoma,287,270
+18,46,Indiana,South Dakota,286,369
+12,56,Florida,Wyoming,286,270
+55,28,Wisconsin,Mississippi,285,226
+30,33,Montana,New Hampshire,285,371
+35,28,New Mexico,Mississippi,285,342
+46,47,South Dakota,Tennessee,284,283
+16,20,Idaho,Kansas,283,263
+56,01,Wyoming,Alabama,282,272
+20,32,Kansas,Nevada,282,396
+32,24,Nevada,Maryland,280,243
+31,36,Nebraska,New York,280,206
+01,44,Alabama,Rhode Island,279,210
+29,11,Missouri,District of Columbia,278,219
+22,31,Louisiana,Nebraska,277,265
+35,22,New Mexico,Louisiana,276,200
+46,17,South Dakota,Illinois,274,276
+16,19,Idaho,Iowa,273,263
+56,35,Wyoming,New Mexico,273,357
+02,10,Alaska,Delaware,272,406
+35,54,New Mexico,West Virginia,271,440
+41,09,Oregon,Connecticut,271,329
+46,15,South Dakota,Hawaii,270,437
+17,38,Illinois,North Dakota,270,169
+25,31,Massachusetts,Nebraska,269,298
+50,26,Vermont,Michigan,268,446
+36,16,New York,Idaho,268,272
+41,50,Oregon,Vermont,268,259
+46,55,South Dakota,Wisconsin,264,233
+21,15,Kentucky,Hawaii,264,269
+47,56,Tennessee,Wyoming,262,360
+72,29,Puerto Rico,Missouri,262,406
+50,18,Vermont,Indiana,261,431
+35,10,New Mexico,Delaware,258,254
+72,54,Puerto Rico,West Virginia,257,365
+54,02,West Virginia,Alaska,257,252
+15,02,Hawaii,Alaska,257,264
+31,35,Nebraska,New Mexico,256,266
+34,22,New Jersey,Louisiana,255,205
+19,38,Iowa,North Dakota,255,188
+50,21,Vermont,Kentucky,254,187
+09,41,Connecticut,Oregon,251,297
+16,05,Idaho,Arkansas,251,398
+40,46,Oklahoma,South Dakota,248,344
+23,47,Maine,Tennessee,247,271
+54,08,West Virginia,Colorado,246,257
+41,33,Oregon,New Hampshire,245,301
+42,05,Pennsylvania,Arkansas,244,248
+46,45,South Dakota,South Carolina,242,267
+31,23,Nebraska,Maine,242,403
+31,18,Nebraska,Indiana,241,315
+33,18,New Hampshire,Indiana,240,201
+48,10,Texas,Delaware,240,224
+10,35,Delaware,New Mexico,238,324
+49,05,Utah,Arkansas,237,267
+38,32,North Dakota,Nevada,236,320
+31,72,Nebraska,Puerto Rico,234,211
+09,47,Connecticut,Tennessee,233,256
+34,02,New Jersey,Alaska,233,171
+11,15,District of Columbia,Hawaii,233,277
+09,20,Connecticut,Kansas,233,323
+27,54,Minnesota,West Virginia,232,273
+19,49,Iowa,Utah,231,227
+10,49,Delaware,Utah,231,378
+55,15,Wisconsin,Hawaii,231,211
+56,21,Wyoming,Kentucky,231,387
+04,22,Arizona,Louisiana,231,243
+11,04,District of Columbia,Arizona,230,242
+19,50,Iowa,Vermont,228,371
+41,01,Oregon,Alabama,228,215
+20,34,Kansas,New Jersey,227,202
+23,49,Maine,Utah,227,262
+16,01,Idaho,Alabama,222,222
+33,21,New Hampshire,Kentucky,222,342
+33,20,New Hampshire,Kansas,222,204
+54,25,West Virginia,Massachusetts,222,281
+20,28,Kansas,Mississippi,218,146
+16,38,Idaho,North Dakota,218,252
+27,28,Minnesota,Mississippi,217,244
+38,49,North Dakota,Utah,217,212
+49,29,Utah,Missouri,217,169
+39,44,Ohio,Rhode Island,217,235
+55,02,Wisconsin,Alaska,216,241
+18,11,Indiana,District of Columbia,215,199
+33,55,New Hampshire,Wisconsin,215,238
+38,17,North Dakota,Illinois,214,277
+22,10,Louisiana,Delaware,213,257
+26,46,Michigan,South Dakota,213,274
+56,27,Wyoming,Minnesota,213,195
+26,33,Michigan,New Hampshire,212,200
+31,30,Nebraska,Montana,212,225
+34,31,New Jersey,Nebraska,211,161
+20,09,Kansas,Connecticut,210,208
+44,24,Rhode Island,Maryland,210,246
+72,33,Puerto Rico,New Hampshire,209,289
+35,05,New Mexico,Arkansas,209,199
+16,18,Idaho,Indiana,208,172
+21,02,Kentucky,Alaska,206,271
+30,18,Montana,Indiana,206,312
+27,10,Minnesota,Delaware,204,223
+40,38,Oklahoma,North Dakota,204,228
+05,24,Arkansas,Maryland,203,265
+10,27,Delaware,Minnesota,203,168
+23,18,Maine,Indiana,203,210
+46,11,South Dakota,District of Columbia,203,246
+22,19,Louisiana,Iowa,203,259
+11,21,District of Columbia,Kentucky,203,144
+56,17,Wyoming,Illinois,202,269
+30,42,Montana,Pennsylvania,201,175
+22,35,Louisiana,New Mexico,201,234
+31,50,Nebraska,Vermont,200,198
+50,13,Vermont,Georgia,200,190
+35,56,New Mexico,Wyoming,199,282
+50,27,Vermont,Minnesota,198,201
+54,35,West Virginia,New Mexico,198,232
+35,09,New Mexico,Connecticut,197,322
+01,54,Alabama,West Virginia,196,158
+30,02,Montana,Alaska,195,193
+41,11,Oregon,District of Columbia,194,259
+16,36,Idaho,New York,194,236
+28,27,Mississippi,Minnesota,191,172
+13,46,Georgia,South Dakota,191,240
+44,50,Rhode Island,Vermont,190,161
+09,28,Connecticut,Mississippi,190,184
+46,18,South Dakota,Indiana,189,258
+22,23,Louisiana,Maine,189,212
+46,42,South Dakota,Pennsylvania,188,201
+54,04,West Virginia,Arizona,188,224
+25,30,Massachusetts,Montana,188,181
+11,27,District of Columbia,Minnesota,187,240
+23,40,Maine,Oklahoma,187,303
+21,50,Kentucky,Vermont,185,167
+29,23,Missouri,Maine,185,240
+27,23,Minnesota,Maine,185,289
+50,45,Vermont,South Carolina,184,204
+28,35,Mississippi,New Mexico,184,240
+72,02,Puerto Rico,Alaska,184,202
+54,09,West Virginia,Connecticut,183,258
+55,56,Wisconsin,Wyoming,181,207
+56,20,Wyoming,Kansas,181,300
+21,30,Kentucky,Montana,181,354
+21,10,Kentucky,Delaware,180,193
+01,19,Alabama,Iowa,180,431
+16,54,Idaho,West Virginia,178,252
+41,28,Oregon,Mississippi,178,143
+15,28,Hawaii,Mississippi,178,191
+49,54,Utah,West Virginia,177,284
+29,50,Missouri,Vermont,176,205
+31,54,Nebraska,West Virginia,176,270
+16,24,Idaho,Maryland,175,213
+42,31,Pennsylvania,Nebraska,175,223
+31,01,Nebraska,Alabama,173,189
+40,56,Oklahoma,Wyoming,172,186
+26,10,Michigan,Delaware,171,177
+30,26,Montana,Michigan,171,155
+40,25,Oklahoma,Massachusetts,171,145
+10,18,Delaware,Indiana,170,202
+30,13,Montana,Georgia,170,164
+11,50,District of Columbia,Vermont,169,148
+50,53,Vermont,Washington,167,212
+22,02,Louisiana,Alaska,167,198
+15,23,Hawaii,Maine,166,229
+21,27,Kentucky,Minnesota,166,163
+38,40,North Dakota,Oklahoma,166,221
+49,45,Utah,South Carolina,164,158
+09,31,Connecticut,Nebraska,164,179
+47,10,Tennessee,Delaware,163,211
+22,72,Louisiana,Puerto Rico,162,279
+28,72,Mississippi,Puerto Rico,160,261
+54,18,West Virginia,Indiana,160,234
+53,11,Washington,District of Columbia,159,152
+02,38,Alaska,North Dakota,159,164
+36,46,New York,South Dakota,159,112
+47,23,Tennessee,Maine,158,162
+17,10,Illinois,Delaware,156,155
+44,27,Rhode Island,Minnesota,156,147
+10,28,Delaware,Mississippi,156,265
+22,46,Louisiana,South Dakota,156,182
+44,47,Rhode Island,Tennessee,155,201
+54,23,West Virginia,Maine,155,211
+40,11,Oklahoma,District of Columbia,155,193
+24,30,Maryland,Montana,154,158
+56,26,Wyoming,Michigan,154,174
+29,54,Missouri,West Virginia,153,190
+24,46,Maryland,South Dakota,153,144
+32,50,Nevada,Vermont,152,207
+41,31,Oregon,Nebraska,152,202
+18,31,Indiana,Nebraska,151,218
+56,39,Wyoming,Ohio,151,149
+54,05,West Virginia,Arkansas,150,194
+05,55,Arkansas,Wisconsin,150,145
+39,56,Ohio,Wyoming,149,208
+16,23,Idaho,Maine,149,231
+38,01,North Dakota,Alabama,148,168
+32,33,Nevada,New Hampshire,148,110
+24,38,Maryland,North Dakota,147,138
+25,40,Massachusetts,Oklahoma,147,149
+45,30,South Carolina,Montana,147,147
+54,19,West Virginia,Iowa,147,172
+46,22,South Dakota,Louisiana,145,223
+72,18,Puerto Rico,Indiana,145,188
+24,16,Maryland,Idaho,144,158
+24,72,Maryland,Puerto Rico,142,104
+22,55,Louisiana,Wisconsin,142,119
+21,49,Kentucky,Utah,142,187
+36,38,New York,North Dakota,141,154
+15,44,Hawaii,Rhode Island,141,236
+02,46,Alaska,South Dakota,141,146
+34,21,New Jersey,Kentucky,140,133
+28,02,Mississippi,Alaska,140,152
+23,20,Maine,Kansas,140,227
+45,33,South Carolina,New Hampshire,140,155
+38,56,North Dakota,Wyoming,139,202
+34,28,New Jersey,Mississippi,139,150
+05,34,Arkansas,New Jersey,139,118
+04,50,Arizona,Vermont,138,118
+31,05,Nebraska,Arkansas,137,229
+23,32,Maine,Nevada,136,163
+23,28,Maine,Mississippi,134,221
+40,34,Oklahoma,New Jersey,134,139
+28,19,Mississippi,Iowa,133,119
+20,16,Kansas,Idaho,133,184
+13,50,Georgia,Vermont,132,139
+56,09,Wyoming,Connecticut,132,220
+34,30,New Jersey,Montana,131,161
+31,10,Nebraska,Delaware,131,214
+16,55,Idaho,Wisconsin,131,138
+09,55,Connecticut,Wisconsin,129,148
+47,38,Tennessee,North Dakota,128,181
+41,23,Oregon,Maine,128,146
+56,47,Wyoming,Tennessee,126,193
+54,28,West Virginia,Mississippi,126,159
+49,11,Utah,District of Columbia,126,158
+09,19,Connecticut,Iowa,124,149
+34,38,New Jersey,North Dakota,124,132
+10,13,Delaware,Georgia,124,151
+01,33,Alabama,New Hampshire,123,198
+22,16,Louisiana,Idaho,122,209
+32,09,Nevada,Connecticut,122,154
+23,39,Maine,Ohio,122,156
+18,30,Indiana,Montana,121,174
+44,01,Rhode Island,Alabama,121,143
+44,41,Rhode Island,Oregon,121,211
+72,23,Puerto Rico,Maine,120,199
+41,21,Oregon,Kentucky,119,113
+38,36,North Dakota,New York,119,162
+15,05,Hawaii,Arkansas,118,200
+25,15,Massachusetts,Hawaii,118,107
+50,38,Vermont,North Dakota,117,197
+17,72,Illinois,Puerto Rico,117,168
+11,38,District of Columbia,North Dakota,116,150
+50,41,Vermont,Oregon,115,192
+55,34,Wisconsin,New Jersey,115,143
+47,50,Tennessee,Vermont,114,144
+44,22,Rhode Island,Louisiana,114,157
+32,23,Nevada,Maine,113,186
+09,22,Connecticut,Louisiana,113,142
+27,02,Minnesota,Alaska,111,115
+31,24,Nebraska,Maryland,111,190
+40,54,Oklahoma,West Virginia,111,126
+55,54,Wisconsin,West Virginia,110,148
+35,50,New Mexico,Vermont,110,178
+50,55,Vermont,Wisconsin,110,99
+54,01,West Virginia,Alabama,109,186
+23,27,Maine,Minnesota,109,85
+21,33,Kentucky,New Hampshire,109,125
+23,26,Maine,Michigan,109,111
+28,34,Mississippi,New Jersey,108,125
+33,24,New Hampshire,Maryland,108,127
+10,47,Delaware,Tennessee,108,124
+33,11,New Hampshire,District of Columbia,108,139
+45,46,South Carolina,South Dakota,107,159
+53,44,Washington,Rhode Island,106,150
+15,34,Hawaii,New Jersey,105,154
+30,28,Montana,Mississippi,105,105
+19,35,Iowa,New Mexico,104,107
+05,35,Arkansas,New Mexico,104,107
+35,34,New Mexico,New Jersey,103,164
+38,20,North Dakota,Kansas,103,122
+41,54,Oregon,West Virginia,103,170
+34,40,New Jersey,Oklahoma,102,126
+02,44,Alaska,Rhode Island,102,169
+28,15,Mississippi,Hawaii,101,136
+15,50,Hawaii,Vermont,101,99
+20,15,Kansas,Hawaii,100,114
+19,56,Iowa,Wyoming,100,111
+31,47,Nebraska,Tennessee,99,147
+33,15,New Hampshire,Hawaii,98,166
+53,28,Washington,Mississippi,98,151
+23,56,Maine,Wyoming,98,175
+16,50,Idaho,Vermont,97,148
+18,50,Indiana,Vermont,97,138
+46,49,South Dakota,Utah,96,108
+38,02,North Dakota,Alaska,95,162
+50,56,Vermont,Wyoming,95,157
+25,02,Massachusetts,Alaska,95,140
+28,20,Mississippi,Kansas,94,120
+25,10,Massachusetts,Delaware,94,119
+46,05,South Dakota,Arkansas,94,153
+72,41,Puerto Rico,Oregon,94,147
+40,23,Oklahoma,Maine,94,135
+13,44,Georgia,Rhode Island,93,118
+72,56,Puerto Rico,Wyoming,93,163
+08,54,Colorado,West Virginia,92,116
+04,72,Arizona,Puerto Rico,92,148
+56,25,Wyoming,Massachusetts,92,116
+26,50,Michigan,Vermont,92,151
+25,20,Massachusetts,Kansas,91,120
+40,10,Oklahoma,Delaware,91,107
+11,33,District of Columbia,New Hampshire,91,116
+39,46,Ohio,South Dakota,90,114
+54,53,West Virginia,Washington,89,117
+46,51,South Dakota,Virginia,88,147
+26,72,Michigan,Puerto Rico,87,158
+15,46,Hawaii,South Dakota,87,119
+15,30,Hawaii,Montana,87,161
+56,45,Wyoming,South Carolina,86,142
+11,32,District of Columbia,Nevada,86,144
+32,21,Nevada,Kentucky,86,97
+22,38,Louisiana,North Dakota,86,135
+19,16,Iowa,Idaho,85,168
+44,15,Rhode Island,Hawaii,84,142
+50,46,Vermont,South Dakota,84,120
+45,72,South Carolina,Puerto Rico,84,139
+01,46,Alabama,South Dakota,84,139
+25,46,Massachusetts,South Dakota,83,136
+29,46,Missouri,South Dakota,82,107
+11,16,District of Columbia,Idaho,82,138
+35,38,New Mexico,North Dakota,81,70
+30,34,Montana,New Jersey,81,110
+49,46,Utah,South Dakota,80,111
+72,28,Puerto Rico,Mississippi,79,119
+26,23,Michigan,Maine,79,95
+04,11,Arizona,District of Columbia,79,130
+11,08,District of Columbia,Colorado,78,95
+33,35,New Hampshire,New Mexico,78,131
+10,32,Delaware,Nevada,77,93
+10,72,Delaware,Puerto Rico,77,121
+15,19,Hawaii,Iowa,76,92
+10,26,Delaware,Michigan,75,110
+09,38,Connecticut,North Dakota,75,105
+08,10,Colorado,Delaware,74,123
+31,33,Nebraska,New Hampshire,74,126
+49,55,Utah,Wisconsin,73,74
+40,16,Oklahoma,Idaho,72,116
+01,16,Alabama,Idaho,72,78
+11,35,District of Columbia,New Mexico,71,125
+05,30,Arkansas,Montana,71,103
+28,31,Mississippi,Nebraska,71,114
+19,34,Iowa,New Jersey,71,118
+56,23,Wyoming,Maine,70,119
+21,09,Kentucky,Connecticut,70,81
+38,25,North Dakota,Massachusetts,69,87
+56,50,Wyoming,Vermont,68,79
+50,20,Vermont,Kansas,68,94
+44,21,Rhode Island,Kentucky,68,89
+15,45,Hawaii,South Carolina,68,86
+16,35,Idaho,New Mexico,68,76
+30,17,Montana,Illinois,67,112
+33,31,New Hampshire,Nebraska,67,113
+46,13,South Dakota,Georgia,67,115
+05,54,Arkansas,West Virginia,67,95
+10,15,Delaware,Hawaii,67,112
+47,72,Tennessee,Puerto Rico,67,118
+09,16,Connecticut,Idaho,66,94
+54,32,West Virginia,Nevada,66,109
+35,46,New Mexico,South Dakota,65,81
+40,09,Oklahoma,Connecticut,65,108
+30,54,Montana,West Virginia,64,117
+01,35,Alabama,New Mexico,63,87
+49,23,Utah,Maine,63,106
+72,11,Puerto Rico,District of Columbia,62,107
+25,54,Massachusetts,West Virginia,62,95
+04,54,Arizona,West Virginia,62,103
+44,55,Rhode Island,Wisconsin,61,103
+11,40,District of Columbia,Oklahoma,60,72
+30,09,Montana,Connecticut,60,101
+46,28,South Dakota,Mississippi,60,96
+35,47,New Mexico,Tennessee,60,79
+25,16,Massachusetts,Idaho,59,99
+56,51,Wyoming,Virginia,59,87
+56,29,Wyoming,Missouri,59,100
+47,31,Tennessee,Nebraska,59,79
+11,55,District of Columbia,Wisconsin,58,95
+44,18,Rhode Island,Indiana,58,158
+38,47,North Dakota,Tennessee,58,69
+28,09,Mississippi,Connecticut,57,125
+10,40,Delaware,Oklahoma,56,89
+46,02,South Dakota,Alaska,54,96
+10,21,Delaware,Kentucky,54,92
+23,10,Maine,Delaware,53,89
+28,50,Mississippi,Vermont,53,68
+54,10,West Virginia,Delaware,53,93
+55,50,Wisconsin,Vermont,52,55
+34,15,New Jersey,Hawaii,52,81
+23,35,Maine,New Mexico,52,95
+54,44,West Virginia,Rhode Island,52,78
+23,01,Maine,Alabama,52,85
+19,28,Iowa,Mississippi,51,93
+40,33,Oklahoma,New Hampshire,51,62
+38,12,North Dakota,Florida,50,81
+25,38,Massachusetts,North Dakota,50,84
+54,30,West Virginia,Montana,50,53
+46,41,South Dakota,Oregon,49,86
+11,31,District of Columbia,Nebraska,49,58
+53,54,Washington,West Virginia,49,84
+33,38,New Hampshire,North Dakota,49,82
+30,35,Montana,New Mexico,49,74
+10,50,Delaware,Vermont,48,82
+45,38,South Carolina,North Dakota,48,91
+23,41,Maine,Oregon,47,77
+21,11,Kentucky,District of Columbia,46,71
+38,45,North Dakota,South Carolina,46,74
+18,72,Indiana,Puerto Rico,45,73
+37,38,North Carolina,North Dakota,45,73
+16,44,Idaho,Rhode Island,44,97
+23,02,Maine,Alaska,44,60
+30,11,Montana,District of Columbia,44,75
+10,25,Delaware,Massachusetts,44,72
+19,33,Iowa,New Hampshire,44,84
+56,55,Wyoming,Wisconsin,43,39
+27,72,Minnesota,Puerto Rico,43,54
+32,56,Nevada,Wyoming,42,57
+54,46,West Virginia,South Dakota,42,57
+30,05,Montana,Arkansas,41,71
+33,28,New Hampshire,Mississippi,40,85
+01,56,Alabama,Wyoming,40,79
+30,47,Montana,Tennessee,40,67
+23,22,Maine,Louisiana,38,62
+50,47,Vermont,Tennessee,37,52
+54,31,West Virginia,Nebraska,36,60
+27,33,Minnesota,New Hampshire,36,62
+22,50,Louisiana,Vermont,35,61
+46,25,South Dakota,Massachusetts,35,62
+56,37,Wyoming,North Carolina,35,56
+38,39,North Dakota,Ohio,34,56
+05,56,Arkansas,Wyoming,34,61
+44,28,Rhode Island,Mississippi,32,52
+19,02,Iowa,Alaska,31,64
+47,30,Tennessee,Montana,31,53
+44,05,Rhode Island,Arkansas,30,48
+49,28,Utah,Mississippi,28,53
+50,54,Vermont,West Virginia,27,47
+01,50,Alabama,Vermont,27,44
+19,11,Iowa,District of Columbia,27,46
+35,33,New Mexico,New Hampshire,27,45
+49,33,Utah,New Hampshire,27,57
+31,15,Nebraska,Hawaii,27,45
+34,46,New Jersey,South Dakota,26,35
+11,46,District of Columbia,South Dakota,26,56
+28,30,Mississippi,Montana,25,41
+16,46,Idaho,South Dakota,25,42
+22,09,Louisiana,Connecticut,24,41
+05,15,Arkansas,Hawaii,24,40
+15,72,Hawaii,Puerto Rico,24,39
+29,44,Missouri,Rhode Island,23,33
+15,33,Hawaii,New Hampshire,23,40
+15,39,Hawaii,Ohio,23,39
+21,38,Kentucky,North Dakota,22,51
+46,34,South Dakota,New Jersey,22,36
+31,11,Nebraska,District of Columbia,22,38
+18,44,Indiana,Rhode Island,22,43
+33,46,New Hampshire,South Dakota,22,35
+04,44,Arizona,Rhode Island,22,43
+09,02,Connecticut,Alaska,22,34
+01,30,Alabama,Montana,21,36
+23,30,Maine,Montana,20,40
+44,19,Rhode Island,Iowa,20,41
+10,39,Delaware,Ohio,19,44
+50,01,Vermont,Alabama,19,39
+23,19,Maine,Iowa,19,35
+55,23,Wisconsin,Maine,17,30
+72,53,Puerto Rico,Washington,16,32
+13,72,Georgia,Puerto Rico,16,29
+33,02,New Hampshire,Alaska,16,34
+31,25,Nebraska,Massachusetts,16,26
+51,56,Virginia,Wyoming,15,30
+35,18,New Mexico,Indiana,15,29
+09,56,Connecticut,Wyoming,15,29
+45,50,South Carolina,Vermont,14,26
+01,23,Alabama,Maine,13,22
+10,31,Delaware,Nebraska,13,22
+56,18,Wyoming,Indiana,13,22
+18,23,Indiana,Maine,12,27
+11,30,District of Columbia,Montana,12,23
+23,16,Maine,Idaho,12,24
+05,50,Arkansas,Vermont,11,20
+38,35,North Dakota,New Mexico,11,21
+02,56,Alaska,Wyoming,11,19
+11,01,District of Columbia,Alabama,10,17
+32,54,Nevada,West Virginia,10,18
+27,50,Minnesota,Vermont,9,17
+72,05,Puerto Rico,Arkansas,8,30
+29,33,Missouri,New Hampshire,8,16
+18,16,Indiana,Idaho,6,13
+47,44,Tennessee,Rhode Island,6,13
+50,02,Vermont,Alaska,6,13
+41,44,Oregon,Rhode Island,6,13
+55,11,Wisconsin,District of Columbia,5,12
+56,11,Wyoming,District of Columbia,3,9
