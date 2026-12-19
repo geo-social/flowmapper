@@ -1,0 +1,133 @@
+cfs_area,state,name,lon,lat,point_source,within_value_musd,within_tons_k
+01-142,01,"Birmingham-Hoover-Talladega, AL CFS Area",-86.56644,33.97736,FAF5 zone point,31976.942,26365.279
+01-380,01,"Mobile-Daphne-Fairhope, AL CFS Area",-88.19657,30.68457,FAF5 zone point,4793.524,4505.439
+01-99999,01,Remainder of Alabama,-85.86353,33.2704,FAF5 zone point,25864.792,56402.117
+02-99999,02,Alaska,-131.10668,55.44994,FAF5 zone point,15623.982,23540.055
+04-38060,04,"Phoenix-Mesa-Scottsdale, AZ CFS Area",-111.36639,32.91854,FAF5 zone point,48024.453,58024.141
+04-536,04,"Tucson-Nogales, AZ CFS Area",-111.78303,32.12852,FAF5 zone point,2877.782,15914.784
+04-99999,04,Remainder of Arizona,-113.9109,32.77394,FAF5 zone point,4674.887,18160.775
+05-99999,05,Arkansas,-92.14051,35.85702,FAF5 zone point,46219.696,74319.126
+06-260,06,"Fresno-Madera, CA CFS Area",-119.65502,36.76101,FAF5 zone point,6925.956,12585.136
+06-348,06,"Los Angeles-Long Beach, CA CFS Area",-119.13314,34.35874,FAF5 zone point,431176.591,272363.669
+06-41740,06,"San Diego-Carlsbad, CA CFS Area",-116.77612,33.0236,FAF5 zone point,22505.711,18501.296
+06-472,06,"Sacramento-Roseville, CA CFS Area",-121.34044,38.45002,FAF5 zone point,18137.121,22449.165
+06-488,06,"San Jose-San Francisco-Oakland, CA CFS Area",-122.92611,38.52518,FAF5 zone point,129850.195,90997.159
+06-99999,06,Remainder of California,-120.52199,39.57693,FAF5 zone point,31541.726,62729.264
+08-216,08,"Denver-Aurora, CO CFS Area",-105.71765,39.11891,FAF5 zone point,35616.73,50807.091
+08-99999,08,Remainder of Colorado,-106.23467,38.03165,FAF5 zone point,12218.543,53427.404
+09-25540,09,"Hartford-West Hartford-East Hartford, CT CFS Area",-72.52278,41.433,FAF5 zone point,35969.569,32146.879
+09-408,09,"New York-Newark, NY-NJ-CT-PA CFS Area (CT Part)",-72.9002,41.34972,FAF5 zone point,38809.936,48740.623
+09-99999,09,Remainder of Connecticut,-72.10863,41.47265,FAF5 zone point,17427.331,10281.711
+10-428,10,"Philadelphia-Reading-Camden, PA-NJ-DE-MD CFS Area (DE Part)",-75.64413,39.57592,FAF5 zone point,9315.263,11784.713
+10-99999,10,Remainder of Delaware,-75.33702,38.67323,FAF5 zone point,3016.714,3968.478
+11-47900,11,"Washington-Arlington-Alexandria, DC-VA-MD-WV CFS Area (DC Part)",-77.01723,38.9041,FAF5 zone point,1190.323,1195.424
+12-300,12,"Jacksonville-St. Marys-Palatka, FL-GA CFS Area (FL Part)",-81.38395,29.89064,FAF5 zone point,15157.993,15610.557
+12-370,12,"Miami-Fort Lauderdale-Port St. Lucie, FL CFS Area",-80.47668,26.19354,FAF5 zone point,87921.236,87996.382
+12-422,12,"Orlando-Deltona-Daytona Beach, FL CFS Area",-81.16179,29.05777,FAF5 zone point,12314.538,18916.098
+12-45300,12,"Tampa-St. Petersburg-Clearwater, FL CFS Area",-82.46623,28.57304,FAF5 zone point,35402.477,42415.696
+12-99999,12,Remainder of Florida,-84.37511,30.14036,FAF5 zone point,30972.575,91674.713
+13-122,13,"Atlanta-Athens-Clarke County-Sandy Springs, GA CFS Area",-84.14672,33.07446,FAF5 zone point,78401.36,81977.514
+13-496,13,"Savannah-Hinesville-Statesboro, GA CFS Area",-81.74287,31.74956,FAF5 zone point,4102.339,6762.167
+13-99999,13,Remainder of Georgia,-82.47873,33.47962,FAF5 zone point,30239.144,55075.774
+15-46520,15,"Urban Honolulu, HI CFS Area",-158.20197,21.46137,FAF5 zone point,15428.988,15549.41
+15-99999,15,Remainder of Hawaii,-156.97401,21.21876,FAF5 zone point,3092.073,8185.39
+16-99999,16,Idaho,-112.31859,43.79696,FAF5 zone point,16226.198,23632.395
+17-176,17,"Chicago-Naperville, IL-IN-WI CFS Area (IL Part)",-89.52838,41.4013,FAF5 zone point,181210.172,140268.946
+17-476,17,"St. Louis-St. Charles-Farmington, MO-IL CFS Area (IL Part)",-89.43659,38.88592,FAF5 zone point,4961.582,14588.104
+17-99999,17,Remainder of Illinois,-91.16799,40.40579,FAF5 zone point,70243.896,148745.222
+18-176,18,"Chicago-Naperville, IL-IN-WI CFS Area (IN Part)",-87.11881,41.01769,FAF5 zone point,7420.115,11566.999
+18-258,18,"Fort Wayne-Huntington-Auburn, IN CFS Area",-85.00241,41.64347,FAF5 zone point,6587.53,14296.283
+18-294,18,"Indianapolis-Carmel-Muncie, IN CFS Area",-86.02173,40.05365,FAF5 zone point,26277.208,37393.304
+18-99999,18,Remainder of Indiana,-84.9643,38.94053,FAF5 zone point,46903.661,85471.873
+19-99999,19,Iowa,-93.78458,40.73638,FAF5 zone point,69903.148,164702.4
+20-312,20,"Kansas City-Overland Park-Kansas City, MO-KS CFS Area (KS Part)",-95.14723,39.7885,FAF5 zone point,6632.111,13455.171
+20-556,20,"Wichita-Arkansas City-Winfield, KS CFS Area",-96.83725,37.23451,FAF5 zone point,7666.092,11436.535
+20-99999,20,Remainder of Kansas,-96.24173,37.87935,FAF5 zone point,41749.518,62284.564
+21-178,21,"Cincinnati-Wilmington-Maysville, OH-KY-IN CFS Area (KY Part)",-84.86215,38.7601,FAF5 zone point,3214.734,9250.225
+21-350,21,"Louisville/Jefferson County-Elizabethtown-Madison, KY-IN CFS Area (KY Part)",-85.70264,37.96993,FAF5 zone point,29260.362,20169.161
+21-99999,21,Remainder of Kentucky,-85.1361,36.72726,FAF5 zone point,32619.326,82040.233
+22-12940,22,"Baton Rouge, LA CFS Area",-91.04343,30.83978,FAF5 zone point,31762.533,41627.642
+22-29340,22,"Lake Charles-Jennings, LA CFS Area",-93.35802,30.22956,"FAF5 zone point of 22-324 (same metro area, new code)",11116.085,13585.547
+22-406,22,"New Orleans-Metairie-Hammond, LA-MS CFS Area (LA Part)",-90.40663,30.62158,FAF5 zone point,51354.221,94571.66
+22-99999,22,Remainder of Louisiana,-92.37565,32.82935,FAF5 zone point,26744.954,24923.55
+23-99999,23,Maine,-70.20743,44.16768,FAF5 zone point,18108.012,27655.915
+24-12580,24,"Baltimore-Columbia-Towson, MD CFS Area",-76.61048,39.30003,FAF5 zone point,27634.945,26180.446
+24-47900,24,"Washington-Arlington-Alexandria, DC-VA-MD-WV CFS Area (MD Part)",-76.52949,38.52261,FAF5 zone point,6966.657,14966.125
+24-99999,24,Remainder of Maryland,-75.30993,38.22213,FAF5 zone point,3855.058,10326.901
+25-148,25,"Boston-Worcester-Providence, MA-RI-NH-CT CFS Area (MA Part)",-71.01825,42.33855,FAF5 zone point,83739.023,66976.38
+25-99999,25,Remainder of Massachusetts,-72.66369,42.33946,FAF5 zone point,6212.07,8231.663
+26-220,26,"Detroit-Warren-Ann Arbor, MI CFS Area",-83.26195,42.28466,FAF5 zone point,87211.18,57087.057
+26-266,26,"Grand Rapids-Wyoming-Muskegon, MI CFS Area",-86.65495,42.94246,FAF5 zone point,16895.848,14530.354
+26-99999,26,Remainder of Michigan,-87.49295,45.53824,FAF5 zone point,33331.845,58204.033
+27-378,27,"Minneapolis-St. Paul, MN-WI CFS Area (MN Part)",-93.633,45.92904,FAF5 zone point,56759.92,55594.727
+27-99999,27,Remainder of Minnesota,-92.09394,43.67919,FAF5 zone point,27583.509,71670.607
+28-99999,28,Mississippi,-89.11943,32.01699,FAF5 zone point,46491.346,76229.707
+29-312,29,"Kansas City-Overland Park-Kansas City, MO-KS CFS Area (MO Part)",-93.81186,38.74153,FAF5 zone point,18119.942,12964.829
+29-476,29,"St. Louis-St. Charles-Farmington, MO-IL CFS Area (MO Part)",-91.07341,38.40831,FAF5 zone point,26204.955,28282.953
+29-99999,29,Remainder of Missouri,-93.79263,38.38649,FAF5 zone point,27556.013,54991.509
+30-99999,30,Montana,-108.43976,46.50528,FAF5 zone point,17103.174,30331.742
+31-420,31,"Omaha-Council Bluffs-Fremont, NE-IA CFS Area (NE Part)",-96.14061,40.90988,FAF5 zone point,8742.466,14953.122
+31-99999,31,Remainder of Nebraska,-96.78852,41.91587,FAF5 zone point,23222.919,60039.986
+32-332,32,"Las Vegas-Henderson, NV-AZ CFS Area (NV Part)",-115.01381,36.21426,FAF5 zone point,9143.812,9839.367
+32-99999,32,Remainder of Nevada,-118.26417,39.53771,FAF5 zone point,6752.779,16207.558
+33-148,33,"Boston-Worcester-Providence, MA-RI-NH-CT CFS Area (NH Part)",-71.68004,43.29958,FAF5 zone point,9196.141,8668.522
+33-99999,33,Remainder of New Hampshire,-71.84242,43.92644,FAF5 zone point,889.149,4331.116
+34-408,34,"New York-Newark, NY-NJ-CT-PA CFS Area (NJ Part)",-74.69191,41.13746,FAF5 zone point,89496.483,79401.285
+34-428,34,"Philadelphia-Reading-Camden, PA-NJ-DE-MD CFS Area (NJ Part)",-74.96125,39.80235,FAF5 zone point,16629.789,22545.288
+35-99999,35,New Mexico,-104.3687,34.35927,FAF5 zone point,16782.205,39606.041
+36-104,36,"Albany-Schenectady, NY CFS Area",-73.85539,43.10614,FAF5 zone point,15680.832,31692.295
+36-160,36,"Buffalo-Cheektowaga, NY CFS Area",-78.77819,42.75276,FAF5 zone point,18880.784,21252.825
+36-408,36,"New York-Newark, NY-NJ-CT-PA CFS Area (NY Part)",-74.26546,41.94721,FAF5 zone point,124232.078,95257.976
+36-464,36,"Rochester-Batavia-Seneca Falls, NY CFS Area",-77.3035,42.85636,FAF5 zone point,11475.204,16333.756
+36-99999,36,Remainder of New York,-77.38553,42.26673,FAF5 zone point,27192.518,54027.551
+37-172,37,"Charlotte-Concord, NC-SC CFS Area (NC Part)",-81.22689,35.48849,FAF5 zone point,17699.259,22236.919
+37-268,37,"Greensboro--Winston-Salem--High Point, NC CFS Area",-79.40057,36.04395,FAF5 zone point,28632.264,22922.928
+37-450,37,"Raleigh-Durham-Chapel Hill, NC CFS Area",-79.25145,35.70499,FAF5 zone point,12515.202,23499.758
+37-99999,37,Remainder of North Carolina,-79.10088,34.63921,FAF5 zone point,28605.341,45851.639
+38-99999,38,North Dakota,-97.72223,48.37698,FAF5 zone point,23517.258,59329.63
+39-178,39,"Cincinnati-Wilmington-Maysville, OH-KY-IN CFS Area (OH Part)",-84.56573,39.43975,FAF5 zone point,13575.424,29960.335
+39-184,39,"Cleveland-Akron-Canton, OH CFS Area",-81.39264,41.92412,FAF5 zone point,36817.568,60619.273
+39-198,39,"Columbus-Marion-Zanesville, OH CFS Area",-83.46189,39.55525,FAF5 zone point,31401.994,28789.228
+39-212,39,"Dayton-Springfield-Sidney, OH CFS Area",-83.7676,40.13278,FAF5 zone point,6116.8,15176.073
+39-99999,39,Remainder of Ohio,-83.66603,41.00047,FAF5 zone point,43119.879,96624.104
+40-416,40,"Oklahoma City-Shawnee, OK CFS Area",-97.97984,35.54341,FAF5 zone point,12557.664,31462.151
+40-538,40,"Tulsa-Muskogee-Bartlesville, OK CFS Area",-95.38391,35.61755,FAF5 zone point,20198.376,23091.046
+40-99999,40,Remainder of Oklahoma,-94.65103,35.89804,FAF5 zone point,16464.384,40702.352
+41-440,41,"Portland-Vancouver-Salem, OR-WA CFS Area (OR Part)",-122.19513,45.16049,FAF5 zone point,32034.196,30114.198
+41-99999,41,Remainder of Oregon,-117.18558,45.59375,FAF5 zone point,10554.606,30877.01
+42-408,42,"New York-Newark, NY-NJ-CT-PA CFS Area (PA Part)",-75.32907,41.05624,FAF5 zone point,5769.473,5723.986
+42-428,42,"Philadelphia-Reading-Camden, PA-NJ-DE-MD CFS Area (PA Part)",-75.13335,40.00938,FAF5 zone point,38856.683,44893.588
+42-430,42,"Pittsburgh-New Castle-Weirton, PA-OH-WV CFS Area (PA Part)",-80.35072,40.68414,FAF5 zone point,33775.319,43238.468
+42-99999,42,Remainder of Pennsylvania,-79.24971,41.5133,FAF5 zone point,67184.726,108762.481
+44-148,44,"Boston-Worcester-Providence, MA-RI-NH-CT CFS Area (RI Part)",-71.6176,41.40098,FAF5 zone point,13901.748,14362.544
+45-16700,45,"Charleston-North Charleston, SC CFS Area",-80.4047,33.08219,FAF5 zone point,8593.185,5707.278
+45-273,45,"Greenville-Spartanburg-Anderson, SC CFS Area",-82.12788,34.1558,FAF5 zone point,13938.753,15184.72
+45-99999,45,Remainder of South Carolina,-81.16125,34.68934,FAF5 zone point,14336.89,22822.753
+46-99999,46,South Dakota,-96.79573,43.66747,FAF5 zone point,21274.543,41742.153
+47-314,47,"Knoxville-Morristown-Sevierville, TN CFS Area",-84.63926,36.1387,FAF5 zone point,9712.123,15030.503
+47-368,47,"Memphis-Forrest City, TN-MS-AR CFS Area (TN Part)",-89.8954,35.18379,FAF5 zone point,17495.622,17334.825
+47-400,47,"Nashville-Davidson--Murfreesboro, TN CFS Area",-86.41721,35.84337,FAF5 zone point,18503.714,23799.663
+47-99999,47,Remainder of Tennessee,-85.19771,35.16076,FAF5 zone point,12054.346,24490.665
+48-12420,48,"Austin-Round Rock, TX CFS Area",-97.62814,29.8324,FAF5 zone point,43355.507,59359.349
+48-13140,48,"Beaumont-Port Arthur, TX CFS Area",-93.8941,30.12232,FAF5 zone point,46832.272,53458.017
+48-204,48,"Corpus Christi-Kingsville-Alice, TX CFS Area",-96.97798,28.10423,FAF5 zone point,26679.448,38557.375
+48-206,48,"Dallas-Fort Worth, TX-OK CFS Area (TX Part)",-96.10499,33.59116,FAF5 zone point,261732.098,228406.294
+48-238,48,"El Paso-Las Cruces, TX-NM CFS Area (TX Part)",-105.37755,31.45087,FAF5 zone point,7161.152,10024.027
+48-288,48,"Houston-The Woodlands, TX CFS Area",-95.77101,29.5266,FAF5 zone point,378725.151,456215.817
+48-29700,48,"Laredo, TX CFS Area",-99.34075,27.7608,FAF5 zone point,5374.047,7238.063
+48-41700,48,"San Antonio-New Braunfels, TX CFS Area",-99.24828,29.75639,FAF5 zone point,130001.51,168484.03
+48-99999,48,Remainder of Texas,-99.85396,30.88439,FAF5 zone point,161446.05,216899.893
+49-482,49,"Salt Lake City-Provo-Orem, UT CFS Area",-112.20194,41.03756,FAF5 zone point,30252.331,22164.07
+49-99999,49,Remainder of Utah,-111.24023,41.6276,FAF5 zone point,2097.046,14056.212
+50-99999,50,Vermont,-72.9094,44.85896,FAF5 zone point,6809.468,11573.413
+51-40060,51,"Richmond, VA CFS Area",-77.49132,37.76021,FAF5 zone point,25538.332,17225.86
+51-47900,51,"Washington-Arlington-Alexandria, DC-VA-MD-WV CFS Area (VA Part)",-77.45488,38.4154,FAF5 zone point,12807.939,20188.452
+51-545,51,"Virginia Beach-Norfolk, VA-NC CFS Area (VA Part)",-76.30353,37.12836,FAF5 zone point,13947.665,10556.292
+51-99999,51,Remainder of Virginia,-80.05524,37.28533,FAF5 zone point,21501.005,40523.842
+53-440,53,"Portland-Vancouver-Salem, OR-WA CFS Area (WA Part)",-122.67846,46.19679,FAF5 zone point,2358.423,4291.886
+53-500,53,"Seattle-Tacoma, WA CFS Area",-122.37744,46.58007,FAF5 zone point,105292.865,79451.094
+53-99999,53,Remainder of Washington,-123.42446,46.29464,FAF5 zone point,16354.346,25706.349
+54-99999,54,West Virginia,-80.01012,38.33261,FAF5 zone point,13308.698,47803.225
+55-376,55,"Milwaukee-Racine-Waukesha, WI CFS Area",-88.54173,42.66811,FAF5 zone point,28747.391,42005.95
+55-99999,55,Remainder of Wisconsin,-89.94333,43.428,FAF5 zone point,57902.075,85174.989
+56-99999,56,Wyoming,-110.68296,42.22999,FAF5 zone point,10343.468,37189.675

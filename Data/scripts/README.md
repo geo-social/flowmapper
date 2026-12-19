@@ -67,3 +67,21 @@ python Data/scripts/check_us_internal_migration.py
 `--download` fetches the raw IRS CSV files, Census Excel tables and Gazetteer files (about 760 MB) into the
 folder first; leave it out to rebuild from files already there. The build stops if any of its checks against
 the published totals fail. To add a year, add it to `IRS_YEARS` or `ACS_STATE_FILES` at the top of the script.
+
+## `build_us_commodity_flows.py` and `check_us_commodity_flows.py`
+
+Build and check [Data/CommodityFlows](../CommodityFlows/): FAF5.7.1 zone-to-zone and state-to-state freight flows
+(totals, modes, trade types, 42 commodities; 1997–2050) and Commodity Flow Survey area-to-area and state-to-state
+shipments (2012, 2017, 2022), node tables, FAF zone polygons, region totals, four linked projects and their
+previews. All sources are public and need no login or API key. From the repository root:
+
+```bash
+pip install pandas python-calamine shapely pyshp flowmapper.org
+python Data/scripts/build_us_commodity_flows.py C:\temp\us_commodity_raw --download
+python Data/scripts/check_us_commodity_flows.py
+```
+
+`--download` fetches the FAF databases, the FAF zone shapefile, the CFS public use files and one Gazetteer file
+(about 1.4 GB; 5.3 GB once extracted) into the folder first; leave it out to rebuild from files already there.
+The build stops if any of its checks fail. To add a year, add it to `FAF_YEARS` or `CFS_YEARS` and `FILES` at the
+top of the script.

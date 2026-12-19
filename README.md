@@ -32,6 +32,7 @@ The data used in the FlowMapper paper is published here, together with newer exa
 * [Bikeshare flows](Data/Bikeshare): Bikeshare flows within Chicago from April 2021 (Divvy system data, 2021).
 * [Migration flows](Data/Migration): Internal Migration flows between 2005 and 2010 across various continents (WHO, 2015).
 * [U.S. internal migration](Data/Migration/US/internal_migration/): State-to-state and county-to-county migration flows for the United States, from the IRS (2011–12 to 2023–24) and the American Community Survey (state flows 2005–2024, county flows 2006–2010 to 2016–2020), with a linked FlowMapper project for each (IRS, 2026; U.S. Census Bureau, 2026).
+* [U.S. commodity flows](Data/CommodityFlows/): Freight flows between the 132 FAF zones (2017–2024, forecasts to 2050) and between states (1997–2050) from the Freight Analysis Framework, by mode, trade type and 42 commodity classes, and shipments between CFS areas and states from the Commodity Flow Survey public use microdata (2012, 2017, 2022), with a linked FlowMapper project for each (BTS & FHWA, 2026; U.S. Census Bureau, 2026).
 * [Refugee flows](Data/Refugees/): Refugees from Ukraine (2022–2024) and Syria (2015, 2024) by country of asylum, with population, GDP and percent foreign-born of every country (UNHCR, 2026; World Bank, 2026).
 * [Disaster migration](Data/DisasterMigration/): County-to-county migration before, during and after Hurricane Katrina (2004–2008) and the Camp Fire in Butte County, California (2017–2020) (IRS, 2026).
 
@@ -76,6 +77,10 @@ By Caglar Koylu, Geng Tian, and Mary Windsor
 * World Bank. (2026). World Development Indicators. Retrieved November 2026, from https://databank.worldbank.org/source/world-development-indicators
 
 * Natural Earth. 1:50m Cultural Vectors, Admin 0 – Countries. Retrieved November 2026, from https://www.naturalearthdata.com/
+
+* BTS & FHWA. (2026). Freight Analysis Framework Version 5 (FAF5.7.1). Bureau of Transportation Statistics and Federal Highway Administration. Retrieved December 2026, from https://faf.ornl.gov/faf5/
+
+* U.S. Census Bureau. (2026). Commodity Flow Survey Public Use Microdata, 2012, 2017 and 2022. Retrieved December 2026, from https://www.census.gov/programs-surveys/cfs/data/datasets.html
 
 * U.S. Census Bureau. Gazetteer Files, counties 2010 and 2019. Retrieved November 2026, from https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html
 
