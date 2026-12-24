@@ -7389,10 +7389,15 @@ var EOL = {},
     NEWLINE = 10,
     RETURN = 13;
 
+// FlowMapper 2.4: changed from new Function(...) so that a data file's column names
+// are never turned into code and the content security policy can forbid eval.
+// Same result: one text property per column, "" for a missing value.
 function objectConverter(columns) {
-  return new Function("d", "return {" + columns.map(function(name, i) {
-    return JSON.stringify(name) + ": d[" + i + "] || \"\"";
-  }).join(",") + "}");
+  return function(d) {
+    var o = {};
+    for (var i = 0; i < columns.length; i++) o[columns[i]] = d[i] || "";
+    return o;
+  };
 }
 
 function customConverter(columns, f) {

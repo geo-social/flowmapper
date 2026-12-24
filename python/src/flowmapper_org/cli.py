@@ -12,7 +12,7 @@
     flowmapper-org tools matrix-to-list matrix.csv -o flow_list.csv
     flowmapper-org tools coords-to-nodes flows_xy.csv --nodes-out nodes.csv --flows-out flows.csv
     flowmapper-org tools centroids regions.geojson -o centroids.csv
-    flowmapper-org tools normalize flows.csv -o modularityflows.csv
+    flowmapper-org tools normalize flows.csv --model gravity_doubly --nodes nodes.csv -o normalized.csv
     flowmapper-org tools network-measures flows.csv -o nodemeasures.csv
     flowmapper-org tools communities projectfile.json --project-out regions_project.json
     flowmapper-org --version
@@ -403,24 +403,42 @@ def cmd_centroids(a: argparse.Namespace) -> int:
 
 
 def cmd_normalize(a: argparse.Namespace) -> int:
-    if a.origin or a.destination or a.volume:
-        from .data import read_csv
-        from .tools.normalize import modularity_flows
-        _write_frame(a.output, modularity_flows(read_csv(a.flows), a.origin, a.destination, a.volume))
-    else:
-        from .tools.normalize import normalize_flows_csv
-        _write_text(a.output, normalize_flows_csv(Path(a.flows), skip_first_record=not a.all_rows))
+    from .data import read_csv
+    if a.legacy or a.all_rows:   # the servlet of FlowMapper.org up to 2.3
+        if a.model != "flow_adjusted" or a.nodes or a.include_zero:
+            print("--legacy and --all-rows only work with the flow_adjusted model.", file=sys.stderr)
+            return 2
+        from .tools.normalize import modularity_flows, normalize_flows_csv
+        if a.origin or a.destination or a.volume:
+            _write_frame(a.output, modularity_flows(read_csv(a.flows), a.origin, a.destination, a.volume))
+        else:
+            _write_text(a.output, normalize_flows_csv(Path(a.flows), skip_first_record=not a.all_rows))
+        return 0
+    from .tools.expectation import columns_to_csv, normalize_flows
+    df = normalize_flows(read_csv(a.flows), a.origin, a.destination, a.volume, model=a.model,
+                         nodes=read_csv(a.nodes) if a.nodes else None, node_id=a.node_id, x=a.x, y=a.y, size=a.size,
+                         deterrence=a.deterrence, bins=a.bins, include_zero=a.include_zero)
+    _write_text(a.output, columns_to_csv(df))
+    s = df.attrs["stats"]
+    fitted = "".join(f", {k} = {s[k]:.4g}" for k in ("beta", "alpha", "gamma") if k in s)
+    print(f"{s['model']}: {s['pairs']} flows between {s['nodes']} places{fitted}, CPC = {s['cpc']:.3f}", file=sys.stderr)
+    if not s.get("converged", True):
+        print("The fit did not converge; use the results with care.", file=sys.stderr)
+    if s["missing_nodes"]:
+        print(f"{s['missing_nodes']} places have no usable node row; {s['missing_rows']} of their flows were left out.",
+              file=sys.stderr)
     return 0
 
 
 def cmd_network(a: argparse.Namespace) -> int:
-    if a.origin or a.destination or a.volume:
-        from .data import read_csv
-        from .tools.network import network_node_measures
-        _write_frame(a.output, network_node_measures(read_csv(a.flows), a.origin, a.destination, a.volume))
-    else:
+    if a.legacy:
         from .tools.network import node_measures_csv
         _write_text(a.output, node_measures_csv(Path(a.flows)))
+        return 0
+    from .data import read_csv
+    from .tools.expectation import columns_to_csv
+    from .tools.network import network_node_measures
+    _write_text(a.output, columns_to_csv(network_node_measures(read_csv(a.flows), a.origin, a.destination, a.volume)))
     return 0
 
 
@@ -584,12 +602,24 @@ def build_parser() -> argparse.ArgumentParser:
     x.add_argument("--js-compat", action="store_true")
     x.add_argument("-o", "--output", default="-")
     x.set_defaults(func=cmd_centroids)
-    x = ts.add_parser("normalize", help="Normalize Flows (modularity flows)")
+    x = ts.add_parser("normalize", help="Normalize Flows (observed against expected flows)")
     x.add_argument("flows")
     x.add_argument("--origin")
     x.add_argument("--destination")
     x.add_argument("--volume")
-    x.add_argument("--all-rows", action="store_true", help="do not skip the first data row like the servlet")
+    x.add_argument("--model", default="flow_adjusted", help="expectation model: flow_adjusted (default), configuration, "
+                   "quasi_independence, population, gravity, gravity_production, gravity_attraction, gravity_doubly, "
+                   "distance_binned, radiation, radiation_extended, opportunities, pwo")
+    x.add_argument("--nodes", help="node CSV (all models except the first three)")
+    x.add_argument("--node-id")
+    x.add_argument("--x", help="longitude column")
+    x.add_argument("--y", help="latitude column")
+    x.add_argument("--size", help="node column with the population or another size (default: flow totals)")
+    x.add_argument("--deterrence", choices=("power", "exponential"), default="power")
+    x.add_argument("--bins", type=int, default=50, help="distance classes of distance_binned")
+    x.add_argument("--include-zero", action="store_true", help="also write the pairs without flow")
+    x.add_argument("--legacy", action="store_true", help="results of FlowMapper.org up to 2.3 (skips the first data row)")
+    x.add_argument("--all-rows", action="store_true", help="like --legacy, without skipping the first data row")
     x.add_argument("-o", "--output", default="-")
     x.set_defaults(func=cmd_normalize)
     x = ts.add_parser("network-measures", help="Calculate Node Measures")
@@ -597,6 +627,7 @@ def build_parser() -> argparse.ArgumentParser:
     x.add_argument("--origin")
     x.add_argument("--destination")
     x.add_argument("--volume")
+    x.add_argument("--legacy", action="store_true", help="results of FlowMapper.org up to 2.3")
     x.add_argument("-o", "--output", default="-")
     x.set_defaults(func=cmd_network)
     x = ts.add_parser("communities", help="Regionalization (community detection)")

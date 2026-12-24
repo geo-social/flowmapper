@@ -1,6 +1,9 @@
-"""Tools > Normalize Flows (Java servlet ``FlowNormalizationSL``, tool ``normalizeFlows``).
+"""Normalize Flows as the Java servlet of FlowMapper.org up to 2.3 computed it.
 
-The browser posts the flow CSV to the servlet, which compares every flow with
+Kept to reproduce results made with those versions. The tool of FlowMapper.org 2.4, with more
+models and without the servlet's quirks, is :func:`flowmapper_org.tools.expectation.normalize_flows`.
+
+The browser posted the flow CSV to the servlet, which compares every flow with
 the flow *expected* from the marginal totals and writes the modularity flow
 (observed - expected) for each pair::
 
@@ -108,7 +111,10 @@ def _build_matrix(triples) -> tuple[list[str], np.ndarray]:
 
 def modularity_flows(flows: Any, origin: Optional[str] = None, destination: Optional[str] = None,
                      volume: Optional[str] = None, *, rounded: bool = True) -> pd.DataFrame:
-    """Normalized (modularity) flows of a flow table, as the Normalize Flows tool computes them.
+    """Normalized (modularity) flows of a flow table, as FlowMapper.org up to 2.3 computed them.
+
+    For new work use :func:`~flowmapper_org.tools.expectation.normalize_flows`, which adds up repeated
+    pairs, does not round, and offers other expectation models.
 
     Parameters
     ----------

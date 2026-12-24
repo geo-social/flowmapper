@@ -1,17 +1,13 @@
-"""Tools > Calculate Node Measures (Java servlet ``FlowNormalizationSL``, tool ``nodeMeasures``).
-
-The browser posts a flow CSV (origin, destination, volume) to the servlet,
-which builds the flow matrix (``PrepareFlowData``) and writes 15 measures per
-node (``CalculateNetworkMeasuresForWeb``):
+"""Tools > Calculate Node Measures: 15 measures per place, after Koylu & Guo (2013).
 
 ========================  =====================================================
 TotalFlow                 in-flow + out-flow (within-node flow excluded)
-Inflow, Outflow           sum of positive flows into / out of the node
+Inflow, Outflow           sum of the flows into / out of the node
 Netflow, NetflowRatio     in - out, (in - out) / (in + out)
 Entropy                   -sum p log p / log(n - 1) over the node's neighbours,
                           p = (flow to + flow from the neighbour) / TotalFlow
-InflowEntropy,            the same sum over in-neighbours / out-neighbours only
-OutflowEntropy            (p still uses both directions and TotalFlow, as in Java)
+InflowEntropy             the same with p = flow from the neighbour / Inflow
+OutflowEntropy            the same with p = flow to the neighbour / Outflow
 Gini, InGini, OutGini     sum |w_k - w_m| over pairs of the node's (in/out) edges
                           / (2 (n - 1) * TotalFlow / Inflow / Outflow)
 WithinFlow                flow from the node to itself
@@ -19,12 +15,14 @@ Degree                    neighbours (flow in either direction)
 InDegree, OutDegree       nodes with a positive flow to / from the node
 ========================  =====================================================
 
-All arithmetic is 32-bit float as in Java (``float[]``), in the same order.
-:func:`node_measures_csv` reproduces the servlet including its CSV reader
-(``ReadCSVString``, built on ``java.io.StreamTokenizer``), which reads numeric
-ids as numbers (``06`` becomes ``6``; the servlet then prefixes ``0`` to ids
-whose part before the first ``-`` has one character). :func:`network_node_measures`
-computes the same measures from a table without those reader effects.
+:func:`network_node_measures` is the tool of FlowMapper.org 2.4 (in the browser). The other
+functions reproduce the Java servlet of FlowMapper.org up to 2.3, for results made with it:
+:func:`node_measures_csv` with its CSV reader (``ReadCSVString``, built on
+``java.io.StreamTokenizer``), which reads numeric ids as numbers (``06`` becomes ``6``; the servlet
+then prefixes ``0`` to ids whose part before the first ``-`` has one character), and
+:func:`flow_matrix_measures` with 32-bit arithmetic. There a repeated pair keeps its last volume, and
+InflowEntropy and OutflowEntropy use the flow in both directions over TotalFlow, so their shares do
+not add up to 1; version 2.4 corrected that.
 """
 from __future__ import annotations
 
@@ -35,8 +33,8 @@ from typing import Any, Optional, Sequence, Union
 import numpy as np
 import pandas as pd
 
-from ._js import (java_double_to_string, java_float_to_string, java_parse_float, javacsv_records, js_string,
-                  supercsv_line, table_rows)
+from ._js import (java_double_to_string, java_float_to_string, java_parse_float, javacsv_records,
+                  supercsv_line)
 
 __all__ = ["NETWORK_MEASURES", "network_node_measures", "node_measures_csv", "flow_matrix_measures",
            "read_csv_string", "JavaStreamTokenizer"]
@@ -462,41 +460,64 @@ def _java_rowname(i: str) -> str:
     return ("0" + i) if len(i.split("-")[0]) == 1 else i
 
 
-def network_node_measures(flows: Any, origin: Optional[str] = None, destination: Optional[str] = None,
-                          volume: Optional[str] = None, *, java_ids: bool = False) -> pd.DataFrame:
-    """Calculate Node Measures for a flow table.
+def _pair_differences(node: np.ndarray, w: np.ndarray, n: int) -> np.ndarray:
+    """Per node, the sum of |w(k) - w(q)| over all pairs of its values.
 
-    ``origin``, ``destination``, ``volume`` default to the first three columns.
-    Ids are kept as written (``java_ids=True`` adds the servlet's ``0`` prefix
-    to ids whose part before the first ``-`` has one character). Rows are the
-    nodes in order of first appearance; a repeated pair keeps its last volume;
-    negative volumes count only in ``WithinFlow`` (on the diagonal). Values are
-    float32 numbers as in Java (NaN where Java divides 0 by 0).
-
-    Java: CalculateNetworkMeasuresForWeb.java:CalculateNetworkMeasuresForWeb
+    JS: NetworkMeasures.js:sumPairDifferences
     """
-    rows = table_rows(flows)
-    cols = list(flows.columns) if isinstance(flows, pd.DataFrame) else (list(rows[0].keys()) if rows else [])
-    origin = origin or cols[0]
-    destination = destination or cols[1]
-    volume = volume or cols[2]
+    order = np.lexsort((w, node))
+    count = np.bincount(node, minlength=n)
+    rank = np.arange(len(w)) - np.repeat(np.cumsum(count) - count, count)
+    g = node[order]
+    return np.bincount(g, weights=w[order] * (2 * rank - count[g] + 1), minlength=n)
 
-    def triples():
-        for r in rows:
-            o, d, v = r.get(origin), r.get(destination), r.get(volume)
-            yield (None if o is None else js_string(o), None if d is None else js_string(d),
-                   None if v is None else js_string(v))
 
-    ids, m = _prepare(triples())
-    meas = flow_matrix_measures(m)
-    out = pd.DataFrame({"id": [_java_rowname(i) if java_ids else i for i in ids]})
-    for k in NETWORK_MEASURES:
-        out[k] = meas[k].astype(float)
+def network_node_measures(flows: Any, origin: Optional[str] = None, destination: Optional[str] = None,
+                          volume: Optional[str] = None) -> pd.DataFrame:
+    """Calculate Node Measures for a flow table, as FlowMapper.org 2.4 does.
+
+    ``origin``, ``destination`` and ``volume`` are guessed when not given. One row per place in
+    order of first appearance: ``id`` and the 15 measures of :data:`NETWORK_MEASURES`. Repeated
+    pairs are added up; rows without an ID or a number and rows with a negative volume are left out
+    (counted in ``df.attrs["stats"]``). Undefined values (0 / 0) are NaN.
+
+    JS: NetworkMeasures.js:networkNodeMeasures
+    """
+    from .expectation import _precise, build_flow_system, read_flow_columns
+    sys = build_flow_system(*read_flow_columns(flows, origin, destination, volume), keep_zero_nodes=True)
+    n, o, d, w = len(sys.ids), sys.origin, sys.destination, sys.volume
+    if not n:
+        raise ValueError("The flow table has no usable rows.")
+
+    def total(node, x):
+        return np.bincount(node, weights=x, minlength=n)
+
+    def entropy(node, x, tot):
+        p = x / tot[node]
+        e = total(node, -p * np.log(p))
+        return np.where(np.bincount(node, minlength=n) > 0, e / np.log(n - 1), 0.0)
+
+    inflow, outflow = total(d, w), total(o, w)
+    strength = inflow + outflow
+    ends, partners, both = np.concatenate([d, o]), np.concatenate([o, d]), np.concatenate([w, w])
+    code, key = pd.factorize(ends * n + partners)   # the two directions of a pair together
+    node, exchange = np.asarray(key, dtype=np.int64) // n, np.bincount(code, weights=both, minlength=len(key))
+    with np.errstate(all="ignore"):
+        cols = {"TotalFlow": strength, "Inflow": inflow, "Outflow": outflow, "Netflow": inflow - outflow,
+                "NetflowRatio": (inflow - outflow) / strength, "Entropy": entropy(node, exchange, strength),
+                "InflowEntropy": entropy(d, w, inflow), "OutflowEntropy": entropy(o, w, outflow),
+                "Gini": _pair_differences(ends, both, n) / (2 * (n - 1) * strength),
+                "InGini": _pair_differences(d, w, n) / (2 * (n - 1) * inflow),
+                "OutGini": _pair_differences(o, w, n) / (2 * (n - 1) * outflow), "WithinFlow": sys.within}
+    out = pd.DataFrame({"id": sys.ids, **{k: _precise(v, 14) for k, v in cols.items()},
+                        "Degree": np.bincount(node, minlength=n), "InDegree": np.bincount(d, minlength=n),
+                        "OutDegree": np.bincount(o, minlength=n)})
+    out.attrs["stats"] = {**sys.stats, "nodes": n, "pairs": len(w)}
     return out
 
 
 def node_measures_csv(csv_text: Union[str, Path]) -> str:
-    """The ``nodemeasures.csv`` text the servlet returns for a flow CSV.
+    """The ``nodemeasures.csv`` text the servlet of FlowMapper.org up to 2.3 returned for a flow CSV.
 
     Reads the first three columns with Java's ``ReadCSVString`` (see module
     docstring), writes ``id`` plus the 15 measures with ``Float.toString`` and

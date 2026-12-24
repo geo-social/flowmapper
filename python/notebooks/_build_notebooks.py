@@ -887,7 +887,8 @@ show(nx, width=1100, height=750)'''),
 
 `fm.node_measures` gives the measures of the Nodes tab. `network_node_measures` gives those of
 **Tools > Node Measures** (entropy, Gini, degree...). The data folder also has network measures
-computed earlier (`MEX_AdminUnit_networkmeasures.csv`), so we can compare them.
+computed earlier (`MEX_AdminUnit_networkmeasures.csv`), so we can compare them. `InflowEntropy` and
+`OutflowEntropy` differ: the file was made before FlowMapper.org 2.4, which corrected these two.
 """),
     code(r'''
 m = fm.node_measures(mx.flows, fs["origin"], fs["destination"], fs["volume"])
@@ -904,6 +905,19 @@ for c in net_m.columns[1:]:
         rows.append({"measure": c, "max abs diff": float(np.max(np.abs(x - y))),
                      "max rel diff": float(np.max(np.abs(x - y) / np.maximum(np.abs(y), 1e-12)))})
 pd.DataFrame(rows)'''),
+    md("""
+## Normalized flows
+
+`normalize_flows` compares every flow with the flow expected from a model (**Tools > Normalize Flows**).
+The doubly constrained gravity model keeps the out- and in-flow of every place and fits the effect of
+distance, so what stands out are ties that neither size nor distance explains.
+"""),
+    code(r'''
+from flowmapper_org.tools import normalize_flows
+norm = normalize_flows(mx.flows, fs["origin"], fs["destination"], fs["volume"], model="gravity_doubly", nodes=mx.nodes)
+stats = norm.attrs["stats"]
+print({k: round(stats[k], 3) for k in ("beta", "cpc", "observed", "expected")}, "converged:", stats["converged"])
+norm.sort_values("std_residual", ascending=False).head(10)'''),
     md("## Top flows"),
     code(r'''
 names = fm.read_csv(M / "mex_admpop_adm1_2021_v2.csv")[["id", "ADM1_EN"]]

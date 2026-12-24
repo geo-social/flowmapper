@@ -65,11 +65,12 @@ of #7. The Python package was re-synced and now follows the fixed JavaScript; th
 | # | P | Behaviour | Where |
 |---|---|---|---|
 | 27 | M | Polygons to Points writes no x,y on an EPSG:4326 map **(Python writes them unless `js_compat=True`)**; rows use each feature's own `Object.values`, so columns misalign when features have different properties. | `Tools.js` |
-| 28 | L | `Tools.js` loads after `DataCommute.js`, so its `downloadCSV` replaces the reformatting version: servlet CSVs are saved as returned (CRLF). | `Tools.js` |
+| 28 | L | **No longer applies (2.4: `DataCommute.js` is not loaded).** `Tools.js` loads after `DataCommute.js`, so its `downloadCSV` replaces the reformatting version: servlet CSVs are saved as returned (CRLF). | `Tools.js` |
 | 29 | M | Flow Coordinates to Nodes checks only origin x and volume for blanks; a blank origin y or destination x/y becomes 0 instead of being skipped. | `FlowCoordinatesToNodes.js` |
-| 30 | M | Normalize Flows servlet calls `readHeaders()` twice, so the first data row is dropped; a repeated pair keeps the last volume; a non-numeric volume throws. | `FlowNormalizationSL.java` |
-| 31 | M | Node measures servlet: In/OutflowEntropy use both directions over total flow; numeric ids read as numbers ("06" → "6", "1 2" → "12"); "0" is prefixed to ids whose part before the first "-" has one character. | `CalculateNetworkMeasuresForWeb.java` |
+| 30 | M | **Fixed in 2.4 (N-73).** Up to 2.3: Normalize Flows servlet calls `readHeaders()` twice, so the first data row is dropped; a repeated pair keeps the last volume; a non-numeric volume throws. | `FlowNormalizationSL.java` |
+| 31 | M | **Fixed in 2.4 (N-73, N-76).** Up to 2.3: Node measures servlet: In/OutflowEntropy use both directions over total flow; numeric ids read as numbers ("06" → "6", "1 2" → "12"); "0" is prefixed to ids whose part before the first "-" has one character. | `CalculateNetworkMeasuresForWeb.java` |
 | 32 | L | The Maven source of `PrepareFlowData(String, boolean)` reads a file path, while the deployed `spatialInteraction.jar` reads CSV text; the Python port follows the jar (verified on real servlet output). | `maven_projects/spatialInteraction` |
+| 40 | M | **Fixed before the 2.4 release (N-74).** ~~Normalize Flows, `radiation` and `radiation_extended` without a size column: when all partners of a place are missing from the node table, that place has size 0 and the total expected flow and the CPC become NaN (0 × ∞). The expected flow of each pair is right.~~ | `ExpectationModels.js:normalizeFlowTable` |
 
 ## Community detection
 

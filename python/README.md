@@ -1,6 +1,9 @@
 # flowmapper.org
 
-**The Python companion to [FlowMapper.org](https://flowmapper.org).** Read, analyse, map and
+[FlowMapper.org](https://flowmapper.org): reproducible, code-free analytics and mapping of
+origin–destination data: migration, commuting, trade, information, and more.
+
+**This package is its Python companion.** Read, analyse, map and
 write FlowMapper project files from Python. A project built in Python opens on FlowMapper.org, and
 every project saved on FlowMapper.org loads in Python, without loss.
 
@@ -196,7 +199,14 @@ r.project_file, r.data_files, r.kept, r.notes
 fm.node_measures(p.flows, "origin", "destination", "volume")   # in, out, gross, net, net-flow ratio
 
 from flowmapper_org.tools import convert_flow_matrix_to_flow_list, convert_flow_coordinates_to_nodes, \
-    polygon_centroids, modularity_flows, network_node_measures
+    polygon_centroids, normalize_flows, network_node_measures
+
+network_node_measures(p.flows)     # 15 measures: flows, entropy, Gini, degree
+
+# observed against expected flows; 13 models, see help(flowmapper_org.tools.expectation)
+n = normalize_flows(p.flows, model="gravity_doubly", nodes=p.nodes)
+n.sort_values("std_residual").tail()     # ties stronger than size and distance suggest
+n.attrs["stats"]                         # fitted beta, convergence, CPC, rows left out
 
 res = fm.detect_communities(p, method="scleiden", resolution=1.0, runs=10, seed=1)
 res.modularity, res.membership, res.region_flows
@@ -256,6 +266,8 @@ flowmapper-org check map.json --search D:/downloads              # found / missi
 flowmapper-org measures projectfile.json -o node_measures.csv
 flowmapper-org tools matrix-to-list matrix.csv -o flows.csv
 flowmapper-org tools coords-to-nodes trips.csv --precision 4
+flowmapper-org tools normalize flows.csv --model radiation --nodes nodes.csv --size population -o normalized.csv
+flowmapper-org tools network-measures flows.csv -o nodemeasures.csv
 flowmapper-org tools communities projectfile.json --resolution 1.0 --seed 1 --project-out regions.json
 ```
 

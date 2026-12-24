@@ -701,6 +701,8 @@ def test_unknown_source_keys_and_fields_preserved(folder):
 
 def _real_format1_files(fm_data_dir):
     files = sorted(fm_data_dir.rglob("project_files/*.json")) + sorted(fm_data_dir.rglob("teaching/**/*_project.json"))
+    # format 1 only: newer samples saved by the web app (formatVersion 2, e.g. us_migration_2024) are left out
+    files = [f for f in files if "formatVersion" not in json.loads(f.read_text(encoding="utf-8-sig"))]
     assert files
     return files
 

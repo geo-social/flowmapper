@@ -100,6 +100,15 @@ def test_guess_flow_fields_names_and_values():
     assert guess_flow_fields(df, {"1", "2"}) == {"origin": "p", "destination": "q", "volume": "n"}
 
 
+def test_guess_flow_fields_skips_uncertainty():   # N-72
+    rows = [{"origin": "CA", "destination": "TX", "movers": "77161", "moe": "9059"}]
+    assert guess_flow_fields(rows)["volume"] == "movers"
+    rows = [{"origin": "A", "destination": "B", "estimate": "10", "MOE": "2"}]
+    assert guess_flow_fields(rows)["volume"] == "estimate"
+    rows = [{"origin": "A", "destination": "B", "moe": "2"}]
+    assert guess_flow_fields(rows)["volume"] == "moe"
+
+
 def test_guess_node_fields():
     rows = [{"name": "A", "lon": "-93", "lat": "41", "pop": "1"}, {"name": "B", "lon": "-90", "lat": "40", "pop": "1"}]
     assert guess_node_fields(rows) == {"id": "name", "x": "lon", "y": "lat"}

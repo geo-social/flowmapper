@@ -40,9 +40,26 @@ def test_basic_measures(m):
 
 def test_entropy(m):
     assert m.Entropy.tolist() == pytest.approx([H(.7, .3), H(.875, .125), H(.75, .25)], rel=1e-6)
-    # in/out entropies use both directions over TotalFlow (Java behaviour)
-    assert m.loc["A", "InflowEntropy"] == pytest.approx(H(.7), rel=1e-6)
-    assert m.loc["A", "OutflowEntropy"] == pytest.approx(H(.7, .3), rel=1e-6)
+    # shares of the inflow / outflow alone (FlowMapper.org 2.4)
+    assert m.InflowEntropy.tolist() == pytest.approx([0, H(10 / 12, 2 / 12), 0])
+    assert m.OutflowEntropy.tolist() == pytest.approx([H(10 / 16, 6 / 16), 0, 0])
+
+
+def test_legacy_entropy_uses_both_directions():
+    a = next(csv.DictReader(io.StringIO(node_measures_csv("o,d,v\nA,B,10\nB,A,4\nA,C,6\nC,B,2\n"))))
+    assert float(a["InflowEntropy"]) == pytest.approx(H(.7), rel=1e-6)
+    assert float(a["OutflowEntropy"]) == pytest.approx(H(.7, .3), rel=1e-6)
+
+
+def test_entropy_of_equal_flows_is_one():
+    r = network_node_measures([{"o": "A", "d": x, "v": 2} for x in "BCD"]).set_index("id")
+    assert r.loc["A", "OutflowEntropy"] == 1 and r.loc["A", "Entropy"] == 1 and r.loc["A", "InflowEntropy"] == 0
+
+
+def test_repeated_pairs_add_up_and_ids_stay():
+    r = network_node_measures([{"o": "06", "d": "A", "v": "1,000"}, {"o": "06", "d": "A", "v": "5"}]).set_index("id")
+    assert list(r.index) == ["06", "A"] and r.loc["06", "Outflow"] == 1005
+    assert r.attrs["stats"]["duplicates"] == 1
 
 
 def test_gini(m):
@@ -57,10 +74,10 @@ def test_isolated_node_gives_nan():
     assert r.loc["A", "Entropy"] == 0
 
 
-def test_negative_flow_only_on_diagonal_counts():
+def test_negative_flows_are_left_out():
     r = network_node_measures([{"o": "A", "d": "B", "v": "-5"}, {"o": "A", "d": "A", "v": "-2"},
                                {"o": "B", "d": "A", "v": "3"}]).set_index("id")
-    assert r.loc["A", "Outflow"] == 0 and r.loc["A", "WithinFlow"] == -2 and r.loc["A", "Inflow"] == 3
+    assert r.loc["A", "Outflow"] == 0 and r.loc["A", "WithinFlow"] == 0 and r.loc["A", "Inflow"] == 3
 
 
 def test_float32_arithmetic():

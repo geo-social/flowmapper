@@ -145,6 +145,21 @@ def test_tools_normalize_and_network(csvs, tmp_path):
     df = pd.read_csv(out2)
     assert df.columns[0] == "id" and len(df) == len(CITIES)
     assert main(["tools", "network-measures", str(csvs["flows"]), "--volume", "count", "-o", str(out2)]) == 0
+    assert main(["tools", "network-measures", str(csvs["flows"]), "--legacy", "-o", str(out2)]) == 0
+    assert len(pd.read_csv(out2)) == len(CITIES)
+
+
+def test_tools_normalize_models(csvs, tmp_path, capsys):
+    out = tmp_path / "n.csv"
+    assert main(["tools", "normalize", str(csvs["flows"]), "--model", "gravity_doubly", "--nodes", str(csvs["nodes"]),
+                 "--include-zero", "-o", str(out)]) == 0
+    df = pd.read_csv(out)
+    assert "distance_km" in df and len(df) == len(CITIES) * (len(CITIES) - 1)
+    assert "beta = " in capsys.readouterr().err
+    assert main(["tools", "normalize", str(csvs["flows"]), "--model", "radiation"]) != 0      # no node table
+    assert main(["tools", "normalize", str(csvs["flows"]), "--legacy", "--model", "pwo"]) == 2
+    assert main(["tools", "normalize", str(csvs["flows"]), "--legacy", "-o", str(out)]) == 0
+    assert list(pd.read_csv(out).columns) == ["origin", "destination", "modularity", "rawvolume", "expectation"]
 
 
 def test_tools_communities(tmp_path, capsys):

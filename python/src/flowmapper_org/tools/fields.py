@@ -45,7 +45,9 @@ FIELD_HINTS = {
         re.compile(r"^(dest|destination|to)[A-Z_]"),
         re.compile(r"^(d|dest|destination|to)_", re.I)),
     "volume": re.compile(r"(volume|^vol\Z|flows?\Z|count|^cnt\Z|weight|^value\Z|^val\Z|total|trips|amount|migrants"
-                         r"|^n\Z|number|people|persons)", re.I),
+                         r"|movers|commuters|^n\Z|number|people|persons)", re.I),
+    # Uncertainty columns (Census ACS "moe", se, cv, ci, bounds) are never the volume - N-72
+    "uncertainty": re.compile(r"(^|[^a-z])(moe|se|cv|ci|lb|ub)([^a-z]|\Z)|margin|error|stderr|lower|upper", re.I),
     "id": re.compile(r"^(id|node|node_?id|nodeid|code|name|geoid|fips|key|site|place|station|zone|zip|region|state"
                      r"|county|rootsid)\Z", re.I),
     # (no easting/northing: those are projected meters, not degrees)
@@ -185,9 +187,44 @@ def guess_flow_fields(rows: Any, node_ids: Optional[Iterable] = None) -> Optiona
             rest = [c for c in id_like if c != o]
             d = rest[0] if rest else None
     numeric = [c for c in cols if c != o and c != d and is_numeric_column(recs, c)]
-    named = [c for c in numeric if _test("volume", c)]
-    v = named[0] if named else (numeric[-1] if numeric else None)
+    # uncertainty-like columns (moe, se, lower/upper ...) are skipped unless all are (N-72)
+    measures = [c for c in numeric if not _test("uncertainty", c)] or numeric
+    named = [c for c in measures if _test("volume", c)]
+    v = named[0] if named else (measures[-1] if measures else None)
     return {"origin": o, "destination": d, "volume": v}
+
+
+def flow_fields_or_guess(flows: Any, origin: Optional[str] = None, destination: Optional[str] = None,
+                         volume: Optional[str] = None, node_ids: Optional[Iterable] = None) -> tuple:
+    """The flow fields of the Normalize Flows and Node Measures tools; those not given are guessed.
+
+    Without a volume column that is numeric throughout, the most numeric other column is taken (the
+    tools leave out rows without a number). When the guess finds nothing, the first three columns count.
+
+    JS: FlowTools.js:withVolumeGuess
+    """
+    if origin and destination and volume:
+        return origin, destination, volume
+    head = flows.head(2000) if hasattr(flows, "head") else flows
+    recs = table_rows(head)
+    cols = list(flows.columns) if hasattr(flows, "columns") else table_columns(flows, recs)
+    if len(cols) < 3:
+        raise ValueError("The flow table needs at least three columns: origin, destination and volume.")
+    g = guess_flow_fields(head, node_ids) or {}
+    if not (g.get("origin") and g.get("destination")):
+        g = dict(zip(("origin", "destination", "volume"), cols))
+    if not g.get("volume"):
+        best = 0
+        for c in cols:
+            if c in (g["origin"], g["destination"]):
+                continue
+            hits = sum(math.isfinite(parse_volume(v)) for v in column_values(recs, c, 300))
+            if hits > best:
+                best, g["volume"] = hits, c
+    o, d, v = origin or g["origin"], destination or g["destination"], volume or g.get("volume")
+    if not v:
+        raise ValueError("The flow table has no numeric column for the volume.")
+    return o, d, v
 
 
 def guess_node_fields(rows: Any, flow_ids: Optional[Iterable] = None) -> Optional[dict]:

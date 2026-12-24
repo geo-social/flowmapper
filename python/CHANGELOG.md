@@ -3,6 +3,38 @@
 All notable changes to the `flowmapper.org` Python package (import `flowmapper_org`; called `flowmapper`
 before 0.3.0). Each release names the FlowMapper.org version it mirrors (`FLOWMAPPER_WEB_VERSION`).
 
+## 0.6.0 — 2026-12-24 (mirrors FlowMapper.org 2.4)
+
+(Version 0.5.1 was not released; its changes are included here.)
+
+- **Expectation models for Normalize Flows** (FlowMapper N-74): new `tools.normalize_flows(flows, ...,
+  model=, nodes=, size=, deterrence=, bins=, include_zero=)` with 13 models: adjusted flow (default),
+  configuration model, quasi-independence, population product, unconstrained, origin-, destination- and
+  doubly constrained gravity, distance effect measured from the data, radiation, extended radiation,
+  intervening opportunities and population-weighted opportunities. Parameters are fitted by maximum
+  likelihood. Returns modularity, expectation, ratio, standardized residual and distance;
+  `df.attrs["stats"]` has the fitted parameters, convergence, CPC and the rows left out.
+- **Changed: `network_node_measures`** follows FlowMapper.org 2.4 (N-73, N-76). `InflowEntropy` and
+  `OutflowEntropy` are the entropy of the inflows and of the outflows alone (before: shares of the flow in
+  both directions, which did not add up to 1), so values from earlier versions are not comparable. Repeated
+  pairs are added up (before: the last one counted), rows with a negative volume are left out, numbers
+  are 64-bit, `"1,234"` is read as a number, degrees are integers, and columns not named are guessed. The
+  `java_ids` argument was removed. It is also much faster on large tables.
+- **CLI:** `tools normalize` and `tools network-measures` give the results of FlowMapper.org 2.4.
+  `tools normalize` has `--model`, `--nodes`, `--node-id`, `--x`, `--y`, `--size`, `--deterrence`, `--bins` and
+  `--include-zero`. `--legacy` gives the results of FlowMapper.org up to 2.3.
+- `modularity_flows`, `normalize_flows_csv` and `node_measures_csv` are unchanged. They reproduce the server
+  tools of FlowMapper.org up to 2.3.
+- The interactive widget's copy of d3 no longer builds code from column names (`new Function`), so it
+  works on pages with a content security policy that blocks `eval`.
+- **Flow field guessing skips uncertainty columns** (FlowMapper N-72): `guess_flow_fields` no longer
+  picks a margin of error or bound as the volume. New `FIELD_HINTS["uncertainty"]` (`moe`, `se`, `cv`,
+  `ci`, `lb`, `ub` as whole words, or names containing margin, error, stderr, lower, upper); such columns
+  are skipped unless every numeric column is one. Census ACS tables `origin,destination,movers,moe` now
+  get `movers` (before: `moe`, the last numeric column). `movers` and `commuters` are volume names.
+- Tests: the real-project tests that expect format-1 files skip newer format-2 samples; the
+  extract parity test accepts more than the 15 original samples.
+
 ## 0.5.0 — 2026-12-02 (mirrors FlowMapper.org 2.3)
 
 - **Flow style names follow FlowMapper.org 2.3:** `"nyt"` is now the **Tapered Fading Full Arrow**
