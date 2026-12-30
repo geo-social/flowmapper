@@ -37,7 +37,7 @@ from .data import is_number, js_number, js_number_to_string
 __all__ = [
     "METHODS", "MANUAL_BREAK_MESSAGES", "ManualBreakError", "ManualBreaks", "Classification",
     "LegendEntry", "Legend", "Gradient", "RegionStyles", "NodeStyles", "FlowStyles",
-    "LinearScale", "QuantileScale", "QuantizeScale", "ThresholdScale", "OrdinalScale",
+    "LinearScale", "ProportionalRadiusScale", "QuantileScale", "QuantizeScale", "ThresholdScale", "OrdinalScale",
     "is_number", "ckmeans", "effective_class_count", "natural_break_thresholds", "get_manual_breaks_array", "classify",
     "js_min", "js_max", "js_extent", "quantile_sorted", "bisect_right", "d3_format", "legend_format",
     "js_to_fixed", "point_radius_range", "flow_width_range", "category_order",
@@ -234,6 +234,14 @@ def legend_format(value: Any, decimal_places: Any = 0, comma: bool = True) -> st
     return _assemble(s, neg, "-", comma)
 
 
+def _minus_signs(labels: Iterable[Any]) -> list:
+    """Hyphens of d3-legend's number labels as minus signs, like :func:`d3_format`.
+
+    JS: Legend.js:useMinusSigns
+    """
+    return [re.sub(r"-(?=[\d.])", _MINUS, _js_string(t)) for t in labels]
+
+
 def _assemble(s: str, neg: bool, minus: str, comma: bool) -> str:
     i = 0
     while i < len(s) and "0" <= s[i] <= "9":
@@ -317,6 +325,37 @@ class LinearScale:
         return list(self._range)
 
     has_ticks = True
+
+
+class ProportionalRadiusScale:
+    """Radius of proportional circles: the AREA is proportional to the value.
+
+    ``r = max(radius_min, radius_max * sqrt(value / largest value))``; circles that
+    would be smaller than the minimum radius (and values of 0 or less) get the
+    minimum. Up to FlowMapper.org 2.4 the radius was interpolated linearly.
+
+    JS: DrawPoints.js:proportionalRadiusScale
+    """
+
+    has_ticks = True
+
+    def __init__(self, values: Sequence, radius_min: float, radius_max: float):
+        self._domain = [_nz(js_min(values)), _nz(js_max(values))]
+        self._range = [_plus(radius_min), _plus(radius_max)]
+
+    def __call__(self, v: Any) -> Optional[float]:
+        x = _plus(v)
+        if math.isnan(x):
+            return None
+        rmin, rmax = self._range
+        hi = self._domain[1]
+        return max(rmin, rmax * math.sqrt(x / hi)) if hi > 0 and x > 0 else rmin
+
+    def domain(self) -> list:
+        return list(self._domain)
+
+    def range(self) -> list:
+        return list(self._range)
 
 
 class QuantileScale:
@@ -479,7 +518,7 @@ class OrdinalScale:
         return list(self._range)
 
 
-Scale = Union[LinearScale, QuantileScale, QuantizeScale, ThresholdScale, OrdinalScale]
+Scale = Union[LinearScale, ProportionalRadiusScale, QuantileScale, QuantizeScale, ThresholdScale, OrdinalScale]
 
 
 # ---------------------------------------------------------------------------
@@ -1325,9 +1364,10 @@ def region_styles(feature_values: Sequence[Any], settings: Optional[Mapping] = N
                 fill.append(C.NO_DATA_COLOR)
             disp.append(True)
         data, labels, feat = _legend_entries_from_scale(scale, dp, cells=3)
-        legend = Legend("regions", "unclassified", title,
-                        [LegendEntry(lab, feat(d), None, d) for d, lab in zip(data, labels)],
-                        "rect", opacity, stroke_color, stroke_width)
+        entries = [LegendEntry(lab, feat(d), None, d) for d, lab in zip(data, _minus_signs(labels))]
+        if joint < n:
+            entries.append(LegendEntry("No data", C.NO_DATA_COLOR))
+        legend = Legend("regions", "unclassified", title, entries, "rect", opacity, stroke_color, stroke_width)
         return RegionStyles(fill, disp, opacity, stroke_color, stroke_width, legend, notices, n, joint, n - joint, scale)
     else:
         raise ValueError(f"unknown region classification method {method!r}")
@@ -1367,10 +1407,12 @@ def region_styles(feature_values: Sequence[Any], settings: Optional[Mapping] = N
                 return f"{_split_to(gen[i])[0]} to {d3_format(mb_minmax[1], dp)}"
             return gen[i]
     labels = _merge_labels(labels, label_fn)
+    if not categorical:
+        labels = _minus_signs(labels)
     entries = [LegendEntry(_js_string(lab) if not isinstance(lab, str) else lab, feat(d), None, d)
                for d, lab in zip(data, labels)]
     if has_null:
-        entries.append(LegendEntry("Null Value", C.NO_DATA_COLOR))
+        entries.append(LegendEntry("No data", C.NO_DATA_COLOR))
     legend = Legend("regions", "categorical" if categorical else "classified", title, entries, "rect",
                     opacity, stroke_color, stroke_width)
     return RegionStyles(fill, disp, opacity, stroke_color, stroke_width, legend, notices, n, joint, n - joint, scale)
@@ -1489,7 +1531,7 @@ def node_styles(values: Sequence[Any], settings: Optional[Mapping] = None, *,
     size: Any = None
     mb_minmax: Optional[list] = None
     if method == "Proportional":
-        size = LinearScale([_nz(js_min(size_values)), _nz(js_max(size_values))], [rmin, rmax])
+        size = ProportionalRadiusScale(size_values, rmin, rmax)
         cmin, cmax = js_min(color_values), js_max(color_values)
         cb = C.COLORBREWER.get(scheme) if isinstance(scheme, str) else None
         if has_negative and cmax > 0 and scheme not in ("Custom", "Black") and cb and cb.get(9):
@@ -1511,7 +1553,7 @@ def node_styles(values: Sequence[Any], settings: Optional[Mapping] = None, *,
         mb_minmax = [arr[0], arr[-1]]
         color = ThresholdScale(inner, C.get_color_range(flip, scheme, len(inner) + 1, min_c, max_c, notices=notices))
         if uses_abs:
-            size = LinearScale([_nz(v) for v in js_extent(size_values)], [rmin, rmax])
+            size = ProportionalRadiusScale(size_values, rmin, rmax)
         else:
             radii = [float(rmin) + i * (rmax - rmin) * 1.0 / len(inner) for i in range(len(inner) + 1)]
             size = ThresholdScale(inner, radii)
@@ -1628,14 +1670,14 @@ def _node_legend(method: str, s: _S, title: str, size: Any, color: Any, stroke_c
         # JS: DrawPointLegend.js:addSizeAndColorPointLegend
         if getattr(size, "has_ticks", False):
             data, labels, feat = _legend_entries_from_scale(size, dp, cells=3)
-            size_entries = [LegendEntry(lab, "#ffffff", feat(d), d) for d, lab in zip(data, labels)]
+            size_entries = [LegendEntry(lab, "#ffffff", feat(d), d) for d, lab in zip(data, _minus_signs(labels))]
         else:
             abs_vals = [abs(v) for v in color_values]
             size_entries = _class_row_entries(class_rows(size, js_min(abs_vals), js_max(abs_vals)),
                                               radius_of, lambda r: "#ffffff", dp)
         if method == "Proportional":
             cdata, clabels, cfeat = _legend_entries_from_scale(color, dp, cells=5)
-            color_entries = [LegendEntry(lab, cfeat(d), 7, d) for d, lab in zip(cdata, clabels)]
+            color_entries = [LegendEntry(lab, cfeat(d), 7, d) for d, lab in zip(cdata, _minus_signs(clabels))]
         else:
             lo = mb_bound(0, js_min(color_values))
             hi = mb_bound(1, js_max(color_values))
@@ -1651,13 +1693,13 @@ def _node_legend(method: str, s: _S, title: str, size: Any, color: Any, stroke_c
             mx = js_max(color_values)
             mn = js_min(color_values)
             if mn is not None and mn < 0:
-                ents = [LegendEntry(f"{js_to_fixed(mn, dp)} to 0", None, size(abs(mn)), mn),
-                        LegendEntry(f"0 to {js_to_fixed(mx, dp)}", None, size(abs(mx)), mx)]
+                ents = [LegendEntry(f"{d3_format(mn, dp)} to 0", None, size(abs(mn)), mn),
+                        LegendEntry(f"0 to {d3_format(mx, dp)}", None, size(abs(mx)), mx)]
             else:
-                ents = [LegendEntry(f"0 to {js_to_fixed(mx, dp)}", None, size(abs(_plus(mx))), mx)]
+                ents = [LegendEntry(f"0 to {d3_format(mx, dp)}", None, size(abs(_plus(mx))), mx)]
             return Legend("nodes", "absolute", title, ents, "circle", opacity, stroke_color, stroke_width)
         data, labels, feat = _legend_entries_from_scale(size, dp, cells=3)
-        ents = [LegendEntry(lab, color(d), feat(d), d) for d, lab in zip(data, labels)]
+        ents = [LegendEntry(lab, color(d), feat(d), d) for d, lab in zip(data, _minus_signs(labels))]
         return Legend("nodes", "unclassified", title, ents, "circle", opacity, stroke_color, stroke_width)
     # JS: DrawPointLegend.js:addClassifiedPointLegend
     vals = [v for v in size_values if v is not None and math.isfinite(v)]
@@ -1912,11 +1954,11 @@ def _flow_legend(method: str, s: _S, title: str, color: Any, width: Any, stroke_
         def lab(i: int) -> str:
             if i == 0:
                 hi = mb_minmax[1] if (gen == 1 and mb_minmax) else dom[0]
-                return f"{js_to_fixed(lo, dp)} to {js_to_fixed(hi, dp)}"
+                return f"{d3_format(lo, dp)} to {d3_format(hi, dp)}"
             upper = mb_minmax[1] if (i == gen - 1 and mb_minmax) else dom[i]
             if i < len(rows) and rows[i]["single"]:
-                return js_to_fixed(upper, dp)
-            return f"{js_to_fixed(dom[i - 1], dp)} to {js_to_fixed(upper, dp)}"
+                return d3_format(upper, dp)
+            return f"{d3_format(dom[i - 1], dp)} to {d3_format(upper, dp)}"
 
         def colr(d: Any) -> Any:
             return color(_plus(d) - 1e-8)
@@ -1933,14 +1975,14 @@ def _flow_legend(method: str, s: _S, title: str, color: Any, width: Any, stroke_
             if mn is not None and mn < 0:
                 dom = [mn, mx]
                 ws = [width(abs(mn)), width(abs(mx))]
-                labels = [f"{js_to_fixed(mn, dp)} to 0", f"0 to {js_to_fixed(mx, dp)}"]
+                labels = [f"{d3_format(mn, dp)} to 0", f"0 to {d3_format(mx, dp)}"]
             else:
                 dom = [mx]
                 ws = [width(abs(_plus(mx)))]
-                labels = [f"0 to {js_to_fixed(mx, dp)}"]
+                labels = [f"0 to {d3_format(mx, dp)}"]
             dom2 = OrdinalScale(dom, [0]).domain()
             if len(dom2) < len(dom):
-                labels = [f"0 to {js_to_fixed(mx, dp)}"]
+                labels = [f"0 to {d3_format(mx, dp)}"]
             dom = dom2
         else:
             mn, mx = js_min(top_mod), js_max(top_mod)

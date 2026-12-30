@@ -18,6 +18,7 @@ axes whose data coordinates are those pixels (see :mod:`flowmapper_org.render._s
 from __future__ import annotations
 
 import math
+import warnings
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -674,6 +675,17 @@ BASEMAP_TILES = {
     "esriTopographic": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
 }
 
+#: Deepest tile level requested from each Esri base map (``maxZoom`` in switchBaseMapLayer). Deeper
+#: levels are mostly missing: the server sends a grey "Map data not yet available" tile instead.
+BASEMAP_MAX_ZOOM = {
+    "esriWorldImaginary": 19,
+    "esriWorldPhysical": 8,
+    "esriLightGray": 16,
+    "esriDarkGray": 16,
+    "esriTerrain": 13,
+    "esriTopographic": 19,
+}
+
 CONTEXTILY_MESSAGE = ("Basemap tiles need the optional package 'contextily' "
                       "(pip install flowmapper.org[basemap]); the map is drawn without tiles.")
 
@@ -690,14 +702,20 @@ def add_basemap_tiles(fig, ax, view: MapView, name: str, opacity: float = 1.0, z
     """Draw web map tiles under the map (needs ``contextily``; downloads tiles).
 
     A helper axes in map coordinates is placed exactly behind ``ax`` and
-    contextily warps the tiles to the map projection.
+    contextily warps the tiles to the map projection. Beyond the deepest level of a
+    base map (:data:`BASEMAP_MAX_ZOOM`) its deepest tiles are enlarged.
+
+    JS: BaseMapInit.js:switchBaseMapLayer
     """
     try:
         import contextily as cx
     except Exception as e:  # noqa: BLE001
         raise ImportError(CONTEXTILY_MESSAGE) from e
     from ..projections import get_projection
-    url = BASEMAP_TILES.get(name, name)
+    source = BASEMAP_TILES.get(name, name)
+    if name in BASEMAP_MAX_ZOOM:
+        from xyzservices import TileProvider  # a dependency of contextily
+        source = TileProvider(name=name, url=source, attribution="", max_zoom=BASEMAP_MAX_ZOOM[name])
     w, h = view.size
     x0, y1 = view.coordinate_from_pixel((0, 0))
     x1, y0 = view.coordinate_from_pixel((w, h))
@@ -706,6 +724,8 @@ def add_basemap_tiles(fig, ax, view: MapView, name: str, opacity: float = 1.0, z
     bax.set_ylim(y0, y1)
     bax.set_axis_off()
     crs = get_projection(view.projection).to_wkt()
-    cx.add_basemap(bax, crs=crs, source=url, alpha=opacity, attribution=False, reset_extent=True)
+    with warnings.catch_warnings():  # contextily warns when it limits the level to max_zoom
+        warnings.filterwarnings("ignore", message="The inferred zoom level")
+        cx.add_basemap(bax, crs=crs, source=source, alpha=opacity, attribution=False, reset_extent=True)
     ax.patch.set_alpha(0.0)
     return bax

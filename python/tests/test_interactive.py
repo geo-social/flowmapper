@@ -534,10 +534,18 @@ def test_basemap_sources_parsed():
     assert bm["esriLightGray"]["base"]["url"].endswith("World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}")
     assert bm["esriTerrain"]["terrain"]["url"].endswith("World_Hillshade/MapServer/tile/{z}/{y}/{x}")
     assert bm["esriTopographic"]["reference"] is None
+    # every Esri layer is limited to the levels that exist (N-78); the front end passes the limit on
+    for k, rec in bm.items():
+        for role, spec in rec.items():
+            if spec and spec["type"] == "XYZ":
+                assert isinstance(spec.get("maxZoom"), int), (k, role)
+    assert bm["esriWorldImaginary"]["base"]["maxZoom"] == 19
+    assert "maxZoom: spec.maxZoom" in (gw.STATIC / "flowmap.js").read_text(encoding="utf-8")
     try:   # the static renderer's table agrees
-        from flowmapper_org.render.layers import BASEMAP_TILES
+        from flowmapper_org.render.layers import BASEMAP_MAX_ZOOM, BASEMAP_TILES
     except Exception:  # noqa: BLE001 - renderer not available
         return
     for k, url in BASEMAP_TILES.items():
         if bm[k]["base"].get("url"):
             assert bm[k]["base"]["url"] == url
+            assert bm[k]["base"]["maxZoom"] == BASEMAP_MAX_ZOOM[k]

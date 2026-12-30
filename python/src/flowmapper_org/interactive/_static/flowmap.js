@@ -112,6 +112,16 @@ function fmNum(v, spec) {
 	return (v < 0 && +s.replace(/,/g, "") !== 0 ? "−" : "") + s;
 }
 
+// Number in a hover box (Legend.js:formatMapValue): thousands separators, decimals only when there are any.
+function fmMapValue(v) {
+	if (v === null || v === undefined || !isFinite(v)) return "n/a";
+	v = +v;
+	if (Number.isInteger(v)) return fmNum(v, ",.0f");
+	if (Math.abs(v) >= 1) return fmNum(v, ",.2f");
+	const s = Math.abs(v).toPrecision(3);   // like d3.format(".3~g")
+	return (v < 0 ? "\u2212" : "") + (s.indexOf("e") >= 0 ? s.replace(/\.?0+e/, "e") : s.replace(/\.?0+$/, "")).replace("e-", "e\u2212");
+}
+
 class FlowMapApp {
 	constructor(el, model) {
 		this.uid = "fm" + (++FM_UID);
@@ -147,6 +157,8 @@ class FlowMapApp {
 		this.gNodes = fmSvg("g", { "class": "fm-nodes fm-hit" }, svg);
 		this.gHover = fmSvg("g", { "class": "fm-hover", "pointer-events": "none" }, svg);
 		this.gRefTop = fmSvg("g", { "class": "fm-refs" }, svg);
+		// a dark line under the cyan one keeps the outline visible on light maps
+		this.hoverCase = fmSvg("path", { fill: "none", stroke: "#1c1d21", "stroke-linejoin": "round", display: "none" }, this.gHover);
 		this.hoverPath = fmSvg("path", { fill: "none", stroke: "cyan", "stroke-linejoin": "round", display: "none" }, this.gHover);
 		this.ctrl = fmEl("details", { "class": "fm-panel fm-controls" }, root);
 		this.legendBox = fmEl("details", { "class": "fm-panel fm-legend", open: "" }, root);
@@ -340,7 +352,7 @@ class FlowMapApp {
 		const mk = function(spec) {
 			if (!spec) return null;
 			if (spec.type === "OSM") return new ol.source.OSM({ crossOrigin: "Anonymous" });
-			return new ol.source.XYZ({ url: spec.url, attributions: spec.attributions, crossOrigin: "Anonymous" });
+			return new ol.source.XYZ({ url: spec.url, attributions: spec.attributions, maxZoom: spec.maxZoom, crossOrigin: "Anonymous" });
 		};
 		const refs = !!p.basemap_references;
 		const op = (p.basemap_opacity === undefined || p.basemap_opacity === null) ? 1 : p.basemap_opacity;
@@ -400,7 +412,7 @@ class FlowMapApp {
 		const p = this.p, self = this;
 		[this.gRegions, this.gFlows, this.gNodes, this.gRefBottom, this.gRefTop].forEach(function(g) { while (g.firstChild) g.removeChild(g.firstChild); });
 		while (this.defs.firstChild) this.defs.removeChild(this.defs.firstChild);
-		this.hoverPath.setAttribute("display", "none");
+		this._hoverAttr("display", "none");
 		this.state.hover = null;
 		// regions
 		this.regionPaths = [];
@@ -474,7 +486,7 @@ class FlowMapApp {
 		this.gFlows.style.display = L.flows === false ? "none" : "";
 		this.gNodes.style.display = L.nodes === false ? "none" : "";
 		this.gRefTop.style.display = this.gRefBottom.style.display = L.references === false ? "none" : "";
-		if (L.flows === false) this.hoverPath.setAttribute("display", "none");
+		if (L.flows === false) this._hoverAttr("display", "none");
 	}
 
 	// ------------------------------------------------------------------ per-frame redraw
@@ -542,7 +554,7 @@ class FlowMapApp {
 		}
 		if (this.state.hover && this.state.hover.type === "flow") {
 			const hd = this.flowPaths[this.state.hover.k].getAttribute("d");
-			if (hd) this.hoverPath.setAttribute("d", hd);
+			if (hd) this._hoverAttr("d", hd);
 		}
 		// references
 		if (this.refEls.length) for (let i = 0; i < this.refEls.length; i++) {
@@ -641,12 +653,17 @@ class FlowMapApp {
 	}
 
 	// ------------------------------------------------------------------ hover tooltips
+	_hoverAttr(name, value) {
+		this.hoverPath.setAttribute(name, value);
+		this.hoverCase.setAttribute(name, value);
+	}
+
 	_hover(ev, over) {
 		const t = ev.target;
 		if (!over) {
-			if (this.state.hover && this.state.hover.type === "node") { const el = this.nodeEls[this.state.hover.i]; if (el) { el.style.stroke = ""; el.style.strokeWidth = ""; this._applyFilter(); } }
+			if (this.state.hover && this.state.hover.type === "node") { const el = this.nodeEls[this.state.hover.i]; if (el) { el.style.stroke = ""; el.style.strokeWidth = ""; el.style.filter = ""; this._applyFilter(); } }
 			this.state.hover = null;
-			this.hoverPath.setAttribute("display", "none");
+			this._hoverAttr("display", "none");
 			this.tooltip.classList.remove("fm-show");
 			return;
 		}
@@ -656,34 +673,37 @@ class FlowMapApp {
 			const k = t.__fmFlow, fi = p.flow_style_info || {};
 			this.state.hover = { type: "flow", k: k };
 			const d = t.getAttribute("d");
-			if (d) { this.hoverPath.setAttribute("d", d); this.hoverPath.setAttribute("display", ""); }
-			this.hoverPath.setAttribute("stroke-width", Math.max(2.5, (+fi.stroke_width || 0) + 2.5));
+			if (d) { this._hoverAttr("d", d); this._hoverAttr("display", ""); }
+			const hw = Math.max(2.5, (+fi.stroke_width || 0) + 2.5);
+			this.hoverPath.setAttribute("stroke-width", hw);
+			this.hoverCase.setAttribute("stroke-width", hw + 2.5);
 			const s = this.flows.source[k], g = this.flows.target[k], v = this.flows.volume[k];
 			html = '<div class="fm-tt-h">' + fmEsc(s) + " &rarr; " + fmEsc(g) + "</div>" +
 				fmEsc(fi.origin_field || "origin") + ": " + fmEsc(s) + "<br>" +
 				fmEsc(fi.destination_field || "destination") + ": " + fmEsc(g) + "<br>" +
-				fmEsc(fi.volume_field || "volume") + ": " + fmEsc(fmNum(v, ".0f"));
+				fmEsc(fi.volume_field || "volume") + ": " + fmEsc(fmMapValue(v));
 		} else if (t.__fmNode !== undefined) {
 			const i = t.__fmNode, ns = p.node_style || {}, n = this.nodes;
 			this.state.hover = { type: "node", i: i };
 			t.style.stroke = "cyan";
+			t.style.filter = "drop-shadow(0 0 1.5px #1c1d21)";
 			t.style.strokeWidth = String((ns.stroke_width || 0) + 3);
 			const inf = n.inflow[i] || 0, outf = n.outflow[i] || 0, net = inf - outf, gross = inf + outf;
 			let val = "";
 			if (ns.value_field) {
 				const v = n.value[i];
-				val = fmEsc(ns.value_field) + ": " + (v === null || v === undefined ? "no data" : (ns.categorical ? fmEsc(v) : fmEsc(fmNum(v, ".2f")))) + "<br>";
+				val = fmEsc(ns.value_field) + ": " + (v === null || v === undefined ? "no data" : (ns.categorical ? fmEsc(v) : fmEsc(fmMapValue(v)))) + "<br>";
 			}
 			html = '<div class="fm-tt-h">' + fmEsc(ns.id_field || "id") + ": " + fmEsc(n.id[i]) + "</div>" + val +
-				"Gross-flow: " + fmNum(gross, ".0f") + "<br>In-flow: " + fmNum(inf, ".0f") + "<br>Out-flow: " + fmNum(outf, ".0f") +
-				"<br>Net-flow: " + fmNum(net, ".0f") + "<br>Net-flow ratio: " + (gross ? fmNum(net / gross, ".2f") : "n/a") +
+				"Gross-flow: " + fmMapValue(gross) + "<br>In-flow: " + fmMapValue(inf) + "<br>Out-flow: " + fmMapValue(outf) +
+				"<br>Net-flow: " + fmMapValue(net) + "<br>Net-flow ratio: " + (gross ? fmNum(net / gross, ".2f") : "n/a") +
 				'<div style="margin-top:3px;opacity:.7">click: show its flows</div>';
 		} else if (t.__fmRegion !== undefined) {
 			const r = p.regions.features[t.__fmRegion].properties;
 			this.state.hover = { type: "region", i: t.__fmRegion };
 			const v = r.value;
 			html = (r.name ? '<div class="fm-tt-h">' + fmEsc(r.name) + "</div>" : "") +
-				(p.regions.value_field ? fmEsc(p.regions.value_field) + ": " + (v === null || v === undefined ? "no data" : (typeof v === "string" ? fmEsc(v) : fmEsc(fmNum(v, ",.4~f")))) : "");
+				(p.regions.value_field ? fmEsc(p.regions.value_field) + ": " + (v === null || v === undefined ? "no data" : (typeof v === "string" ? fmEsc(v) : fmEsc(fmMapValue(v)))) : "");
 			if (!html) { this.tooltip.classList.remove("fm-show"); return; }
 		} else {
 			return;

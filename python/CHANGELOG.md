@@ -3,6 +3,24 @@
 All notable changes to the `flowmapper.org` Python package (import `flowmapper_org`; called `flowmapper`
 before 0.3.0). Each release names the FlowMapper.org version it mirrors (`FLOWMAPPER_WEB_VERSION`).
 
+## 0.7.0 — 2026-12-30 (mirrors FlowMapper.org 2.5)
+
+(Version 0.6.1 was not released; its changes are included here.)
+
+- **Changed: proportional circles** (FlowMapper N-80). The area of a node is now proportional to its value:
+  `radius = max(radiusMin, radiusMax * sqrt(value / largest value))`. Before, the radius was interpolated
+  linearly between the two, which exaggerated large values. Maps with `Proportional` nodes, or with manual
+  breaks and negative values, look different, saved projects included. New `ProportionalRadiusScale`.
+- Legends (FlowMapper N-82): "No data" instead of "Null Value", also for regions with the Linear scale;
+  thousands separators in all flow and node labels; negative numbers always with a minus sign (U+2212).
+- Interactive map: hover outlines have a dark edge, so they show on light base maps; numbers in the hover box
+  have thousands separators, and decimals only when there are any.
+
+- **Esri base maps at large scales** (FlowMapper N-78): the interactive map and `render(basemap=...)` no longer
+  request tile levels that Esri does not have, which came back as grey "Map data not yet available" tiles.
+  The deepest tiles are enlarged instead (World Imagery and Topographic: level 19, Light and Dark Gray: 16,
+  Terrain: 13, World Physical: 8).
+
 ## 0.6.0 — 2026-12-24 (mirrors FlowMapper.org 2.4)
 
 (Version 0.5.1 was not released; its changes are included here.)

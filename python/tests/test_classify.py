@@ -229,11 +229,11 @@ def test_region_styles_quantile_null_and_hide():
     blues = C.COLORBREWER["Blues"][3]
     assert r.fill == [blues[0], blues[0], blues[1], C.NO_DATA_COLOR, blues[1], blues[2], blues[2]]
     assert r.fill_opacity == 0.5 and r.num_joint == 6 and r.num_disjoint == 1
-    assert r.legend.entries[-1].label == "Null Value"
+    assert r.legend.entries[-1].label == "No data"
     s["ifHideNull"] = True
     r2 = K.region_styles([1, 2, 3, None], s)
     assert r2.display == [True, True, True, False]
-    assert all(e.label != "Null Value" for e in r2.legend.entries)
+    assert all(e.label != "No data" for e in r2.legend.entries)
 
 
 def test_region_styles_settings_object_and_defaults():
@@ -262,7 +262,7 @@ def test_region_styles_linear_and_single_value():
          "ifMapRegionAttribute": True}
     r = K.region_styles([0, 5, 10, None], s)
     assert r.fill == ["rgb(0, 0, 0)", "rgb(128, 128, 128)", "rgb(255, 255, 255)", C.NO_DATA_COLOR]
-    assert [e.label for e in r.legend.entries] == ["0", "5", "10"]
+    assert [e.label for e in r.legend.entries] == ["0", "5", "10", "No data"]
     one = K.region_styles([7, 7], s)
     assert one.fill == ["rgb(128, 128, 128)"] * 2
 
@@ -272,7 +272,7 @@ def test_region_styles_categorical():
     r = K.region_styles(vals, {"cfMethod": "Categorical", "clrScheme": "Dark2", "ifMapRegionAttribute": True})
     d2 = C.COLORBREWER["Dark2"][8]
     assert r.fill == [d2[0], d2[1], d2[0], C.NO_DATA_COLOR, d2[2], C.NO_DATA_COLOR]
-    assert [e.label for e in r.legend.entries] == ["urban", "rural", "suburban", "Null Value"]
+    assert [e.label for e in r.legend.entries] == ["urban", "rural", "suburban", "No data"]
     many = [f"c{i}" for i in range(12)]
     r2 = K.region_styles(many, {"cfMethod": "Categorical", "clrScheme": "Set2", "ifMapRegionAttribute": True})
     assert r2.legend.entries[-1].label == "Other" and r2.fill[-1] == C.OTHER_COLOR and r2.notices
@@ -306,10 +306,29 @@ NODE_BASE = {"ifMapAttribute": True, "radiusMin": 2, "radiusMax": 20, "clsNum": 
 def test_node_proportional_sizes():
     s = dict(NODE_BASE, cfMethod="Proportional")
     r = K.node_styles(["0", "5", "10", "", None], s)
-    assert r.radius == [2, 11, 20, 2, 2]
+    assert r.radius == pytest.approx([2, 20 * 0.5 ** 0.5, 20, 2, 2])   # area proportional to the value
     assert r.fill[3] == C.NO_DATA_COLOR and r.fill[4] == C.NO_DATA_COLOR
     assert [e.label for e in r.legend.entries] == ["0", "5", "10"]
-    assert r.radius_for_value(5) == 11 and r.radius_for_value(None) == 2
+    assert r.radius_for_value(5) == pytest.approx(20 * 0.5 ** 0.5) and r.radius_for_value(None) == 2
+
+
+def test_node_proportional_area():
+    vals = [4, 50, 200, 800, 1]
+    r = K.node_styles(vals, dict(NODE_BASE, cfMethod="Proportional")).radius
+    assert [x ** 2 / 400 for x in r[:4]] == pytest.approx([max(v / 800, 0.01) for v in vals[:4]])
+    assert r[4] == 2                                                    # never below the minimum radius
+    assert K.node_styles([7, 7], dict(NODE_BASE, cfMethod="Proportional")).radius == [20, 20]
+    assert K.node_styles([0, 0], dict(NODE_BASE, cfMethod="Proportional")).radius == [2, 2]
+    m = K.node_styles([-9, 36, 1], dict(NODE_BASE, cfMethod="ManualBreak", breakInput="-9 0 10 36")).radius
+    assert m == pytest.approx([10, 20, 20 / 6])                         # negative values: size by |value|
+
+
+def test_legend_minus_signs_and_no_data_row():
+    s = {"cfMethod": "Linear", "clrScheme": "RdBu", "decimalPlaces": 0}
+    r = K.region_styles([-1500, 0, 1500, None], s, map_attribute=True)
+    assert [e.label for e in r.legend.entries] == ["\u22121,500", "0", "1,500", "No data"]
+    r = K.region_styles(["-5", "a"], {"cfMethod": "Categorical", "clrScheme": "Set2"}, map_attribute=True)
+    assert "-5" in [e.label for e in r.legend.entries]                  # categories stay as written
 
 
 def test_node_negative_values_diverging_midpoint():
@@ -464,7 +483,7 @@ def test_flow_display_as_abs():
     assert r.fill == [b9[0], b9[-1], b9[-1]]
     assert r.display == [True, True, False]
     assert r.width[0] == 11
-    assert [e.label for e in r.legend.entries] == ["-30 to 0", "0 to 20"]
+    assert [e.label for e in r.legend.entries] == ["\u221230 to 0", "0 to 20"]
     # classified + colours + absolute: FlowMapper draws no legend
     assert K.flow_styles([-30, 20], dict(s, cfMethod="Quantile")).legend is None
 

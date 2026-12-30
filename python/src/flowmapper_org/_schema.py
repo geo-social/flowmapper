@@ -9,7 +9,7 @@ into (``element``), the element type (``kind``) and its out-of-the-box value in
 ``index.html`` (``default``).
 """
 
-SOURCE_HASH = '7ef488c88b39b0e2'
+SOURCE_HASH = '59a988e50972aee1'
 
 SCHEMA = {
     "onlineBaseMapSettings": {

@@ -6,7 +6,7 @@
  * FlowMapper.org draws. Regenerate after FlowMapper changes:
  *     python -m devtools.gen_widget_assets
  *
- * SOURCE_HASH fab4a80a6ff96a60
+ * SOURCE_HASH b615f650131ef1ab
  * Extracted (File.js:name  sha256[:16] of the whitespace-normalised source):
  *   DrawFlows.js:FULL_ARROW_CURVATURE            189c11cd31e94b3e
  *   DrawFlows.js:NYT_STYLE                       e0f30520c8e6cdaa
@@ -42,7 +42,7 @@
  *   BaseMapInit.js:switchToExtraProjection       dc7ac8d7e1abc92b
  *   BaseMapInit.js:switchMapProjection           ccfe74d8e1320e9f
  */
-var FLOWGEOM_SOURCE_HASH = "fab4a80a6ff96a60";
+var FLOWGEOM_SOURCE_HASH = "b615f650131ef1ab";
 var FLOWGEOM_SOURCE_HASHES = {"DrawFlows.js:FULL_ARROW_CURVATURE": "189c11cd31e94b3e", "DrawFlows.js:NYT_STYLE": "e0f30520c8e6cdaa", "DrawFlows.js:SWEPT_STYLE": "46850e6241b8f746", "DrawFlows.js:NYT_DEFAULT_COLOR": "4dfd5579e32ef8ba", "DrawFlows.js:NYT_DEFAULT_COLOR_DARK": "c13e7ae33556cc97", "DrawFlows.js:FLOW_SYMBOLOGY_DEFAULTS": "8bc59f003d8b5715", "DrawFlows.js:FLOW_SYMBOLOGY": "44e537a36f5b1254", "DrawFlows.js:flowFrame": "21f854755c2d7fcc", "DrawFlows.js:fpt": "f0e580aee6475b0f", "DrawFlows.js:lerpPt": "cf690767ddf56a37", "DrawFlows.js:ptStr": "7ee75c54afc683bb", "DrawFlows.js:halfArrowHead": "45d5a0a2197694cd", "DrawFlows.js:pushFlowFigurePoints": "f0f02893c06835bf", "DrawFlows.js:curveControls": "621c984e5ed6be30", "DrawFlows.js:drawCurve": "eb14024bab89d86f", "DrawFlows.js:drawStraightWithArrow": "7397559aa69b76d8", "DrawFlows.js:drawTapered": "cda947981aa5b709", "DrawFlows.js:drawTearDrop": "fde21965920207a1", "DrawFlows.js:drawFullArrow": "056920485ddc830e", "DrawFlows.js:fullArrowHead": "097a0f644eec9966", "DrawFlows.js:polylineFlowShape": "5f9e72ca4b9ae62f", "DrawFlows.js:nytPathFor": "570c8d51ebb18d35", "DrawFlows.js:fullStyleOptions": "a958b05e8baeca9a", "DrawFlows.js:drawArc": "ba3ec2ee6872b226", "DrawFlows.js:getFlowWidthRange": "1005732a1ed477de", "FlowBundling.js:key": "bb2e35a7bc1c9efe", "FlowBundling.js:trimPolyline": "243a263daea9bee4", "FlowBundling.js:offsetPolyline": "d47db7d71d31c84b", "FlowBundling.js:bundledPath": "7e04321f472f8500", "BaseMapInit.js:EXTRA_PROJECTIONS": "1b8b0b370339faa4", "BaseMapInit.js:registerProjection": "0bc29a208d4c943e", "BaseMapInit.js:switchToExtraProjection": "dc7ac8d7e1abc92b", "BaseMapInit.js:switchMapProjection": "ccfe74d8e1320e9f"};
 
 // Factory: each map gets its own FLOW_SYMBOLOGY (several maps can share a page).
@@ -608,12 +608,14 @@ var FM_BASEMAPS = {
   "base": {
    "type": "XYZ",
    "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-   "attributions": "Tiles © <a href=\"https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer\">ArcGIS</a>"
+   "attributions": "Tiles © <a href=\"https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer\">ArcGIS</a>",
+   "maxZoom": 19
   },
   "reference": {
    "type": "XYZ",
    "url": "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
-   "attributions": "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ"
+   "attributions": "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
+   "maxZoom": 19
   },
   "terrain": null
  },
@@ -621,12 +623,14 @@ var FM_BASEMAPS = {
   "base": {
    "type": "XYZ",
    "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Physical_Map/MapServer/tile/{z}/{y}/{x}",
-   "attributions": "Tiles &copy; Esri &mdash; Source: US National Park Service"
+   "attributions": "Tiles &copy; Esri &mdash; Source: US National Park Service",
+   "maxZoom": 8
   },
   "reference": {
    "type": "XYZ",
    "url": "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places_Alternate/MapServer/tile/{z}/{y}/{x}",
-   "attributions": "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ"
+   "attributions": "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
+   "maxZoom": 12
   },
   "terrain": null
  },
@@ -634,12 +638,14 @@ var FM_BASEMAPS = {
   "base": {
    "type": "XYZ",
    "url": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-   "attributions": "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ"
+   "attributions": "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
+   "maxZoom": 16
   },
   "reference": {
    "type": "XYZ",
    "url": "https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
-   "attributions": "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ"
+   "attributions": "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
+   "maxZoom": 16
   },
   "terrain": null
  },
@@ -647,12 +653,14 @@ var FM_BASEMAPS = {
   "base": {
    "type": "XYZ",
    "url": "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-   "attributions": "Tiles &copy; Esri &mdash; Source: US National Park Service"
+   "attributions": "Tiles &copy; Esri &mdash; Source: US National Park Service",
+   "maxZoom": 16
   },
   "reference": {
    "type": "XYZ",
    "url": "https://services.arcgisonline.com/arcgis/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
-   "attributions": "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ"
+   "attributions": "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
+   "maxZoom": 16
   },
   "terrain": null
  },
@@ -660,24 +668,28 @@ var FM_BASEMAPS = {
   "base": {
    "type": "XYZ",
    "url": "https://services.arcgisonline.com/arcgis/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}",
-   "attributions": "Esri, HERE, Garmin, FAO, NOAA, USGS, Intermap, METI, © OpenStreetMap contributors, and the GIS User Community"
+   "attributions": "Esri, HERE, Garmin, FAO, NOAA, USGS, Intermap, METI, © OpenStreetMap contributors, and the GIS User Community",
+   "maxZoom": 13
   },
   "reference": {
    "type": "XYZ",
    "url": "https://services.arcgisonline.com/arcgis/rest/services/Reference/World_Reference_Overlay/MapServer/tile/{z}/{y}/{x}",
-   "attributions": "Esri, HERE, Garmin, FAO, NOAA, USGS, Intermap, METI, © OpenStreetMap contributors, and the GIS User Community"
+   "attributions": "Esri, HERE, Garmin, FAO, NOAA, USGS, Intermap, METI, © OpenStreetMap contributors, and the GIS User Community",
+   "maxZoom": 13
   },
   "terrain": {
    "type": "XYZ",
    "url": "https://services.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}",
-   "attributions": "Esri, HERE, Garmin, FAO, NOAA, USGS, Intermap, METI, © OpenStreetMap contributors, and the GIS User Community"
+   "attributions": "Esri, HERE, Garmin, FAO, NOAA, USGS, Intermap, METI, © OpenStreetMap contributors, and the GIS User Community",
+   "maxZoom": 16
   }
  },
  "esriTopographic": {
   "base": {
    "type": "XYZ",
    "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
-   "attributions": " Esri, DeLorme, NAVTEQ, TomTom, Intermap, increment P Corp, GEBCO, USGS, FAO, NPS, NRCAN, GeoBase, Kadaster NL, Ordnance Survey, Esri Japan, METI, and the GIS User Community"
+   "attributions": " Esri, DeLorme, NAVTEQ, TomTom, Intermap, increment P Corp, GEBCO, USGS, FAO, NPS, NRCAN, GeoBase, Kadaster NL, Ordnance Survey, Esri Japan, METI, and the GIS User Community",
+   "maxZoom": 19
   },
   "reference": null,
   "terrain": null
