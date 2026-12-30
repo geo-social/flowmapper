@@ -8,7 +8,10 @@ render's view.
 from __future__ import annotations
 
 import io
+import math
+import re
 import time
+from pathlib import Path
 import xml.etree.ElementTree as ET
 
 import matplotlib
@@ -554,3 +557,29 @@ def test_benchmark_1000_flows_3000_nodes(style, record_property):
     print(f"\n{style}: render {t1 - t0:.2f} s, PNG {t2 - t1:.2f} s, {len(res.flows)} flows, {len(res.nodes)} nodes")
     assert len(res.flows) >= 990 and len(res.nodes) == 3000
     assert t2 - t0 < 5.0
+
+
+@pytest.mark.parametrize("projection, lonlat", [("webMct", (0, 0)), ("webMct", (10, 60)), ("abEqAreaUS", (-96, 38))])
+def test_basemap_zoom_matches_the_output_pixels(projection, lonlat):
+    from flowmapper_org.projections import MapView, project_lonlat, resolution_for_scale
+    from flowmapper_org.render.layers import basemap_zoom
+    c = tuple(float(v) for v in project_lonlat(projection, *lonlat))
+    v = MapView(projection, c, resolution_for_scale(projection, 20e6, c))
+    z = basemap_zoom(v, 96)
+    ground = 20e6 * 0.00028                                    # metres per map pixel at 1 : 20 million
+    tile = 156543.034 * math.cos(math.radians(lonlat[1])) / 2 ** z   # metres per tile pixel
+    assert 2 ** -0.51 < tile / ground < 2 ** 0.51
+    assert basemap_zoom(v, 192) == z + 1                       # twice the pixels: one level deeper
+
+
+def test_readme_citation_and_figures():
+    """The PyPI page cites the current version and shows a figure of every flow style."""
+    import flowmapper_org as fm
+    from flowmapper_org.geometry import FLOW_STYLE_NAMES
+    root = Path(__file__).resolve().parents[1]
+    text = (root / "README.md").read_text(encoding="utf-8")
+    assert f"(Version {fm.__version__})" in text and f"version = {{{fm.__version__}}}" in text
+    for value in FLOW_STYLE_NAMES:
+        assert f"style_{value}.png" in text and f'"{value}"' in text
+    for f in re.findall(r"(docs/examples/[^)\s]+\.png)", text):
+        assert (root / f.split("/python/")[-1]).is_file(), f

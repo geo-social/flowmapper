@@ -1,22 +1,16 @@
 # flowmapper.org
 
-[FlowMapper.org](https://flowmapper.org): reproducible, code-free analytics and mapping of
-origin–destination data: migration, commuting, trade, information, and more.
-
-**This package is its Python companion.** Read, analyse, map and
-write FlowMapper project files from Python. A project built in Python opens on FlowMapper.org, and
-every project saved on FlowMapper.org loads in Python, without loss.
+The official Python package of [FlowMapper.org](https://flowmapper.org), and its companion in code. It reads, analyses, maps and writes FlowMapper project files. A project built in
+Python opens on FlowMapper.org, and every project saved on FlowMapper.org loads in Python, without loss.
 
 ```bash
-pip install flowmapper.org        # PyPI name (normalised to flowmapper-org)
+pip install flowmapper.org
 ```
 ```python
 import flowmapper_org as fm
 ```
 
-> The package is called `flowmapper.org` because the name `flowmapper` on PyPI belongs to an
-> unrelated project (mappings between elementary flow lists). The import name is `flowmapper_org`
-> and the command line is `flowmapper-org`.
+The import name is `flowmapper_org`, and the command line is `flowmapper-org`.
 
 ![Flow map of family-tree migration, 1857–1872](https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/examples/historical_1857_1872.png)
 
@@ -28,9 +22,9 @@ JavaScript in a V8 engine and require the same results. In most cases they are b
 ## Install
 
 ```bash
-pip install -e .                 # from this folder
-pip install -e ".[interactive]"  # + notebook widget (anywidget)
-pip install -e ".[dev]"          # + test tools (pytest, hypothesis, mini-racer)
+pip install flowmapper.org
+pip install "flowmapper.org[interactive]"   # + notebook widget (anywidget)
+pip install "flowmapper.org[basemap]"       # + base map tiles in static maps (contextily)
 ```
 
 Python ≥ 3.10. Core dependencies: numpy, pandas, matplotlib, shapely, pyproj.
@@ -58,17 +52,6 @@ p.save("projectfile.json")                        # open it on FlowMapper.org
 In a notebook, `p.interactive()` shows the same map as a widget. Pan and zoom recompute the flow
 symbols in the browser with FlowMapper's own drawing code.
 
-**Flow styles.** `flowStyleName` takes FlowMapper's values or these short names: `"TAF"` Tapered
-Fading Full Arrow (FlowMapper's default, value `"nyt"`; menu label "Tapered Fading F-Arrow"),
-`"CHA"` Curve Half Arrow, `"SHA"` Straight Half Arrow, `"CFA"` / `"SFA"` Curve / Straight Full Arrow,
-`"TD"` Tear Drop, `"SA"` Swept Full Arrow (value `"swept"`: a strongly bowed arc that widens quickly
-from a hairline to a notched, swept-back arrowhead, in the plain class colour with the normal
-outline) (or the full names and menu labels; the former names "Tapered Fading Arc" and "Swept Arrow"
-still work). The project file stores FlowMapper's value, so it still opens on the web site.
-The Tapered Fading Full Arrow follows the New York Times map by Gregor Aisch and Josh Keller, "How Gun
-Traffickers Get Around State Gun Laws" (2015); the Swept Full Arrow follows the hand-drawn migration
-maps in Poncet & Zhu (2005), *China Perspectives* 62.
-
 **Figure-ground contrast.** Flows should stand out from the regions and base map. Use dark flow
 colours at full opacity (`clrScheme="Custom"` with a mid-tone `minCustomColor` and a dark
 `maxCustomColor`), pale regions (`region_settings["fillOpacity"]` 25–45), and nodes on top
@@ -81,6 +64,33 @@ p.save_map("map.png", flow_contrast=0.5,               # Tapered Fading Full Arr
 ```
 
 The [example notebooks](https://github.com/geo-social/flowmapper/tree/main/python/notebooks) start with a guide to every setting (`00_parameters_guide`).
+
+## Flow styles
+
+Set `flowStyleName` to the value or the short name of a style:
+
+```python
+p.flow_settings["flowStyleName"] = "CHA"      # the same as "curve"
+```
+
+| ![Flow map in the Tapered Fading Full Arrow style](https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/examples/style_nyt.png) | ![Flow map in the Curve Half Arrow style](https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/examples/style_curve.png) |
+|---|---|
+| **Tapered Fading Full Arrow** (default)<br>value `"nyt"`, short name `"TAF"` | **Curve Half Arrow**<br>value `"curve"`, short name `"CHA"` |
+| ![Flow map in the Straight Half Arrow style](https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/examples/style_strtHfArw.png) | ![Flow map in the Curve Full Arrow style](https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/examples/style_curveFull.png) |
+| **Straight Half Arrow**<br>value `"strtHfArw"`, short name `"SHA"` | **Curve Full Arrow**<br>value `"curveFull"`, short name `"CFA"` |
+| ![Flow map in the Straight Full Arrow style](https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/examples/style_strtFull.png) | ![Flow map in the Swept Full Arrow style](https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/examples/style_swept.png) |
+| **Straight Full Arrow**<br>value `"strtFull"`, short name `"SFA"` | **Swept Full Arrow**<br>value `"swept"`, short name `"SA"` |
+| ![Flow map in the Tear Drop style](https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/examples/style_tearDrop.png) | ![Flow map in the Tapered style](https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/examples/style_tapered.png) |
+| **Tear Drop**<br>value `"tearDrop"`, short name `"TD"` | **Tapered**<br>value `"tapered"` |
+
+The maps show the same six flows of state-to-state migration in the United States in 2024 (American Community
+Survey), chosen so that the symbols are easy to compare. The half arrows, Tear Drop and Tapered are drawn with a
+larger width, and the Tapered Fading Full Arrow with `flow_contrast=0.8`.
+
+The full names and the menu labels of FlowMapper.org work too. The project file always stores the value, so
+it opens on the web site. The Tapered Fading Full Arrow follows the New York Times map by Gregor Aisch and Josh
+Keller, "How Gun Traffickers Get Around State Gun Laws" (2015). The Swept Full Arrow follows the hand-drawn
+migration maps in Poncet & Zhu (2005), *China Perspectives* 62.
 
 ## Self-contained and linked projects
 
@@ -229,9 +239,38 @@ node values, choropleth regions, references, legends, title, north arrow, scale 
 projection label. Each layer is one matplotlib collection, so rendering is fast: 1000 flows and
 3000 nodes take about 1–1.5 s.
 
-| Tapered Fading Full Arrow | Bundled full arrows (Lambert azimuthal) | Dark mode |
-|---|---|---|
-| ![](https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/examples/tapered_fading_arc_1901_1924.png) | ![](https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/examples/bundled_full_arrows_laea.png) | ![](https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/examples/dark_mode_1830_1857.png) |
+**Base maps.** `basemap="auto"` draws the base map of the project, and a name such as `"esriLightGray"`,
+`"esriDarkGray"` or `"osm"` draws that one (needs `flowmapper.org[basemap]` and a connection). Credit the
+provider of the tiles when you publish the map.
+
+**Edge bundling, with normalized flows.** State-to-state migration in 2024: the 40 flows that exceed the
+expected flow the most, as bundled Curve Half Arrows.
+
+![Bundled flow map of normalized state-to-state migration in the United States, 2024](https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/examples/bundled_normalized_us_2024.png)
+
+```python
+from flowmapper_org.tools import normalize_flows
+
+n = normalize_flows(p.flows, model="gravity_doubly", nodes=p.nodes)
+q = fm.Project.from_data(p.nodes, n)  # volume: "modularity" (observed - expected)
+q.flow_settings["flowStyleName"] = "CHA"
+q.flow_settings["numTopFlows"] = 40
+q.flow_settings["symbology"] = {"bundle": True, "bundleStrength": 50}
+q.save_map("bundled.png", basemap="esriLightGray")
+```
+
+**Tapered Fading Full Arrows.** Banana trade in South America in 2019 (FAOSTAT), with total flow on the nodes
+and net flow ratio on the countries.
+
+![Flow map of the banana trade in South America, 2019](https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/examples/bananas_tapered_fading.png)
+
+**Dark mode.** Refugees from Ukraine at the end of 2024 (UNHCR).
+
+![Dark flow map of refugees from Ukraine, 2024](https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/examples/dark_mode_ukraine_2024.png)
+
+```python
+p.save_map("dark.png", dark=True, basemap="esriDarkGray")
+```
 
 ### Interactive maps
 
@@ -307,5 +346,37 @@ Deliberate differences:
 
 ## Citation
 
-If you use this package, please cite FlowMapper.org and this package; a paper describing both is in
-preparation.
+Please cite the FlowMapper.org article and this package.
+
+**FlowMapper.org**
+
+> Koylu, C., Tian, G., & Windsor, M. (2023). Flowmapper.org: A web-based framework for designing
+> origin–destination flow maps. *Journal of Maps*, *19*(1), 1996479. https://doi.org/10.1080/17445647.2021.1996479
+
+```bibtex
+@article{koylu2023flowmapper,
+  author  = {Koylu, Caglar and Tian, Geng and Windsor, Mary},
+  title   = {Flowmapper.org: a web-based framework for designing origin-destination flow maps},
+  journal = {Journal of Maps},
+  year    = {2023},
+  volume  = {19},
+  number  = {1},
+  pages   = {1996479},
+  doi     = {10.1080/17445647.2021.1996479}
+}
+```
+
+**The Python package**
+
+> GeoSocial Lab, University of Iowa. (2026). *flowmapper.org: Python package of FlowMapper.org*
+> (Version 0.7.1) [Computer software]. https://pypi.org/project/flowmapper.org/
+
+```bibtex
+@software{flowmapper_python,
+  author  = {{GeoSocial Lab, University of Iowa}},
+  title   = {flowmapper.org: Python package of FlowMapper.org},
+  year    = {2026},
+  version = {0.7.1},
+  url     = {https://pypi.org/project/flowmapper.org/}
+}
+```

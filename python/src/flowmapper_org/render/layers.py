@@ -698,11 +698,21 @@ def contextily_available() -> bool:
     return True
 
 
+def basemap_zoom(view: MapView, dpi: float = 96) -> int:
+    """Tile level whose pixels match the output pixels at the map centre (sharp tiles at any size and dpi)."""
+    from ..projections import point_resolution, unproject
+    ground = point_resolution(view.projection, view.resolution, view.center)
+    lat = float(unproject(view.projection, np.array([view.center[0]]), np.array([view.center[1]]))[1][0])
+    mercator = ground / max(math.cos(math.radians(lat)), 0.05)  # metres of Web Mercator per map pixel
+    return max(1, min(19, round(math.log2(156543.03392804097 / mercator * dpi / 96))))
+
+
 def add_basemap_tiles(fig, ax, view: MapView, name: str, opacity: float = 1.0, zorder: float = -10):
     """Draw web map tiles under the map (needs ``contextily``; downloads tiles).
 
     A helper axes in map coordinates is placed exactly behind ``ax`` and
-    contextily warps the tiles to the map projection. Beyond the deepest level of a
+    contextily warps the tiles to the map projection. The tile level follows the map scale and
+    the figure's dpi (:func:`basemap_zoom`). Beyond the deepest level of a
     base map (:data:`BASEMAP_MAX_ZOOM`) its deepest tiles are enlarged.
 
     JS: BaseMapInit.js:switchBaseMapLayer
@@ -713,6 +723,7 @@ def add_basemap_tiles(fig, ax, view: MapView, name: str, opacity: float = 1.0, z
         raise ImportError(CONTEXTILY_MESSAGE) from e
     from ..projections import get_projection
     source = BASEMAP_TILES.get(name, name)
+    zoom = min(basemap_zoom(view, fig.dpi), BASEMAP_MAX_ZOOM.get(name, 19))
     if name in BASEMAP_MAX_ZOOM:
         from xyzservices import TileProvider  # a dependency of contextily
         source = TileProvider(name=name, url=source, attribution="", max_zoom=BASEMAP_MAX_ZOOM[name])
@@ -726,6 +737,6 @@ def add_basemap_tiles(fig, ax, view: MapView, name: str, opacity: float = 1.0, z
     crs = get_projection(view.projection).to_wkt()
     with warnings.catch_warnings():  # contextily warns when it limits the level to max_zoom
         warnings.filterwarnings("ignore", message="The inferred zoom level")
-        cx.add_basemap(bax, crs=crs, source=source, alpha=opacity, attribution=False, reset_extent=True)
+        cx.add_basemap(bax, crs=crs, source=source, zoom=zoom, alpha=opacity, attribution=False, reset_extent=True)
     ax.patch.set_alpha(0.0)
     return bax

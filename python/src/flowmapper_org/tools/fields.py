@@ -48,6 +48,8 @@ FIELD_HINTS = {
                          r"|movers|commuters|^n\Z|number|people|persons)", re.I),
     # Uncertainty columns (Census ACS "moe", se, cv, ci, bounds) are never the volume - N-72
     "uncertainty": re.compile(r"(^|[^a-z])(moe|se|cv|ci|lb|ub)([^a-z]|\Z)|margin|error|stderr|lower|upper", re.I),
+    # Files made by Normalize Flows: the volume is the normalized flow, not "rawvolume" - N-85
+    "normalized": re.compile(r"^modularity\Z", re.I),
     "id": re.compile(r"^(id|node|node_?id|nodeid|code|name|geoid|fips|key|site|place|station|zone|zip|region|state"
                      r"|county|rootsid)\Z", re.I),
     # (no easting/northing: those are projected meters, not degrees)
@@ -189,7 +191,8 @@ def guess_flow_fields(rows: Any, node_ids: Optional[Iterable] = None) -> Optiona
     numeric = [c for c in cols if c != o and c != d and is_numeric_column(recs, c)]
     # uncertainty-like columns (moe, se, lower/upper ...) are skipped unless all are (N-72)
     measures = [c for c in numeric if not _test("uncertainty", c)] or numeric
-    named = [c for c in measures if _test("volume", c)]
+    # a normalized flow file: its modularity column (N-85)
+    named = [c for c in measures if _test("normalized", c)] or [c for c in measures if _test("volume", c)]
     v = named[0] if named else (measures[-1] if measures else None)
     return {"origin": o, "destination": d, "volume": v}
 
@@ -200,8 +203,9 @@ def flow_fields_or_guess(flows: Any, origin: Optional[str] = None, destination: 
 
     Without a volume column that is numeric throughout, the most numeric other column is taken (the
     tools leave out rows without a number). When the guess finds nothing, the first three columns count.
+    A file made by Normalize Flows is read by its observed flows (``rawvolume``), not ``modularity``.
 
-    JS: FlowTools.js:withVolumeGuess
+    JS: FlowTools.js:withVolumeGuess, observedVolumeField
     """
     if origin and destination and volume:
         return origin, destination, volume
@@ -221,6 +225,8 @@ def flow_fields_or_guess(flows: Any, origin: Optional[str] = None, destination: 
             hits = sum(math.isfinite(parse_volume(v)) for v in column_values(recs, c, 300))
             if hits > best:
                 best, g["volume"] = hits, c
+    if g.get("volume") and _test("normalized", g["volume"]):
+        g["volume"] = next((c for c in cols if js_string(c).lower() == "rawvolume"), g["volume"])
     o, d, v = origin or g["origin"], destination or g["destination"], volume or g.get("volume")
     if not v:
         raise ValueError("The flow table has no numeric column for the volume.")

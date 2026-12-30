@@ -3,6 +3,17 @@
 All notable changes to the `flowmapper.org` Python package (import `flowmapper_org`; called `flowmapper`
 before 0.3.0). Each release names the FlowMapper.org version it mirrors (`FLOWMAPPER_WEB_VERSION`).
 
+## 0.7.1 — 2026-12-30 (mirrors FlowMapper.org 2.6)
+
+- **Files made by Normalize Flows** (FlowMapper N-85): `tools.guess_flow_fields` and `Project.from_data` select
+  `modularity` as the volume; before, they selected `rawvolume`. `tools.normalize_flows` and
+  `tools.network_node_measures` read the observed flows (`rawvolume`) of such a table when no volume is given.
+- **Base map tiles** in static maps (`render(basemap=...)`) are chosen from the map scale and `dpi`, so they are
+  sharp; before, they were often enlarged and blurry. New `render.layers.basemap_zoom`.
+- README (the PyPI page): a figure of every flow style with its name and value, new example maps with base maps
+  (bundled normalized flows, banana trade, refugees from Ukraine in dark mode), and citations to copy. The
+  figures are drawn by `devtools/gen_readme_figures.py`.
+
 ## 0.7.0 — 2026-12-30 (mirrors FlowMapper.org 2.5)
 
 (Version 0.6.1 was not released; its changes are included here.)

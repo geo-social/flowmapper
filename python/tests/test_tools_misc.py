@@ -14,7 +14,7 @@ from flowmapper_org.tools._js import (d3_csv_format, java_double_to_string, java
 from flowmapper_org.tools.centroids import (generate_centroids_csv, mercator_forward, mercator_inverse, path_centroid,
                                         polygon_centroids, topojson_features)
 from flowmapper_org.tools.coords import convert_flow_coordinates_to_nodes, guess_flow_coord_columns
-from flowmapper_org.tools.fields import (column_range, column_values, guess_flow_fields, guess_node_fields,
+from flowmapper_org.tools.fields import (column_range, column_values, flow_fields_or_guess, guess_flow_fields, guess_node_fields,
                                      guess_region_join, is_numeric_column, overlap_share, region_field_names)
 from flowmapper_org.tools.matrix import convert_flow_matrix_to_flow_list
 
@@ -107,6 +107,14 @@ def test_guess_flow_fields_skips_uncertainty():   # N-72
     assert guess_flow_fields(rows)["volume"] == "estimate"
     rows = [{"origin": "A", "destination": "B", "moe": "2"}]
     assert guess_flow_fields(rows)["volume"] == "moe"
+
+
+def test_guess_flow_fields_normalized_file():   # N-85
+    rows = [{"origin": "A", "destination": "B", "modularity": "-2.5", "rawvolume": "5", "expectation": "7.5"}]
+    assert guess_flow_fields(rows)["volume"] == "modularity"          # mapped
+    assert flow_fields_or_guess(rows)[2] == "rawvolume"               # tools: observed flows
+    assert flow_fields_or_guess(rows, "origin", "destination", "modularity")[2] == "modularity"
+    assert flow_fields_or_guess([{"o": "A", "d": "B", "modularity": "1"}])[2] == "modularity"
 
 
 def test_guess_node_fields():
