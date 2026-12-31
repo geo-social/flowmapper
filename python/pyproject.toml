@@ -60,7 +60,7 @@ version = { attr = "flowmapper_org._version.__version__" }
 where = ["src"]
 
 [tool.setuptools.package-data]
-flowmapper_org = ["_data/*.json", "_data/*.csv", "interactive/_static/*"]
+flowmapper_org = ["_data/*.json", "_data/*.csv", "_data/tutorial_1857_1872/*", "interactive/_static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -13,7 +13,7 @@ here.
 
 Submodules: ``project``, ``data``, ``colors``, ``classify``, ``measures``,
 ``tools``, ``community``, ``shapefile``, ``regions``, ``linked``, ``geometry``,
-``projections``, ``render``.
+``projections``, ``render``, ``tutorial``.
 """
 from importlib import import_module as _import_module
 
@@ -46,9 +46,10 @@ _LAZY = {
     "render_map": ("render", "render"),
     "save_map": ("render", "save_map"),
     "extract_project": ("extract", "extract_project"),
+    "tutorial_data": ("tutorial", "tutorial_data"),
 }
 _SUBMODULES = {"project", "data", "colors", "classify", "measures", "tools", "community", "shapefile",
-               "regions", "linked", "geometry", "projections", "render", "cli", "extract"}
+               "regions", "linked", "geometry", "projections", "render", "cli", "extract", "tutorial"}
 
 
 def __getattr__(name):

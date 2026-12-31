@@ -1,4 +1,4 @@
-__version__ = "0.7.1"
+__version__ = "0.8.0"
 
 # FlowMapper.org web release whose behaviour this package reproduces.
 # Bump together with devtools/sync_manifest.json when the package is re-synced.

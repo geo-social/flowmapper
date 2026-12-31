@@ -1,7 +1,7 @@
 # flowmapper.org
 
-The official Python package of [FlowMapper.org](https://flowmapper.org), and its companion in code. It reads, analyses, maps and writes FlowMapper project files. A project built in
-Python opens on FlowMapper.org, and every project saved on FlowMapper.org loads in Python, without loss.
+The official Python package of [FlowMapper.org](https://flowmapper.org), and its companion in code. Use it to analyse
+and map origin–destination flows, and to read and write FlowMapper project files.
 
 ```bash
 pip install flowmapper.org
@@ -14,10 +14,12 @@ The import name is `flowmapper_org`, and the command line is `flowmapper-org`.
 
 ![Flow map of family-tree migration, 1857–1872](https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/examples/historical_1857_1872.png)
 
-FlowMapper.org is the reference implementation. Every computation in this package (classification,
-colours, node measures, top-flow selection, flow-symbol geometry, edge bundling, community
-detection, shapefile reading, projections) is checked by *parity tests* that run FlowMapper's own
-JavaScript in a V8 engine and require the same results. In most cases they are bit-identical.
+This page has two parts:
+
+| Part | For whom | What you find |
+|---|---|---|
+| **Tutorial: build a flow map in Python** | You start from data and want to learn flow mapping in Python | From a flow table to a finished map in eight steps, the same as the video tutorial of FlowMapper.org. Also as a [notebook](https://github.com/geo-social/flowmapper/blob/main/python/notebooks/tutorial_build_a_flow_map.ipynb). |
+| **Companion to FlowMapper.org** | You already use FlowMapper.org, or look for a setting or function | Opening and saving projects, flow styles, static and interactive maps, analysis tools, command line |
 
 ## Install
 
@@ -29,7 +31,225 @@ pip install "flowmapper.org[basemap]"       # + base map tiles in static maps (c
 
 Python ≥ 3.10. Core dependencies: numpy, pandas, matplotlib, shapely, pyproj.
 
-## Quick start
+## Tutorial: build a flow map in Python
+
+This is the video tutorial of FlowMapper.org (*Help › Video Tutorials › Build a flow map*) in code: the same data,
+the same steps and the same maps. You will calculate measures for each state, map the raw flows, and then
+normalize them to find the ties that stand out. The data come with the package. To run it yourself, open the
+[tutorial notebook](https://github.com/geo-social/flowmapper/blob/main/python/notebooks/tutorial_build_a_flow_map.ipynb).
+
+<!-- tutorial:start -->
+### 1. The data
+
+The data are moves between U.S. states from 1857 to 1872, traced in family trees. `tutorial_data` copies four files
+to a folder: a flow table, a node table, the state boundaries and the map labels.
+
+```python
+import flowmapper_org as fm
+from flowmapper_org.tools import network_node_measures, normalize_flows
+
+data = fm.tutorial_data("tutorial")
+flows = fm.read_csv(data / "flows_1857_1872.csv")  # orgState, destState, flows
+nodes = fm.read_csv(data / "nodes_1857_1872.csv")  # rootsid, x, y, average moves
+flows.head()
+```
+
+Both tables use the same state codes: 100 plus the FIPS code, so Illinois is 117 and Kansas is 120.
+
+**Your own data may need a step first.** If you have polygons but no node table, `polygon_centroids` makes one. If
+your flows are in a matrix, `convert_flow_matrix_to_flow_list` turns it into a flow table.
+
+```python
+from flowmapper_org.tools import convert_flow_matrix_to_flow_list, polygon_centroids
+
+polygon_centroids(data / "states.geojson").head()  # x, y: the center of every state
+
+# rows are origins; the path of a CSV file works too
+matrix = """,Iowa,Kansas
+Illinois,2816,1618
+Ohio,1919,563
+"""
+convert_flow_matrix_to_flow_list(matrix, as_frame=True)
+```
+
+### 2. Node measures
+
+What do the flows say about each state? `network_node_measures` computes 15 measures for every state.
+
+```python
+measures = network_node_measures(flows)
+columns = ["Inflow", "Outflow", "Netflow", "TotalFlow", "NetflowRatio"]
+measures.set_index("id").loc[["120", "131", "148", "117", "136", "152"], columns]
+```
+
+| | Inflow | Outflow | Netflow | TotalFlow | NetflowRatio |
+|---|--:|--:|--:|--:|--:|
+| Kansas (120) | 7,318 | 2,301 | 5,017 | 9,619 | 0.52 |
+| Nebraska (131) | 2,627 | 983 | 1,644 | 3,610 | 0.46 |
+| Texas (148) | 7,061 | 2,690 | 4,371 | 9,751 | 0.45 |
+| Illinois (117) | 12,093 | 13,168 | −1,075 | 25,261 | −0.04 |
+| New York (136) | 2,858 | 6,318 | −3,460 | 9,176 | −0.38 |
+| Virginia (152) | 4,153 | 10,121 | −5,968 | 14,274 | −0.42 |
+
+Net flow is inflow minus outflow: Kansas gained about five thousand people. Net flow ratio divides net flow by
+total flow, so that large and small states can be compared. It runs from −1 (only losses) to +1 (only gains). The
+other measures describe how many partners a state has, and how evenly its flows are spread over them.
+
+### 3. Regions
+
+Put the tables together in a project, join the measures to the state boundaries, and map the net flow ratio. Manual
+breaks centered on zero give gains and losses different colors. A lower opacity and a thin white outline keep the
+regions in the background.
+
+```python
+p = fm.Project.from_data(nodes, flows, node_value="avgTotal_1857_1872",
+                         regions=data / "states.geojson", region_table=measures,
+                         references=data / "labels_1880.geojson",
+                         name="family_tree_1857_1872")
+
+p.region_join.update(geoId="rootsid", CSVId="id", value="NetflowRatio")
+p.region_settings.update(ifMapRegionAttribute=True, ifHideNull=True,
+                         cfMethod="ManualBreak", clrScheme="RdBu",
+                         breakInput="-1 -0.66 -0.33 0 0.33 0.66 1",
+                         fillOpacity=60, strokeColor="#ffffff", strokeWidth=0.3,
+                         decimalPlaces=2, legendTitle="Migration Efficiency")
+
+# the lower 48 states
+view = dict(extent=(-124.8, 24.4, -66.9, 49.4), width=1200, height=900, dpi=144)
+
+regions = p.copy()
+regions.nodes = regions.flows = None  # only the regions, for now
+regions.save_map("regions.png", **view)
+```
+
+![Net flow ratio of the states, 1857 to 1872](https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/examples/tutorial_regions.png)
+
+Blue states gained people and red states lost them. Kansas, Nebraska and Texas had some of the strongest gains.
+Virginia and New York had the strongest losses.
+
+### 4. Nodes, title and labels
+
+The area of a circle is proportional to the moves of the state. A gray fill at 30 percent opacity keeps the flows
+readable, and a small maximum radius leaves room for the arrows between neighbors. The labels use the names of the
+time, such as Dakota Territory.
+
+```python
+p.node_settings.update(cfMethod="Proportional", radiusMin=3, radiusMax=14,
+                       clrScheme="Custom", minCustomColor="#7a7a7a",
+                       fillOpacity=30, legendTitle="Gross Flow per Year")
+p.view_settings["drawingOrder"] = "nodes"  # circles on top of the flows
+
+p.basemap_settings.update(ifAddTitle=True, title="1857 - 1872", titleSize=36,
+                          ifUploadReferences=True, referenceField="STATE_ABBR",
+                          ifRefTop=True, labelFontSize=12, refRadius=0,
+                          refColor="#292929")
+```
+
+### 5. Raw flows
+
+Start with the raw flows: the number of moves over the fifteen years. Show the top 150. In the Tapered Fading Full
+Arrow style (`"TAF"`), a flow starts thin and faint at its origin and ends in a dark arrowhead at its destination.
+
+```python
+p.flow_settings.update(flowStyleName="TAF", numTopFlows=150, cfMethod="ManualBreak",
+                       breakInput="0 500 1000 2000 7000", clrScheme="Custom",
+                       minCustomColor="#5c5c5c", legendTitle="Moves, 1857-1872")
+p.save_map("raw_flows.png", **view)
+```
+
+![Raw flows between the states, 1857 to 1872](https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/examples/tutorial_raw_flows.png)
+
+The largest flows run between neighbors: Virginia and West Virginia, Illinois to Iowa, Ohio to Indiana. Illinois to
+Missouri has 2,704 moves, the third largest on the map.
+
+### 6. Normalize the flows
+
+Is that a special tie? Big places exchange big flows because they are big, and near places because they are near.
+Raw flows show where most people moved, but they can hide the ties that are unusual. That is why flows often need
+to be normalized: each flow is compared with the flow a model expects.
+
+**normalized flow = observed flow − expected flow**
+
+The result is called `modularity`. It is positive when there are more moves than expected, and negative when there
+are fewer. Here the model is a doubly constrained gravity model. It keeps the total outflow and inflow of every
+state, and adds the effect of distance.
+
+```python
+normalized = normalize_flows(flows, model="gravity_doubly", nodes=nodes)
+stats = normalized.attrs["stats"]
+print(f"distance exponent: {stats['beta']:.2f}")
+print(f"overlap with the observed flows: {stats['cpc']:.2f}")
+print(f"places without coordinates, left out: {stats['missing_nodes']}")
+```
+```text
+distance exponent: 2.06
+overlap with the observed flows: 0.68
+places without coordinates, left out: 6
+```
+
+Why this model for 1857 to 1872?
+
+1. **Distance mattered.** Rail did not reach the Pacific until 1869. 82% of the moves were under 1,000 km, although
+   only 30% of the state pairs are that close.
+2. **The states were uneven.** Kansas and Texas were gaining settlers, Virginia and New York were losing people.
+   Keeping both totals means that this growth and loss is not mistaken for a tie between two states.
+3. **Family trees are a sample, not a census.** The model takes the size of each state from the flows, so it needs
+   no population table.
+
+If you are not sure how to normalize, we recommend adjusted flow, the default. It needs only the flow table, and it
+accounts for how much each state sends and receives, but not for distance: `normalize_flows(flows)`.
+
+### 7. Map the normalized flows
+
+Copy the project, replace its flows, and lower the breaks, because the values are smaller now.
+
+```python
+q = p.copy()
+q.flows = normalized
+q.flow_settings.update(origin="origin", destination="destination",
+                       volume="modularity", breakInput="0 250 500 1000 4000",
+                       legendTitle="Moves above expected, 1857-1872")
+q.save_map("normalized_flows.png", **view)
+```
+
+![Flows above the expected flow, 1857 to 1872](https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/examples/tutorial_normalized_flows.png)
+
+The map changes. Illinois to Missouri is gone: it had fewer moves than size and distance would predict. Longer moves
+to the west stand out instead, such as Ohio to Iowa, and New York to Michigan.
+
+### 8. Explore, save and export
+
+Which states sent more people to Kansas than expected?
+
+```python
+to_kansas = normalized[normalized["destination"] == "120"]
+columns = ["origin", "rawvolume", "expectation", "modularity"]
+to_kansas.nlargest(3, "modularity")[columns].round()
+```
+
+Illinois (117) comes first, with almost one thousand more moves than expected, then Indiana (118) and Ohio (139).
+Virginia's largest flow went to West Virginia, which became a separate state in 1863, so read that flow with care.
+
+The interactive map answers such questions with the mouse: hover over a flow to read its value, and click a state to
+see only its flows. The project file opens on FlowMapper.org with *File › Project › Load Project*, where you can go
+on with the design. SVG and PDF files are for papers and slides.
+
+```python
+q.to_html("family_tree_1857_1872.html")          # interactive map for the browser
+q.save("family_tree_1857_1872.json")             # opens on FlowMapper.org
+q.save_map("family_tree_1857_1872.pdf", **view)  # or .svg, .png, .jpg, .tif
+```
+<!-- tutorial:end -->
+
+## Companion to FlowMapper.org
+
+A project built in Python opens on FlowMapper.org, and every project saved on FlowMapper.org loads in Python, without
+loss. FlowMapper.org is the reference implementation. Every computation in this package (classification,
+colours, node measures, top-flow selection, flow-symbol geometry, edge bundling, community
+detection, shapefile reading, projections) is checked by *parity tests* that run FlowMapper's own
+JavaScript in a V8 engine and require the same results. In most cases they are bit-identical.
+
+### Open, change and save a project
 
 ```python
 import flowmapper_org as fm
@@ -52,20 +272,35 @@ p.save("projectfile.json")                        # open it on FlowMapper.org
 In a notebook, `p.interactive()` shows the same map as a widget. Pan and zoom recompute the flow
 symbols in the browser with FlowMapper's own drawing code.
 
-**Figure-ground contrast.** Flows should stand out from the regions and base map. Use dark flow
-colours at full opacity (`clrScheme="Custom"` with a mid-tone `minCustomColor` and a dark
-`maxCustomColor`), pale regions (`region_settings["fillOpacity"]` 25–45), and nodes on top
-(`view_settings["drawingOrder"] = "nodes"`). Two drawing options of the static renderer go further.
-They exist only in Python and are not saved in the project file:
-
-```python
-p.save_map("map.png", flow_contrast=0.5,               # Tapered Fading Full Arrows more opaque (0-1)
-           flow_halo=("#ffffff", 0.7))                 # thin white casing around every flow
-```
-
 The [example notebooks](https://github.com/geo-social/flowmapper/tree/main/python/notebooks) start with a guide to every setting (`00_parameters_guide`).
 
-## Flow styles
+### Self-contained and linked projects
+
+A FlowMapper project file comes in two types (FlowMapper.org 2.2 and this package 0.4.0 read and
+write both; the shared specification is `docs/PROJECT_FILES.md` in the FlowMapper repository):
+
+| | Self-contained project | Linked project |
+|---|---|---|
+| On FlowMapper.org | *Save Project (data included)* | *Save Project (linked to data files)* |
+| In Python | `p.save("map.json")` | `p.save("map.json", data="linked")` |
+| Contents | settings + a copy of every dataset | settings + the *names* of the data files |
+| Size | can be many MB | a few KB |
+| Data files needed to open it | no | yes – next to the project file (or in a subfolder) |
+| Best for | sharing, emailing, archiving, a single file to submit | data that you update, large data, keeping the original files, version control, several maps from the same data |
+
+Project files saved before version 2.2 open as self-contained projects, unchanged.
+
+```python
+p = fm.Project.from_data("data/nodes.csv", "data/flows.csv", regions="data/counties.shp")
+p.save("map.json", data="linked")        # settings + the names of the data files
+p = fm.Project.load("map.json")          # reads the data files again: update the data, keep the map
+p.embed().save("map_to_send.json")       # self-contained copy, to send to someone
+```
+
+[Project files](https://github.com/geo-social/flowmapper/blob/main/python/docs/project_files.md) explains when to choose which, how data files are found, and how to extract
+the data of a project into files.
+
+### Flow styles
 
 Set `flowStyleName` to the value or the short name of a style:
 
@@ -92,140 +327,6 @@ it opens on the web site. The Tapered Fading Full Arrow follows the New York Tim
 Keller, "How Gun Traffickers Get Around State Gun Laws" (2015). The Swept Full Arrow follows the hand-drawn
 migration maps in Poncet & Zhu (2005), *China Perspectives* 62.
 
-## Self-contained and linked projects
-
-A FlowMapper project file comes in two types (FlowMapper.org 2.2 and this package 0.4.0 read and
-write both; the shared specification is `docs/PROJECT_FILES.md` in the FlowMapper repository):
-
-| | Self-contained project | Linked project |
-|---|---|---|
-| On FlowMapper.org | *Save Project (data included)* | *Save Project (linked to data files)* |
-| In Python | `p.save("map.json")` | `p.save("map.json", data="linked")` |
-| Contents | settings + a copy of every dataset | settings + the *names* of the data files |
-| Size | can be many MB | a few KB |
-| Data files needed to open it | no | yes – next to the project file (or in a subfolder) |
-| Best for | sharing, emailing, archiving, a single file to submit | data that you update, large data, keeping the original files, version control, several maps from the same data |
-
-Project files saved before version 2.2 open as self-contained projects, unchanged.
-
-**Why choose a linked project?**
-
-- **Update the data, keep the map.** Replace `flows.csv` with next year's numbers and reopen the
-  project: all styling, classes and layout are kept.
-- **Keep your original files.** The data stay in the files you made (a shapefile stays a shapefile,
-  a TopoJSON stays TopoJSON); nothing is copied or converted into the project file.
-- **Small project files.** A linked project is a few kilobytes even when the data are hundreds of
-  megabytes, so it is easy to keep several map designs of the same data.
-- **Works with your workflow.** Scripts – such as this package – can regenerate the data files and
-  the map picks up the new data; linked projects are friendly to git and shared folders.
-- Trade-off: the data files must travel with the project. To send a map to someone, save it with the
-  data included, or send the whole folder.
-
-```python
-# build from files: each file is recorded as a data source (with its size, rows, columns ...)
-p = fm.Project.from_data("data/nodes.csv", "data/flows.csv", regions="data/counties.shp")
-p.save("map.json", data="linked")        # "dataSources": {"flowData": {"file": "data/flows.csv", ...}}
-
-p = fm.Project.load("map.json")          # reads data/flows.csv etc. again
-p.load_notices                           # e.g. "flows.csv has changed since the project was saved (1,520 → 1,604 rows)."
-p.missing_sources                        # [(key, source)] of files that were not found
-p = fm.Project.load("map.json", search=["D:/downloads"])   # extra folders to look in
-p = fm.Project.load("map.json", missing="error")           # raise MissingDataError listing every missing file
-p.relink("flows.csv", "data/flows_2026.csv")                # point a source at another file and read it
-
-p.embed().save("map_to_send.json")       # self-contained copy (all data must be loaded)
-
-# turn any project (also one saved before 2.2) into a linked one: the tables without a data file
-# are written next to it as study_flows.csv, study_nodes.csv, study_region_attributes.csv,
-# study_regions.geojson, study_references.geojson
-p = fm.Project.load("projectfile.json")
-p.save("study.json", data="linked", extract=True)                       # FileExistsError if any exist
-p.save("study.json", data="linked", extract=True, on_exists="replace")  # the same project, updated
-p.save("study.json", data="linked", extract=True, on_exists="rename")   # -> study_2.json + study_2_*
-p.link("data", prefix="study")           # or only write the files (default prefix: the project name)
-
-# or convert the project FILE directly, without opening it (FlowMapper.org's Extract data files...):
-# projectfile_flows.csv, projectfile_nodes.csv ... + projectfile_linked.json; projectfile.json is not changed
-r = fm.extract_project("projectfile.json")                 # folder=..., on_exists="error"|"replace"|"rename"
-r.project_file, r.data_files, r.kept, r.notes
-```
-
-- **Where the files are looked up:** the path saved in the project, relative to the project file's
-  folder; the bare file name in that folder; the name anywhere below it (case-insensitive; with
-  several matches the shortest path wins and a notice says so); then the `search` folders. A
-  shapefile is found by its `.shp`; its `.shx`, `.dbf`, `.prj` and `.cpg` are taken from the same
-  folder. A missing `.dbf` leaves the regions out; a missing `.prj` gives a notice (coordinates are
-  read as longitude/latitude).
-- **Missing files never stop loading.** The rest of the project opens and each missing dataset gets
-  a notice such as "Flows are not shown: flows.csv was not found next to the project file."
-- **Saving linked:** paths are written relative to the project file with forward slashes (an
-  absolute path, with a notice in `p.save_notices`, when a file is on another drive). Tables that
-  have no file – DataFrames, tool output, or a table changed in Python after it was read – are stored
-  inside the project file and listed in `p.save_notices`, unless they are extracted first.
-  A built-in region set is linked by its id (`{"library": "us-states"}`; `from_data(regions="us-states")`).
-- **Extracting data files** (`save(..., extract=True)`, `link()`, FlowMapper.org's *Extract data
-  files…*): only datasets without a data file are written, flat next to the project file and named
-  after it (`<stem>_flows.csv`...; `link()` uses the project name made into a file name, e.g.
-  "My map: 2022/23?" → `My_map_202223`). The files are byte-identical to the web app's: CSV with the
-  table's own columns, minimal quoting, UTF-8, `\n` after every row; compact GeoJSON without the
-  internal `__fm_id`. Regions come out as GeoJSON even if they were once a shapefile or TopoJSON. If
-  `<stem>.json` or one of the files exists, nothing is overwritten silently: `on_exists="error"`
-  (default), `"replace"`, or `"rename"` (the project and all its files take the next free `<stem>_N`).
-  Afterwards the project points at the new files.
-- **Extract data files tool** (`fm.extract_project(path, folder=None, on_exists="error")`, CLI
-  `flowmapper-org extract`; FlowMapper.org 2.3 *File › Project › Extract data files…*): converts a
-  project *file* into data files plus a linked project `<stem>_linked.json` (`<stem>` = the file's
-  name), next to it or in `folder`. The tables go through the loader's checks first; tables already
-  linked keep their links; the settings blocks are copied unchanged. Same bytes as the web app; the
-  conflict check covers the whole set (`<stem>_linked.json` + data files; `"rename"` gives
-  `<stem>_2_linked.json`, `<stem>_2_flows.csv`...). A file with no tables inside gives "There is
-  nothing to extract" in `r.notes` and writes nothing.
-- **Saving self-contained** also writes `dataSources` for datasets that came from files, as a record
-  of where the data came from. A project file saved before version 2.2 and loaded without data sources is
-  written back exactly as it was read (no new keys); new projects and linked saves carry the format-2
-  header (`formatVersion`, `projectType`, `appVersion`).
-
-## What is included
-
-| Area | Module | FlowMapper counterpart |
-|---|---|---|
-| Project files, settings, migrations | `project` | `SaveProject.js`, `LoadProject.js` |
-| Linked projects: data sources, file lookup, fingerprints | `linked` | `docs/PROJECT_FILES.md` (format 2) |
-| CSV and JavaScript value semantics | `data` | `d3.csv`, `+v`, `toFixed` |
-| Colour schemes, classification, legends | `colors`, `classify` | `Map.js`, `ColorSchemes.js`, `DrawChoroplethMap.js`, `DrawPoints.js`, `DrawFlows.js`, `NodeCategories.js` |
-| Node measures, top flows, what is drawn | `measures` | `Map.js`, `LoadFlows.js` |
-| Tools menu | `tools` | `Tools.js`, `FlowCoordinatesToNodes.js`, `FieldGuess.js`, Java servlets |
-| Community detection, regionalisation | `community` | `CommunityDetection.js` |
-| Shapefiles, regions, joins, references | `shapefile`, `regions` | `ShapefileReader.js`, `RegionData.js`, `LoadChoroplethMap.js` |
-| Flow symbols, bundling | `geometry` | `DrawFlows.js`, `FlowSymbology.js`, `FlowBundling.js`, `DrawFlowLegend.js` |
-| Projections, scale, north arrow | `projections` | `BaseMapInit.js`, `AddNorthArrow.js` |
-| Static maps | `render` | the SVG map and `Export.js` |
-| Interactive maps | `interactive` | the web map itself (OpenLayers + FlowMapper geometry) |
-| Command line | `cli` | |
-
-### Analysis
-
-```python
-fm.node_measures(p.flows, "origin", "destination", "volume")   # in, out, gross, net, net-flow ratio
-
-from flowmapper_org.tools import convert_flow_matrix_to_flow_list, convert_flow_coordinates_to_nodes, \
-    polygon_centroids, normalize_flows, network_node_measures
-
-network_node_measures(p.flows)     # 15 measures: flows, entropy, Gini, degree
-
-# observed against expected flows; 13 models, see help(flowmapper_org.tools.expectation)
-n = normalize_flows(p.flows, model="gravity_doubly", nodes=p.nodes)
-n.sort_values("std_residual").tail()     # ties stronger than size and distance suggest
-n.attrs["stats"]                         # fitted beta, convergence, CPC, rows left out
-
-res = fm.detect_communities(p, method="scleiden", resolution=1.0, runs=10, seed=1)
-res.modularity, res.membership, res.region_flows
-res.to_project().save("regions.json")   # regions, region nodes and region flows as a FlowMapper project
-```
-
-With the same seed, community detection returns the same partition as FlowMapper.org: it uses the
-same random-number generator and the same order of operations.
-
 ### Static maps
 
 ```python
@@ -238,6 +339,17 @@ All flow styles, gradients (Tapered Fading Full Arrow, 2- and 3-stop linear), ca
 node values, choropleth regions, references, legends, title, north arrow, scale bar and
 projection label. Each layer is one matplotlib collection, so rendering is fast: 1000 flows and
 3000 nodes take about 1–1.5 s.
+
+**Figure-ground contrast.** Flows should stand out from the regions and base map. Use dark flow
+colours at full opacity (`clrScheme="Custom"` with a mid-tone `minCustomColor` and a dark
+`maxCustomColor`), pale regions (`region_settings["fillOpacity"]` 25–45), and nodes on top
+(`view_settings["drawingOrder"] = "nodes"`). Two drawing options of the static renderer go further.
+They exist only in Python and are not saved in the project file:
+
+```python
+p.save_map("map.png", flow_contrast=0.5,               # Tapered Fading Full Arrows more opaque (0-1)
+           flow_halo=("#ffffff", 0.7))                 # thin white casing around every flow
+```
 
 **Base maps.** `basemap="auto"` draws the base map of the project, and a name such as `"esriLightGray"`,
 `"esriDarkGray"` or `"osm"` draws that one (needs `flowmapper.org[basemap]` and a connection). Credit the
@@ -289,6 +401,29 @@ outgoing, incoming or all flows.
 For very large flow data (10⁴–10⁶ flows), reduce the data in Python (top flows, communities,
 regions) and use a GPU renderer such as [lonboard](https://developmentseed.org/lonboard/) or
 pydeck (deck.gl).
+
+### Analysis
+
+```python
+fm.node_measures(p.flows, "origin", "destination", "volume")   # in, out, gross, net, net-flow ratio
+
+from flowmapper_org.tools import convert_flow_matrix_to_flow_list, convert_flow_coordinates_to_nodes, \
+    polygon_centroids, normalize_flows, network_node_measures
+
+network_node_measures(p.flows)     # 15 measures: flows, entropy, Gini, degree
+
+# observed against expected flows; 13 models, see help(flowmapper_org.tools.expectation)
+n = normalize_flows(p.flows, model="gravity_doubly", nodes=p.nodes)
+n.sort_values("std_residual").tail()     # ties stronger than size and distance suggest
+n.attrs["stats"]                         # fitted beta, convergence, CPC, rows left out
+
+res = fm.detect_communities(p, method="scleiden", resolution=1.0, runs=10, seed=1)
+res.modularity, res.membership, res.region_flows
+res.to_project().save("regions.json")   # regions, region nodes and region flows as a FlowMapper project
+```
+
+With the same seed, community detection returns the same partition as FlowMapper.org: it uses the
+same random-number generator and the same order of operations.
 
 ### Command line
 
@@ -369,14 +504,14 @@ Please cite the FlowMapper.org article and this package.
 **The Python package**
 
 > GeoSocial Lab, University of Iowa. (2026). *flowmapper.org: Python package of FlowMapper.org*
-> (Version 0.7.1) [Computer software]. https://pypi.org/project/flowmapper.org/
+> (Version 0.8.0) [Computer software]. https://pypi.org/project/flowmapper.org/
 
 ```bibtex
 @software{flowmapper_python,
   author  = {{GeoSocial Lab, University of Iowa}},
   title   = {flowmapper.org: Python package of FlowMapper.org},
   year    = {2026},
-  version = {0.7.1},
+  version = {0.8.0},
   url     = {https://pypi.org/project/flowmapper.org/}
 }
 ```

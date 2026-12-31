@@ -3,6 +3,17 @@
 All notable changes to the `flowmapper.org` Python package (import `flowmapper_org`; called `flowmapper`
 before 0.3.0). Each release names the FlowMapper.org version it mirrors (`FLOWMAPPER_WEB_VERSION`).
 
+## 0.8.0 — 2026-12-30 (mirrors FlowMapper.org 2.6)
+
+- **Tutorial: build a flow map in Python.** The video tutorial of FlowMapper.org in code, on the PyPI page and as a
+  notebook (`notebooks/tutorial_build_a_flow_map.ipynb`): node measures, regions, nodes and labels, raw flows,
+  flows normalized with the doubly constrained gravity model, saving and exporting. It gives the same project as
+  the video.
+- New `tutorial_data(folder)`: copies the data of the tutorial to a folder (moves between U.S. states from 1857 to
+  1872, traced in family trees; state coordinates, boundaries and labels of 1880). They are part of the package.
+- README (the PyPI page) has two parts: the tutorial, and the companion to FlowMapper.org. The details of
+  self-contained and linked projects moved to `docs/project_files.md`.
+
 ## 0.7.1 — 2026-12-30 (mirrors FlowMapper.org 2.6)
 
 - **Files made by Normalize Flows** (FlowMapper N-85): `tools.guess_flow_fields` and `Project.from_data` select

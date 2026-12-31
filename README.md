@@ -18,7 +18,7 @@ p = fm.Project.load("Data/Refugees/Ukraine/flowmapper_ukraine_refugees_2022.json
 p.save_map("map.png")
 ```
 
-The [example notebooks](python/notebooks/) use the data in this repository; start with `00_parameters_guide`. See the [package README](python/README.md) for everything else.
+The [tutorial](python/notebooks/tutorial_build_a_flow_map.ipynb) builds a flow map step by step, like the video tutorial of FlowMapper.org. The other [example notebooks](python/notebooks/) use the data in this repository; `00_parameters_guide` explains every setting. See the [package README](python/README.md) for everything else.
 
 ## Web application
 
