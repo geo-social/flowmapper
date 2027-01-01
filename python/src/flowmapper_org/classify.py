@@ -1040,7 +1040,8 @@ class Legend:
     ``size_and_color`` (nodes with negative values: ``entries`` explain size,
     ``color_entries`` colour) or ``absolute`` (display as absolute values).
     ``shape``: ``rect`` (regions), ``circle`` (nodes) or ``flow`` (flows; then
-    ``flow_style`` names the symbol and ``size`` is the flow width).
+    ``flow_style`` names the symbol and ``size`` is the flow width; ``"undirected"`` for
+    undirected flows, whose ``color_entries`` explain the imbalance colors).
     """
     layer: str
     kind: str
@@ -1055,6 +1056,11 @@ class Legend:
     size_fill: Optional[str] = None
     size_stroke_color: Optional[str] = None
     size_stroke_width: Optional[float] = None
+    subtitle: Optional[str] = None                      #: flow type, under the title
+    color_title: Optional[str] = None                   #: title of ``color_entries`` of a flow legend
+    notes: List[str] = field(default_factory=list)      #: lines below the symbols (share of flows)
+    line_style: Optional[str] = None                    #: undirected flows: ``lineStyle``
+    line_layout: Optional[str] = None                   #: undirected flows: ``flowLayout``
 
 
 @dataclass
@@ -1757,7 +1763,8 @@ def _top_volumes(volumes: Sequence[float], as_abs: bool) -> list:
 
 def flow_styles(volumes: Sequence[Any], settings: Optional[Mapping] = None, *,
                 top_volumes: Optional[Sequence[float]] = None, breaks: Optional[Sequence[float]] = None,
-                dark_mode: bool = False) -> FlowStyles:
+                dark_mode: bool = False, flow_type: Any = None, directions: Optional[Sequence[tuple]] = None
+                ) -> FlowStyles:
     """Fill (colour or gradient), width, visibility and legend of every flow.
 
     Parameters
@@ -1777,15 +1784,27 @@ def flow_styles(volumes: Sequence[Any], settings: Optional[Mapping] = None, *,
         the range of the displayed top flows.
     dark_mode : bool
         Dark map (colour of the Tapered Fading Full Arrow with "All Black").
+    flow_type : FlowTypeSummary, optional
+        ``MapData.flow_type``. Undirected flows are lines in one colour each; the legend states
+        the flow type and, with ``legendShare``, the share of all flows that is shown.
+        Without it, ``flowDirection`` of the settings decides and the legend has no such text.
+    directions : sequence of (ab, ba), optional
+        Volume of both directions of every flow (columns ``ab`` and ``ba`` of ``MapData.flows``),
+        for *Color shows: Imbalance*.
 
     JS: DrawFlows.js:resetColorSchemeAndLegendForFlows
+    JS: DrawFlows.js:undirectedFlowFill
     JS: DrawFlows.js:nytFlowFill
     """
     s = _S(settings, "flows")
     method = s.raw("cfMethod")
     scheme = s.raw("clrScheme")
     cls_num = s.num("clsNum")
-    style = s.raw("flowStyleName")
+    menu_style = s.raw("flowStyleName")
+    kind = flow_type.type if flow_type is not None else s.raw("flowDirection")
+    undirected = kind == "undirected"
+    by_imbalance = undirected and flow_type is not None and flow_type.color == "imbalance" and directions is not None
+    style = "undirected" if undirected else menu_style
     flip = s.bool("ifFlipColor")
     wmax, wmin = s.num("widthMax"), s.num("widthMin")
     stroke_width = s.num("strokeWidth")
@@ -1880,16 +1899,54 @@ def flow_styles(volumes: Sequence[Any], settings: Optional[Mapping] = None, *,
             return color(v)
         return _lingrad(s)
 
-    fills = [fill_for(v) for v in vols]
+    # a gradient would show a direction; "All Black" is the logo's blue in the default style
+    plain = scheme == "LinGrad" or (scheme == "Black" and menu_style == "nyt")
+
+    def undirected_fill(v: float) -> Any:
+        return C.nyt_default_color(dark_mode) if plain else color(v)
+
+    if by_imbalance:
+        from .flow_types import imbalance_color
+        fills = [imbalance_color(ab, ba) for ab, ba in directions]
+    else:
+        fills = [undirected_fill(v) if undirected else fill_for(v) for v in vols]
     widths = [width(abs(v) if as_abs else v) for v in vols]
     display = [(abs(v) if as_abs else v) >= threshold for v in vols]
-    fop = flow_fill_opacity(s)
-    outline = flow_outline_color(s)
+    fop = opacity_scale if undirected else flow_fill_opacity(s)
+    outline = stroke_color if undirected else flow_outline_color(s)
 
     legend = _flow_legend(method, s, title, color, width, stroke_color, stroke_width, style, is_colorless, dp,
                           mb_minmax, tops, tops_mod, top_mod, as_abs, dark_mode)
+    if legend is not None and undirected:
+        # JS: DrawFlowLegend.js:applyUndirectedLegendFills
+        from .flow_types import BALANCE_LEGEND_COLOR
+        for e in legend.entries:
+            v = _plus(e.value)
+            e.color = BALANCE_LEGEND_COLOR if by_imbalance else undirected_fill(v if method == "Proportional" else v - 1e-8)
+        legend.fill_opacity, legend.stroke_color, legend.stroke_width = fop, stroke_color, stroke_width
+        legend.line_style = s.raw("lineStyle") or "taperedEnds"
+        legend.line_layout = s.raw("flowLayout") or "auto"
+    if legend is not None and flow_type is not None:
+        _flow_type_legend(legend, flow_type, [v for v in tops_mod if v >= threshold], s.bool("legendShare"),
+                          by_imbalance, directions, vols)
     return FlowStyles(fills, widths, display, fop, outline, stroke_width, fop, legend, notices, threshold,
                       color, width, as_abs)
+
+
+def _flow_type_legend(legend: Legend, flow_type: Any, shown: list, share: bool, by_imbalance: bool,
+                      directions: Optional[Sequence[tuple]], vols: list) -> None:
+    """Flow type, share of all flows and imbalance colors in the flow legend.
+
+    JS: FlowTypes.js:decorateLegend
+    """
+    from .flow_types import BALANCE_CLASSES, ONE_WAY_COLOR, ONE_WAY_LABEL, imbalance_color, legend_lines
+    head, legend.notes = legend_lines(flow_type, shown, share)
+    legend.subtitle = head[0] if head else None
+    if by_imbalance:
+        legend.color_title = "Imbalance (net ÷ total)"
+        legend.color_entries = [LegendEntry(label, color) for _, color, label in BALANCE_CLASSES]
+        if shown and any(v >= shown[-1] and imbalance_color(*d) == ONE_WAY_COLOR for v, d in zip(vols, directions)):
+            legend.color_entries.append(LegendEntry(ONE_WAY_LABEL, ONE_WAY_COLOR))
 
 
 def _lingrad(s: _S, legend: bool = False) -> Gradient:

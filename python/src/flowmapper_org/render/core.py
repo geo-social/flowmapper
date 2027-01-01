@@ -18,6 +18,7 @@ import numpy as np
 
 from .. import classify as K
 from .. import colors as C
+from .. import flow_layout as FL
 from ..measures import MapData, MapDataError, prepare_map_data
 from ..projections import DEFAULT_PROJECTION, PROJECTIONS, MapView, resolve_projection, get_projection_info, project_lonlat, view_extent
 from . import furniture as FU
@@ -93,7 +94,7 @@ def is_dark(project, override: Optional[bool] = None) -> bool:
     return bool(vs.is_set("darkMode") and vs.bool("darkMode"))
 
 
-@dataclass
+@dataclass(repr=False)
 class RenderResult:
     """A rendered map.
 
@@ -131,6 +132,10 @@ class RenderResult:
         from .export import save_figure
         return save_figure(self.fig, path, format=format, dpi=dpi if dpi is not None else self.dpi,
                            background=THEME[self.dark]["bg"], **kwargs)
+
+    def __repr__(self) -> str:
+        drawn = ", ".join(f"{len(x):,} {k}" for k, x in (("flows", self.flows), ("nodes", self.nodes)) if x)
+        return f"<flow map, {self.width:g} x {self.height:g} pixels{': ' + drawn if drawn else ''}>"
 
     def close(self) -> None:
         """Release the figure (it is not registered with pyplot, so this only clears it)."""
@@ -184,8 +189,10 @@ def compute_styles(project, md: Optional[MapData], features: list, dark: bool, n
         notices.extend(ns.notices)
         out["nodes"] = ns
         if not md.flows.empty:
+            pairs = list(zip(md.flows["ab"], md.flows["ba"])) if "ab" in md.flows else None
             fs = K.flow_styles(md.flows["volume"].tolist(), project.flow_settings,
-                               top_volumes=md.top_volume_list, dark_mode=dark)
+                               top_volumes=md.top_volume_list, dark_mode=dark, flow_type=md.flow_type,
+                               directions=pairs)
             notices.extend(fs.notices)
             out["flows"] = fs
     return out
@@ -246,6 +253,10 @@ def _overlaps(rect, flows, nodes, region_px) -> bool:
 
 
 # ---------------------------------------------------------------------------- render
+#: :func:`drawing_order` for :func:`render`, which has an argument of that name
+layer_order = drawing_order
+
+
 def render(project, *, width: float = 1200, height: float = 800, dpi: float = CSS_DPI,
            extent: Optional[Sequence[float]] = None, center: Optional[Sequence[float]] = None,
            scale: Optional[float] = None, view: Optional[MapView] = None, projection: Optional[str] = None,
@@ -254,7 +265,7 @@ def render(project, *, width: float = 1200, height: float = 800, dpi: float = CS
            legend: Any = True, legend_loc: str = "lower right", avoid_legend: bool = True,
            title: Any = True, description: Any = True, north_arrow: Any = None,
            projection_label: Any = None, scale_bar: bool = True, references: bool = True,
-           drawing_order_: Optional[str] = None, num_top_flows: Optional[float] = None,
+           drawing_order: Optional[str] = None, num_top_flows: Optional[float] = None,
            gradient: str = "bands", gradient_bands: int = 20, background: Optional[str] = None,
            flow_contrast: Optional[float] = None, flow_halo: Any = None,
            **map_data_overrides: Any) -> RenderResult:
@@ -295,7 +306,7 @@ def render(project, *, width: float = 1200, height: float = 800, dpi: float = CS
         ``north_arrow`` may be a dict ``{"style", "size", "trueNorth", "x", "y"}``.
     scale_bar : draw the scale line and 1 : N box.
     references : draw custom reference labels when the project has them.
-    drawing_order_ : ``"flows"`` or ``"nodes"`` on top (default from the project).
+    drawing_order : ``"flows"`` or ``"nodes"`` on top (default from the project).
     num_top_flows : override *Show top flows*.
     gradient, gradient_bands : how LinGrad / Tapered Fading Full Arrow gradients are
         emulated: ``"bands"`` (default; ``gradient_bands`` bands per flow in one
@@ -312,7 +323,8 @@ def render(project, *, width: float = 1200, height: float = 800, dpi: float = CS
         regions and base map (figure-ground). ``True`` (white, or the background colour in
         dark mode, 1.2 px), a colour, or ``(colour, width_px)``. Default ``None``: none.
         Not saved in the project file.
-    **map_data_overrides : passed to :func:`flowmapper_org.measures.prepare_map_data`.
+    **map_data_overrides : passed to :func:`flowmapper_org.measures.prepare_map_data`, e.g.
+        ``flow_type="undirected"`` or ``"net"``, ``color_by="imbalance"``.
     """
     import matplotlib
     from matplotlib.backends.backend_agg import FigureCanvasAgg
@@ -325,6 +337,8 @@ def render(project, *, width: float = 1200, height: float = 800, dpi: float = CS
         project = _dark_settings(project, True)
     # unknown or missing: Web Mercator, as FlowMapper (BaseMapInit.js:switchMapProjection)
     proj = resolve_projection(projection or project.basemap_settings.get("projection"), notices)
+    if "drawing_order_" in map_data_overrides:   # its name up to 0.8
+        drawing_order = map_data_overrides.pop("drawing_order_") or drawing_order
     if num_top_flows is not None:
         map_data_overrides["num_top_flows"] = num_top_flows
 
@@ -347,10 +361,16 @@ def render(project, *, width: float = 1200, height: float = 800, dpi: float = CS
         if len(sel) > 1500:
             notices.append("Edge bundling works with up to 1500 flows; show fewer flows to bundle them.")
         bundled = None
+    lines = None
+    if styles.get("flows") is not None:
+        lines = FL.line_layout(md, styles["flows"], styles["nodes"], project, proj,
+                               use_saved=proj == resolve_projection(project.basemap_settings.get("projection"), []))
+        if lines is not None and lines.status == "too_many":
+            notices.append(FL.too_many_lines(lines.count))
 
     def geometry(v: MapView):
         nodes = L.node_geometry(md, styles["nodes"], v) if styles.get("nodes") is not None else []
-        flows = (L.flow_geometry(md, styles["flows"], styles["nodes"], project, v, bundled)
+        flows = (L.flow_geometry(md, styles["flows"], styles["nodes"], project, v, bundled, lines)
                  if styles.get("flows") is not None else [])
         return flows, nodes
 
@@ -460,7 +480,7 @@ def render(project, *, width: float = 1200, height: float = 800, dpi: float = CS
                     raise
                 notices.append(f"Basemap tiles could not be loaded: {e}")
 
-    order = drawing_order(project, drawing_order_)
+    order = layer_order(project, drawing_order)
     z = dict(LAYER_ZORDER)
     if order == "flows":
         z["flows"], z["nodes"] = 4.0, 3.0

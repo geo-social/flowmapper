@@ -6,14 +6,14 @@
  * FlowMapper.org draws. Regenerate after FlowMapper changes:
  *     python -m devtools.gen_widget_assets
  *
- * SOURCE_HASH b615f650131ef1ab
+ * SOURCE_HASH d41ca4128e8c9e2b
  * Extracted (File.js:name  sha256[:16] of the whitespace-normalised source):
  *   DrawFlows.js:FULL_ARROW_CURVATURE            189c11cd31e94b3e
  *   DrawFlows.js:NYT_STYLE                       e0f30520c8e6cdaa
  *   DrawFlows.js:SWEPT_STYLE                     46850e6241b8f746
  *   DrawFlows.js:NYT_DEFAULT_COLOR               4dfd5579e32ef8ba
  *   DrawFlows.js:NYT_DEFAULT_COLOR_DARK          c13e7ae33556cc97
- *   DrawFlows.js:FLOW_SYMBOLOGY_DEFAULTS         8bc59f003d8b5715
+ *   DrawFlows.js:FLOW_SYMBOLOGY_DEFAULTS         b3b42162982f0b6a
  *   DrawFlows.js:FLOW_SYMBOLOGY                  44e537a36f5b1254
  *   DrawFlows.js:flowFrame                       21f854755c2d7fcc
  *   DrawFlows.js:fpt                             f0e580aee6475b0f
@@ -28,22 +28,36 @@
  *   DrawFlows.js:drawTearDrop                    fde21965920207a1
  *   DrawFlows.js:drawFullArrow                   056920485ddc830e
  *   DrawFlows.js:fullArrowHead                   097a0f644eec9966
- *   DrawFlows.js:polylineFlowShape               5f9e72ca4b9ae62f
+ *   DrawFlows.js:polylineFlowShape               2af9c70a8705b796
  *   DrawFlows.js:nytPathFor                      570c8d51ebb18d35
  *   DrawFlows.js:fullStyleOptions                a958b05e8baeca9a
  *   DrawFlows.js:drawArc                         ba3ec2ee6872b226
  *   DrawFlows.js:getFlowWidthRange               1005732a1ed477de
+ *   DrawFlows.js:drawnFlowStyle                  b6bc95fa600320c6
  *   FlowBundling.js:key                          bb2e35a7bc1c9efe
  *   FlowBundling.js:trimPolyline                 243a263daea9bee4
- *   FlowBundling.js:offsetPolyline               d47db7d71d31c84b
- *   FlowBundling.js:bundledPath                  7e04321f472f8500
+ *   FlowBundling.js:bundledPath                  06bb02f220bf1017
+ *   FlowCurves.js:key                            3e9eed438723d63f
+ *   FlowCurves.js:bend                           1bdcf6b797cd85fd
+ *   FlowCurves.js:centerLine                     712b69b3730fe87a
+ *   FlowCurves.js:quadraticBetween               1959333cc81f8a1f
+ *   FlowCurves.js:lineSpec                       6a18b0f89a795bfe
+ *   FlowCurves.js:symbolAlong                    14ff37cd32522fc7
+ *   FlowCurves.js:offsetLine                     69c62b070188e96b
+ *   FlowCurves.js:path                           f56ef5c55f9ce42a
+ *   FlowCurves.js:wrap                           20e398b2e52ac95a
+ *   FlowTypes.js:nearlyEqual                     0e5eab447124eaff
+ *   FlowTypes.js:difference                      62a5d687de3dc293
+ *   FlowTypes.js:percent                         86145b940f950ec6
+ *   FlowTypes.js:isOneWay                        d75285d30a0e9520
+ *   FlowTypes.js:hoverHTML                       f141330e2049bcee
  *   BaseMapInit.js:EXTRA_PROJECTIONS             1b8b0b370339faa4
  *   BaseMapInit.js:registerProjection            0bc29a208d4c943e
  *   BaseMapInit.js:switchToExtraProjection       dc7ac8d7e1abc92b
  *   BaseMapInit.js:switchMapProjection           ccfe74d8e1320e9f
  */
-var FLOWGEOM_SOURCE_HASH = "b615f650131ef1ab";
-var FLOWGEOM_SOURCE_HASHES = {"DrawFlows.js:FULL_ARROW_CURVATURE": "189c11cd31e94b3e", "DrawFlows.js:NYT_STYLE": "e0f30520c8e6cdaa", "DrawFlows.js:SWEPT_STYLE": "46850e6241b8f746", "DrawFlows.js:NYT_DEFAULT_COLOR": "4dfd5579e32ef8ba", "DrawFlows.js:NYT_DEFAULT_COLOR_DARK": "c13e7ae33556cc97", "DrawFlows.js:FLOW_SYMBOLOGY_DEFAULTS": "8bc59f003d8b5715", "DrawFlows.js:FLOW_SYMBOLOGY": "44e537a36f5b1254", "DrawFlows.js:flowFrame": "21f854755c2d7fcc", "DrawFlows.js:fpt": "f0e580aee6475b0f", "DrawFlows.js:lerpPt": "cf690767ddf56a37", "DrawFlows.js:ptStr": "7ee75c54afc683bb", "DrawFlows.js:halfArrowHead": "45d5a0a2197694cd", "DrawFlows.js:pushFlowFigurePoints": "f0f02893c06835bf", "DrawFlows.js:curveControls": "621c984e5ed6be30", "DrawFlows.js:drawCurve": "eb14024bab89d86f", "DrawFlows.js:drawStraightWithArrow": "7397559aa69b76d8", "DrawFlows.js:drawTapered": "cda947981aa5b709", "DrawFlows.js:drawTearDrop": "fde21965920207a1", "DrawFlows.js:drawFullArrow": "056920485ddc830e", "DrawFlows.js:fullArrowHead": "097a0f644eec9966", "DrawFlows.js:polylineFlowShape": "5f9e72ca4b9ae62f", "DrawFlows.js:nytPathFor": "570c8d51ebb18d35", "DrawFlows.js:fullStyleOptions": "a958b05e8baeca9a", "DrawFlows.js:drawArc": "ba3ec2ee6872b226", "DrawFlows.js:getFlowWidthRange": "1005732a1ed477de", "FlowBundling.js:key": "bb2e35a7bc1c9efe", "FlowBundling.js:trimPolyline": "243a263daea9bee4", "FlowBundling.js:offsetPolyline": "d47db7d71d31c84b", "FlowBundling.js:bundledPath": "7e04321f472f8500", "BaseMapInit.js:EXTRA_PROJECTIONS": "1b8b0b370339faa4", "BaseMapInit.js:registerProjection": "0bc29a208d4c943e", "BaseMapInit.js:switchToExtraProjection": "dc7ac8d7e1abc92b", "BaseMapInit.js:switchMapProjection": "ccfe74d8e1320e9f"};
+var FLOWGEOM_SOURCE_HASH = "d41ca4128e8c9e2b";
+var FLOWGEOM_SOURCE_HASHES = {"DrawFlows.js:FULL_ARROW_CURVATURE": "189c11cd31e94b3e", "DrawFlows.js:NYT_STYLE": "e0f30520c8e6cdaa", "DrawFlows.js:SWEPT_STYLE": "46850e6241b8f746", "DrawFlows.js:NYT_DEFAULT_COLOR": "4dfd5579e32ef8ba", "DrawFlows.js:NYT_DEFAULT_COLOR_DARK": "c13e7ae33556cc97", "DrawFlows.js:FLOW_SYMBOLOGY_DEFAULTS": "b3b42162982f0b6a", "DrawFlows.js:FLOW_SYMBOLOGY": "44e537a36f5b1254", "DrawFlows.js:flowFrame": "21f854755c2d7fcc", "DrawFlows.js:fpt": "f0e580aee6475b0f", "DrawFlows.js:lerpPt": "cf690767ddf56a37", "DrawFlows.js:ptStr": "7ee75c54afc683bb", "DrawFlows.js:halfArrowHead": "45d5a0a2197694cd", "DrawFlows.js:pushFlowFigurePoints": "f0f02893c06835bf", "DrawFlows.js:curveControls": "621c984e5ed6be30", "DrawFlows.js:drawCurve": "eb14024bab89d86f", "DrawFlows.js:drawStraightWithArrow": "7397559aa69b76d8", "DrawFlows.js:drawTapered": "cda947981aa5b709", "DrawFlows.js:drawTearDrop": "fde21965920207a1", "DrawFlows.js:drawFullArrow": "056920485ddc830e", "DrawFlows.js:fullArrowHead": "097a0f644eec9966", "DrawFlows.js:polylineFlowShape": "2af9c70a8705b796", "DrawFlows.js:nytPathFor": "570c8d51ebb18d35", "DrawFlows.js:fullStyleOptions": "a958b05e8baeca9a", "DrawFlows.js:drawArc": "ba3ec2ee6872b226", "DrawFlows.js:getFlowWidthRange": "1005732a1ed477de", "DrawFlows.js:drawnFlowStyle": "b6bc95fa600320c6", "FlowBundling.js:key": "bb2e35a7bc1c9efe", "FlowBundling.js:trimPolyline": "243a263daea9bee4", "FlowBundling.js:bundledPath": "06bb02f220bf1017", "FlowCurves.js:key": "3e9eed438723d63f", "FlowCurves.js:bend": "1bdcf6b797cd85fd", "FlowCurves.js:centerLine": "712b69b3730fe87a", "FlowCurves.js:quadraticBetween": "1959333cc81f8a1f", "FlowCurves.js:lineSpec": "6a18b0f89a795bfe", "FlowCurves.js:symbolAlong": "14ff37cd32522fc7", "FlowCurves.js:offsetLine": "69c62b070188e96b", "FlowCurves.js:path": "f56ef5c55f9ce42a", "FlowCurves.js:wrap": "20e398b2e52ac95a", "FlowTypes.js:nearlyEqual": "0e5eab447124eaff", "FlowTypes.js:difference": "62a5d687de3dc293", "FlowTypes.js:percent": "86145b940f950ec6", "FlowTypes.js:isOneWay": "d75285d30a0e9520", "FlowTypes.js:hoverHTML": "f141330e2049bcee", "BaseMapInit.js:EXTRA_PROJECTIONS": "1b8b0b370339faa4", "BaseMapInit.js:registerProjection": "0bc29a208d4c943e", "BaseMapInit.js:switchToExtraProjection": "dc7ac8d7e1abc92b", "BaseMapInit.js:switchMapProjection": "ccfe74d8e1320e9f"};
 
 // Factory: each map gets its own FLOW_SYMBOLOGY (several maps can share a page).
 function createFlowGeom() {
@@ -59,7 +73,7 @@ function createFlowGeom() {
 	// --- DrawFlows.js:NYT_DEFAULT_COLOR_DARK
 	var NYT_DEFAULT_COLOR_DARK = "#8fb0ff";
 	// --- DrawFlows.js:FLOW_SYMBOLOGY_DEFAULTS
-	var FLOW_SYMBOLOGY_DEFAULTS = { curvature: 1, bend: 0, headLength: 1, headWidth: 1 };
+	var FLOW_SYMBOLOGY_DEFAULTS = { curvature: 1, bend: 0, headLength: 1, headWidth: 1, endWidth: 0.15, taperLength: 0.25 };
 	// --- DrawFlows.js:FLOW_SYMBOLOGY
 	var FLOW_SYMBOLOGY = Object.assign({}, FLOW_SYMBOLOGY_DEFAULTS);
 	// --- DrawFlows.js:flowFrame
@@ -248,6 +262,20 @@ function createFlowGeom() {
 			for (a = right.length - 1; a >= 0; a--) d += "L" + right[a];
 			return d + "Z";
 		}
+		if (kind === "line") {
+			var one = [], other = [], at = [], tl = spec.end === undefined || spec.end >= 1 ? 0 : spec.taper;
+			if (!tl) for (k = 0; k <= steps; k++) at.push([k / steps, 1]);
+			else {
+				// the width changes fastest at the ends, so most points are there
+				var least = Math.min(1, Math.max(spec.end, 0.8 / w)), side = [];   // never thinner than 0.8 px
+				for (k = 0; k <= 12; k++) side.push([tl * (k / 12) * (k / 12), least + (1 - least) * Math.pow(k / 12, 1.2)]);
+				at = side.slice();
+				for (k = 1; k < 24 && tl < 0.5; k++) at.push([tl + (1 - 2 * tl) * k / 24, 1]);
+				for (k = tl < 0.5 ? 12 : 11; k >= 0; k--) at.push([1 - side[k][0], side[k][1]]);
+			}
+			at.forEach(function(s) { p = pointAt(total * s[0]); one.push(P(p, w / 2 * s[1])); other.push(P(p, -w / 2 * s[1])); });
+			return "M" + one.join("L") + "L" + other.reverse().join("L") + "Z";
+		}
 		if (kind === "half") {
 			var h = halfArrowHead(w), hl = Math.min(h.len, total * 0.6), base = total - hl, outer = [], inner = [];
 			for (k = 0; k <= steps; k++) outer.push(P(pointAt(base * k / steps), w / 2));
@@ -286,10 +314,14 @@ function createFlowGeom() {
 		return range;
 	}
 
-	// ======== FlowBundling.js (extracted) ========
-	// The helpers live inside the FlowBundling module closure; here they run in a factory
-	// whose parameters stand in for the closure state and the page globals.
-	function makeBundledPath(state, flowScreenGeometry, map, flowMapSettings) {
+	// ======== FlowBundling.js, FlowCurves.js, FlowTypes.js (extracted) ========
+	// The helpers live inside module closures; here they run in factories whose
+	// parameters stand in for the closure state and the page globals.
+	function makeBundledPath(state, flowScreenGeometry, map, flowMapSettings, FlowTypes, FlowCurves) {
+		// --- DrawFlows.js:drawnFlowStyle
+		function drawnFlowStyle() {
+			return FlowTypes.isUndirected() ? "undirected" : flowMapSettings.flowStyleName;
+		}
 		// --- FlowBundling.js:key
 		function key(d) { return d.source + "→" + d.target; }
 		// --- FlowBundling.js:trimPolyline
@@ -309,34 +341,124 @@ function createFlowGeom() {
 			out.push(at(s1));
 			return out;
 		}
-		// --- FlowBundling.js:offsetPolyline
-		function offsetPolyline(pts, off) {
-			return pts.map(function(p, i) {
-				var a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
-				var tx = b[0] - a[0], ty = b[1] - a[1], tl = Math.hypot(tx, ty) || 1;
-				return [p[0] - ty / tl * off, p[1] + tx / tl * off];
-			});
-		}
 		// --- FlowBundling.js:bundledPath
 		function bundledPath(d) {
 			var path = state.paths.get(key(d));
 			if (!path) return undefined;
 			var g = flowScreenGeometry(d);
 			if (!g) return null;
-			var style = flowMapSettings.flowStyleName, w = Math.max(+g.w || 0, 0.5);
+			var style = drawnFlowStyle(), w = Math.max(+g.w || 0, 0.5);
 			var so = fullStyleOptions(style);   // Tapered Fading Full Arrow / Swept Full Arrow shape options
 			var px = path.map(function(c) { var p = map.getPixelFromCoordinate(c); return p ? [p[0], p[1]] : [NaN, NaN]; });
 			var pts = trimPolyline(px, g.r0, g.r3 + (so ? so.endGap : 0));
 			if (!pts) return null;
-			var kind = { curve: "half", strtHfArw: "half", tapered: "taper", tearDrop: "teardrop" }[style] || "full";
-			if (kind === "full") {
-				pts = offsetPolyline(pts, w / 2 + 1);   // keep opposite bundles apart
-				return polylineFlowShape(pts, w, so ? { kind: "full", taper: so.taper, headLen: so.headLen, headHalf: so.headHalf, barb: so.barb, taperPower: so.taperPower }
-					: { kind: "full" });
-			}
-			return polylineFlowShape(offsetPolyline(pts, w * 0.05), w, { kind: kind });
+			return FlowCurves.symbolAlong(pts, w, style, FlowTypes.applied() === "directed");   // keep opposite bundles apart
 		}
 		return bundledPath;
+	}
+	function makeFlowCurves(state, layout, flowScreenGeometry, flowMapSettings) {
+		// --- FlowCurves.js:key
+		function key(d) { return JSON.stringify([d.source, d.target]); }
+		// --- FlowCurves.js:bend
+		function bend(d, dx, dy) {
+			if (layout() === "straight") return [0, 0];
+			var c = layout() === "auto" ? state.curves.get(key(d)) : null;
+			if (c) return c;
+			var k = FULL_ARROW_CURVATURE * (layout() === "uniform" ? FLOW_SYMBOLOGY.curvature : 1);
+			if (d.kind === "net") return [0, k];                    // to the right of travel, as in directed maps
+			// Undirected: the side must not depend on which place comes first. Bend up, and
+			// vertical lines to the left.
+			return [0, dx > 1e-6 || (Math.abs(dx) <= 1e-6 && dy < 0) ? -k : k];
+		}
+		// --- FlowCurves.js:centerLine
+		function centerLine(d, g, endGap) {
+			var dx = g.x3 - g.x0, dy = g.y3 - g.y0, b = bend(d, dx, dy);
+			var cx = (g.x0 + g.x3) / 2 + b[0] * dx - b[1] * dy, cy = (g.y0 + g.y3) / 2 + b[0] * dy + b[1] * dx;
+			if (![cx, cy].every(isFinite)) return null;
+			if (Math.sqrt(dx * dx + dy * dy) < g.r0 + g.r3 + endGap + 4) return null;
+			return quadraticBetween(g.x0, g.y0, g.r0, cx, cy, g.x3, g.y3, g.r3 + endGap, b[0] === 0 && b[1] === 0 ? 2 : 40);
+		}
+		// --- FlowCurves.js:quadraticBetween
+		function quadraticBetween(x0, y0, r0, cx, cy, x3, y3, r3, n) {
+			var at = function(t) { var u = 1 - t; return [u * u * x0 + 2 * u * t * cx + t * t * x3, u * u * y0 + 2 * u * t * cy + t * t * y3]; };
+			var edge = function(x, y, r, lo, hi) {
+				for (var i = 0; i < 30; i++) {
+					var m = (lo + hi) / 2, p = at(m), px = p[0] - x, py = p[1] - y;
+					if (px * px + py * py < r * r) lo = m; else hi = m;
+				}
+				return hi;
+			};
+			var ta = r0 > 0 ? edge(x0, y0, r0, 0, 1) : 0, tb = r3 > 0 ? edge(x3, y3, r3, 1, 0) : 1, pts = [];
+			if (!(tb > ta)) return null;
+			for (var i = 0; i <= n; i++) pts.push(at(ta + (tb - ta) * i / n));
+			return pts;
+		}
+		// --- FlowCurves.js:lineSpec
+		function lineSpec() {
+			if (flowMapSettings.lineStyle === "plain") return { kind: "line" };
+			return { kind: "line", end: FLOW_SYMBOLOGY.endWidth, taper: FLOW_SYMBOLOGY.taperLength };
+		}
+		// --- FlowCurves.js:symbolAlong
+		function symbolAlong(pts, w, style, apart) {
+			if (style === "undirected") return polylineFlowShape(pts, w, lineSpec());
+			var so = fullStyleOptions(style);   // Tapered Fading Full Arrow / Swept Full Arrow shape options
+			var kind = { curve: "half", strtHfArw: "half", tapered: "taper", tearDrop: "teardrop" }[style] || "full";
+			if (kind !== "full") return polylineFlowShape(offsetLine(pts, w * 0.05), w, { kind: kind });
+			if (apart) pts = offsetLine(pts, w / 2 + 1);
+			return polylineFlowShape(pts, w, so ? { kind: "full", taper: so.taper, headLen: so.headLen, headHalf: so.headHalf, barb: so.barb, taperPower: so.taperPower } : { kind: "full" });
+		}
+		// --- FlowCurves.js:offsetLine
+		function offsetLine(pts, off) {
+			return pts.map(function(p, i) {
+				var a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+				var tx = b[0] - a[0], ty = b[1] - a[1], tl = Math.hypot(tx, ty) || 1;
+				return [p[0] - ty / tl * off, p[1] + tx / tl * off];
+			});
+		}
+		// --- FlowCurves.js:path
+		function path(d) {
+			var g = flowScreenGeometry(d);
+			if (!g) return;
+			var style = d.kind === "undirected" ? "undirected" : flowMapSettings.flowStyleName, so = fullStyleOptions(style);
+			var pts = centerLine(d, g, so ? so.endGap : 0);
+			if (pts) return symbolAlong(pts, Math.max(+g.w || 0, 0.5), style, false);
+		}
+		// --- FlowCurves.js:wrap
+		function wrap(fn) {
+			return function(d) {
+				if (!d.kind || d.kind === "directed" || (d.kind === "net" && layout() === "uniform")) return fn(d);
+				return path(d);
+			};
+		}
+		return { wrap: wrap, symbolAlong: symbolAlong, offsetLine: offsetLine };
+	}
+	function makeFlowHover(d3, escapeHTML, formatMapValue, flowMapSettings) {
+		// --- FlowTypes.js:nearlyEqual
+		function nearlyEqual(a, b) { return Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b)); }
+		// --- FlowTypes.js:difference
+		function difference(ab, ba) { return nearlyEqual(ab || 0, ba || 0) ? 0 : (ab || 0) - (ba || 0); }
+		// --- FlowTypes.js:percent
+		function percent(x) { return d3.format(x > 0 && x < 0.0995 ? ".1f" : x >= 0.9995 || x === 0 ? ".0f" : ".1f")(100 * x) + "%"; }
+		// --- FlowTypes.js:isOneWay
+		function isOneWay(d) { return d.ab === null || d.ba === null; }
+		// --- FlowTypes.js:hoverHTML
+		function hoverHTML(d) {
+			var esc = escapeHTML, val = function(v) { return v === null || v === undefined ? "no record" : formatMapValue(v); };
+			var a = esc(d.source), b = esc(d.target), net = difference(d.ab, d.ba), out = [];
+			out.push("<b>" + a + (d.kind === "net" ? " → " : " – ") + b + "</b>");
+			if (d.once) {
+				out.push(esc(flowMapSettings.volume) + ": " + formatMapValue(d.total));
+				return out.join("</br>") + "</br>";
+			}
+			var total = "Total: " + formatMapValue(d.total), netLine = "Net: " + (net === 0 ? "0" : formatMapValue(Math.abs(net)) + " toward " + (net > 0 ? b : a));
+			if (d.total > 0 && net !== 0 && !isOneWay(d) && d.ab >= 0 && d.ba >= 0) netLine += " (" + percent(Math.abs(net) / d.total) + " of the total)";
+			out.push(esc(flowMapSettings.volume));
+			out.push(d.kind === "net" ? netLine : total);
+			out.push(a + " to " + b + ": " + val(d.ab), b + " to " + a + ": " + val(d.ba));
+			out.push(d.kind === "net" ? total : netLine);
+			return out.join("</br>");
+		}
+		return hoverHTML;
 	}
 	// ---- dispatch (mirrors DrawFlows.js chooseBaseFlowStyle / pathstyle_*; written by the generator)
 	// g = {x0, y0, x3, y3, w, r0, r3} as DrawFlows.js flowScreenGeometry returns it.
@@ -387,6 +509,8 @@ function createFlowGeom() {
 		drawArc: drawArc,
 		getFlowWidthRange: getFlowWidthRange,
 		makeBundledPath: makeBundledPath,
+		makeFlowCurves: makeFlowCurves,
+		makeFlowHover: makeFlowHover,
 		flowPathFor: flowPathFor,
 		setSymbology: setSymbology
 	};

@@ -56,7 +56,7 @@ __all__ = [
     "flow_path_d", "flow_outline", "flow_path", "flow_frame", "half_arrow_head",
     "full_arrow_head", "curve_controls", "draw_straight_with_arrow", "draw_curve",
     "draw_tapered", "draw_tear_drop", "draw_full_arrow", "nyt_path_for", "draw_arc",
-    "draw_straight", "polyline_flow_shape",
+    "draw_straight", "polyline_flow_shape", "LINE_STYLES", "line_spec", "symbol_along", "quadratic_between", "legend_line",
     "build_legend_flow_symbols_range", "choose_legend_flow_style",
     "relative_flow_size", "nyt_default_color", "nyt_flow_gradient", "nyt_legend_gradient",
     "flow_fill_opacity", "flow_outline_color", "interpolate_rgb",
@@ -118,7 +118,8 @@ def resolve_flow_style(name: Any) -> Any:
     low = {k.lower(): v for k, v in FLOW_STYLE_ALIASES.items()}
     return low.get(key.lower(), name)
 
-FLOW_SYMBOLOGY_DEFAULTS: Dict[str, float] = {"curvature": 1, "bend": 0, "headLength": 1, "headWidth": 1}
+FLOW_SYMBOLOGY_DEFAULTS: Dict[str, float] = {"curvature": 1, "bend": 0, "headLength": 1, "headWidth": 1,
+                                             "endWidth": 0.15, "taperLength": 0.25}
 FULL_ARROW_CURVATURE = 0.18
 NYT_STYLE: Dict[str, float] = {"curvature": 0.22, "taper": 0.12, "headHalf": 1.35, "headLen": 2.1, "endGap": 3}
 #: Swept Full Arrow (``swept``): strongly bowed arc, width growing fast from a hairline, notched head.
@@ -136,7 +137,11 @@ SYMBOLOGY_CONTROLS: Dict[str, Tuple[int, int, int, int]] = {
     "bend": (0, 100, 5, 0),
     "headLength": (25, 300, 5, 100),
     "headWidth": (25, 300, 5, 100),
+    "endWidth": (0, 100, 5, 15),       # undirected flows with tapered ends
+    "taperLength": (5, 50, 5, 25),
 }
+#: ``lineStyle``: shape of undirected flows and its name in the Style menu.
+LINE_STYLES: Dict[str, str] = {"taperedEnds": "Tapered ends", "plain": "Plain line"}
 _BUNDLE_STRENGTH_CONTROL = (0, 100, 5, 50)
 
 
@@ -251,7 +256,7 @@ def _pt(p: Sequence[float]) -> str:
 # symbology settings
 # ----------------------------------------------------------------------------
 def symbology(s: Optional[Mapping[str, Any]] = None) -> Dict[str, float]:
-    """``FLOW_SYMBOLOGY``: the four slider values (fractions, 1 = 100 %) with defaults.
+    """``FLOW_SYMBOLOGY``: the slider values (fractions, 1 = 100 %) with defaults.
 
     ``s`` may be ``flow_settings["symbology"]`` of a project (extra keys such as
     ``bundle`` are ignored). Values are used as given; use
@@ -610,7 +615,9 @@ def polyline_flow_shape(pts: Sequence[Sequence[float]], w: float, spec: Optional
 
     ``spec["kind"]``: ``"full"`` (symmetric shaft + two-sided head; ``taper``,
     ``taperPower``, ``headLen``, ``headHalf``, ``barb``, ``steps``), ``"half"`` (shaft right of the line +
-    one-sided barb), ``"taper"`` or ``"teardrop"``. Coordinates are rounded to
+    one-sided barb), ``"taper"``, ``"teardrop"`` or ``"line"`` (undirected flows: no arrowhead,
+    the same at both ends; one width, or ``end`` - a share of the width - at the ends, widening
+    over ``taper`` - a share of the length - at each end). Coordinates are rounded to
     0.01 px as in the JS.
 
     JS: DrawFlows.js:polylineFlowShape
@@ -669,6 +676,25 @@ def polyline_flow_shape(pts: Sequence[Sequence[float]], w: float, spec: Optional
         for a in range(len(right) - 1, -1, -1):
             d += "L" + right[a]
         return d + "Z"
+    if kind == "line":
+        end, tl = spec.get("end"), spec.get("taper")
+        tl = 0 if end is None or end >= 1 else tl
+        if not _truthy(tl):
+            at = [(k / steps, 1) for k in range(steps + 1)]
+        else:
+            # the width changes fastest at the ends, so most points are there; never thinner than 0.8 px
+            least = _jsmin(1, _jsmax(end, 0.8 / w))
+            side = [(tl * (k / 12) * (k / 12), least + (1 - least) * _jspow(k / 12, 1.2)) for k in range(13)]
+            at = list(side)
+            if tl < 0.5:
+                at += [(tl + (1 - 2 * tl) * k / 24, 1) for k in range(1, 24)]
+            at += [(1 - side[k][0], side[k][1]) for k in range(12 if tl < 0.5 else 11, -1, -1)]
+        one, other = [], []
+        for s, share in at:
+            p = point_at(total * s)
+            one.append(P(p, w / 2 * share))
+            other.append(P(p, -w / 2 * share))
+        return "M" + "L".join(one) + "L" + "L".join(reversed(other)) + "Z"
     if kind == "half":
         h = half_arrow_head(w, sym)
         hl = _jsmin(h["len"], total * 0.6)
@@ -763,14 +789,91 @@ def flow_path(style: str, x0: float, y0: float, x1: float, y1: float, width: flo
 
 
 # ----------------------------------------------------------------------------
+# undirected and net flows (FlowCurves.js)
+# ----------------------------------------------------------------------------
+def quadratic_between(x0: float, y0: float, r0: float, cx: float, cy: float, x3: float, y3: float, r3: float,
+                      n: int) -> Optional[List[List[float]]]:
+    """Part of a quadratic curve outside its two end circles, as ``n + 1`` points.
+
+    JS: FlowCurves.js:quadraticBetween
+    """
+    def at(t):
+        u = 1 - t
+        return [u * u * x0 + 2 * u * t * cx + t * t * x3, u * u * y0 + 2 * u * t * cy + t * t * y3]
+
+    def edge(x, y, r, lo, hi):
+        for _ in range(30):
+            m = (lo + hi) / 2
+            p = at(m)
+            px, py = p[0] - x, p[1] - y
+            if px * px + py * py < r * r:
+                lo = m
+            else:
+                hi = m
+        return hi
+    ta = edge(x0, y0, r0, 0, 1) if r0 > 0 else 0
+    tb = edge(x3, y3, r3, 1, 0) if r3 > 0 else 1
+    if not tb > ta:
+        return None
+    return [at(ta + (tb - ta) * i / n) for i in range(n + 1)]
+
+
+def line_spec(line_style: str = "taperedEnds", sym: Optional[Mapping[str, float]] = None) -> Dict[str, Any]:
+    """Shape of undirected flows for :func:`polyline_flow_shape`.
+
+    JS: FlowCurves.js:lineSpec
+    """
+    if line_style == "plain":
+        return {"kind": "line"}
+    sym = symbology(sym)
+    return {"kind": "line", "end": sym["endWidth"], "taper": sym["taperLength"]}
+
+
+def symbol_along(pts: Sequence[Sequence[float]], w: float, style: str, apart: bool = False,
+                 symbology: Optional[Mapping[str, Any]] = None, line_style: str = "taperedEnds") -> Optional[str]:
+    """A flow symbol along a center line: a line without direction for ``style="undirected"``,
+    otherwise the flow style. ``apart`` moves full arrows to the right, so that opposite flows
+    do not lie on each other (edge bundling of directed flows).
+
+    JS: FlowCurves.js:symbolAlong
+    """
+    sym = _sym_arg(symbology)
+    if style == "undirected":
+        return polyline_flow_shape(pts, w, line_spec(line_style, sym), sym)
+    so = full_style_options(style)   # Tapered Fading Full Arrow / Swept Full Arrow shape options
+    kind = {"curve": "half", "strtHfArw": "half", "tapered": "taper", "tearDrop": "teardrop"}.get(style, "full")
+    if kind != "full":
+        return polyline_flow_shape(offset_polyline(pts, w * 0.05), w, {"kind": kind}, sym)
+    if apart:
+        pts = offset_polyline(pts, w / 2 + 1)
+    spec = ({"kind": "full", "taper": so["taper"], "headLen": so["headLen"], "headHalf": so["headHalf"],
+             "barb": so.get("barb"), "taperPower": so.get("taperPower")} if so else {"kind": "full"})
+    return polyline_flow_shape(pts, w, spec, sym)
+
+
+def legend_line(w: float, line_style: str = "taperedEnds", line_layout: str = "auto",
+                sym: Optional[Mapping[str, float]] = None) -> Optional[str]:
+    """Legend symbol of undirected flows.
+
+    JS: FlowCurves.js:legendLine
+    """
+    straight = line_layout == "straight"
+    pts = quadratic_between(-30, 0, 0, 0, 0 if straight else -11, 30, 0, 0, 2 if straight else 24)
+    return polyline_flow_shape(pts, _jsmax(_or(_tonum(w), 0), 0.5), line_spec(line_style, sym), sym)
+
+
+# ----------------------------------------------------------------------------
 # legend symbols (DrawFlowLegend.js)
 # ----------------------------------------------------------------------------
 def build_legend_flow_symbols_range(flow_style: str, width_arr: Iterable[float],
-                                    symbology: Optional[Mapping[str, Any]] = None) -> List[Optional[str]]:
+                                    symbology: Optional[Mapping[str, Any]] = None,
+                                    line_style: str = "taperedEnds", line_layout: str = "auto"
+                                    ) -> List[Optional[str]]:
     """Legend symbol paths, one per width, drawn right-to-left from (30,0) to
     (-30,0) (``nyt``: from (34,0) to (-34,0) with curvature 0.12; ``swept``: curvature 0.2).
 
-    Unknown styles give an empty list.
+    ``"undirected"`` gives the lines of undirected flows (:func:`legend_line`) in the given
+    ``line_style`` and ``line_layout``. Unknown styles give an empty list.
 
     JS: DrawFlowLegend.js:buildLegendFlowSymbolsRange
     """
@@ -794,6 +897,8 @@ def build_legend_flow_symbols_range(flow_style: str, width_arr: Iterable[float],
             out.append(draw_full_arrow(34, 0, -34, 0, w, 0, 0, 0.12, NYT_STYLE, sym))
         elif flow_style == "swept":
             out.append(draw_full_arrow(34, 0, -34, 0, w, 0, 0, 0.2, SWEPT_STYLE, sym))
+        elif flow_style == "undirected":
+            out.append(legend_line(w, line_style, line_layout, sym))
         else:
             return []
     return out
@@ -1282,8 +1387,9 @@ def _smooth(pts: List[List[float]]) -> List[List[float]]:
     return out
 
 
-def _compatibility_lists(p, q, length, thr):
-    """Directional FDEB compatibility of every pair; returns neighbour lists.
+def _compatibility_lists(p, q, length, thr, undirected=False):
+    """FDEB compatibility of every pair; returns neighbour lists. Directional (opposite flows
+    never bundle) unless ``undirected``.
 
     JS: FlowBundling.js:compatibility
     """
@@ -1297,6 +1403,8 @@ def _compatibility_lists(p, q, length, thr):
     for i in range(E - 1):
         j = np.arange(i + 1, E)
         ca = ux[i] * ux[j] + uy[i] * uy[j]
+        if undirected:
+            ca = np.abs(ca)
         l1 = length[i]
         l2 = length[j]
         lavg = (l1 + l2) / 2
@@ -1374,7 +1482,7 @@ def _quiet_numpy(fn):
 @_quiet_numpy
 def bundle_flows(segments: Sequence[Tuple[Sequence[float], Sequence[float]]], strength: float = 50,
                  keys: Optional[Sequence[Any]] = None, *, threshold: Optional[float] = None,
-                 step: Optional[float] = None, iterations: Optional[int] = None
+                 step: Optional[float] = None, iterations: Optional[int] = None, undirected: bool = False
                  ) -> List[Optional[List[Tuple[float, float]]]]:
     """Force-directed edge bundling of directed flows, as FlowMapper computes it.
 
@@ -1387,6 +1495,8 @@ def bundle_flows(segments: Sequence[Tuple[Sequence[float], Sequence[float]]], st
     strength : the bundling strength slider (0-100, default 50).
     keys : optional flow keys (``source + "→" + target``); flows with equal keys
         share the path of the *last* of them, as in the JS ``Map``.
+    undirected : lines without direction (undirected flows): flows that run in opposite
+        directions attract each other too.
     threshold, step, iterations : override the compatibility threshold
         (``0.9 - 0.008 * strength``), the initial step ``S`` (``0.1 + 0.5 *
         strength / 100``) and the first cycle's iterations (90) - the hidden
@@ -1408,6 +1518,7 @@ def bundle_flows(segments: Sequence[Tuple[Sequence[float], Sequence[float]]], st
     1000-unit frame; the result is smoothed twice. Bit-identical to the JS.
 
     JS: FlowBundling.js:compute
+    JS: FlowBundling.js:opposite
     """
     np = _np()
     n_in = len(segments)
@@ -1444,7 +1555,7 @@ def bundle_flows(segments: Sequence[Tuple[Sequence[float], Sequence[float]]], st
     length = _hypot_np(q[:, 0] - p[:, 0], q[:, 1] - p[:, 1])
 
     thr = _or(threshold, 0.9 - 0.008 * strength)
-    comp = _compatibility_lists(p, q, length, thr)
+    comp = _compatibility_lists(p, q, length, thr, undirected)
 
     K = 0.1
     S = _or(step, 0.1 + 0.5 * strength / 100)
@@ -1458,6 +1569,11 @@ def bundle_flows(segments: Sequence[Tuple[Sequence[float], Sequence[float]]], st
     for e, c in enumerate(comp):
         nb[e, :len(c)] = c
         has[e, :len(c)] = True
+    # opposite: point k of one flow goes with point P + 1 - k of the other
+    opp = np.zeros_like(has)
+    if undirected:
+        vx, vy = q[:, 0] - p[:, 0], q[:, 1] - p[:, 1]
+        opp = has & (vx[:, None] * vx[nb] + vy[:, None] * vy[nb] < 0)
     for _cyc in range(6):
         pts = [_resample(pl, P) for pl in pts]
         X = np.array([[pt[0] for pt in pl] for pl in pts], dtype=float)  # (E, P+2)
@@ -1474,8 +1590,12 @@ def bundle_flows(segments: Sequence[Tuple[Sequence[float], Sequence[float]]], st
                     break
                 r = np.nonzero(rows)[0]
                 qn = nb[r, m]
-                dx = X[qn, 1:P + 1] - px[r]
-                dy = Y[qn, 1:P + 1] - py[r]
+                QX, QY = X[qn, 1:P + 1], Y[qn, 1:P + 1]
+                if undirected:
+                    flip = opp[r, m][:, None]
+                    QX, QY = np.where(flip, QX[:, ::-1], QX), np.where(flip, QY[:, ::-1], QY)
+                dx = QX - px[r]
+                dy = QY - py[r]
                 dist = _hypot_np(dx, dy)
                 ok = dist > 1e-4
                 with np.errstate(invalid="ignore", divide="ignore"):
@@ -1538,7 +1658,7 @@ def trim_polyline(pts: Sequence[Sequence[float]], start_cut: float, end_cut: flo
 def offset_polyline(pts: Sequence[Sequence[float]], off: float) -> List[List[float]]:
     """Shift every vertex ``off`` px to the right of travel (central-difference normals).
 
-    JS: FlowBundling.js:offsetPolyline
+    JS: FlowCurves.js:offsetLine
     """
     pts = [[float(p[0]), float(p[1])] for p in pts]
     out = []
@@ -1554,9 +1674,11 @@ def offset_polyline(pts: Sequence[Sequence[float]], off: float) -> List[List[flo
 
 
 def bundled_flow_path_d(style: str, pixel_path: Sequence[Sequence[float]], width: float, r0: float, r1: float,
-                        symbology: Optional[Mapping[str, Any]] = None) -> Optional[str]:
+                        symbology: Optional[Mapping[str, Any]] = None, apart: bool = True,
+                        line_style: str = "taperedEnds") -> Optional[str]:
     """SVG path of a bundled flow: the chosen style drawn along the bundled centre
-    line (``pixel_path``: the bundled polyline converted to screen pixels).
+    line (``pixel_path``: the bundled polyline converted to screen pixels). ``apart``: keep
+    opposite bundles side by side (directed flows only); ``style="undirected"`` draws lines.
 
     ``None`` when the trimmed path is too short (the flow is not drawn), and
     :data:`UNBUNDLED` in the (numerically degenerate) case where FlowMapper falls
@@ -1570,12 +1692,5 @@ def bundled_flow_path_d(style: str, pixel_path: Sequence[Sequence[float]], width
     pts = trim_polyline(pixel_path, r0, r1 + (so["endGap"] if so else 0))
     if not pts:
         return None
-    kind = {"curve": "half", "strtHfArw": "half", "tapered": "taper", "tearDrop": "teardrop"}.get(style, "full")
-    if kind == "full":
-        pts = offset_polyline(pts, w / 2 + 1)
-        spec = ({"kind": "full", "taper": so["taper"], "headLen": so["headLen"], "headHalf": so["headHalf"],
-                 "barb": so.get("barb"), "taperPower": so.get("taperPower")} if so else {"kind": "full"})
-        d = polyline_flow_shape(pts, w, spec, sym)
-    else:
-        d = polyline_flow_shape(offset_polyline(pts, w * 0.05), w, {"kind": kind}, sym)
+    d = symbol_along(pts, w, style, apart, sym, line_style)
     return UNBUNDLED if d is None else d

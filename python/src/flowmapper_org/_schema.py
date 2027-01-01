@@ -9,7 +9,7 @@ into (``element``), the element type (``kind``) and its out-of-the-box value in
 ``index.html`` (``default``).
 """
 
-SOURCE_HASH = '87cac8ed40425b70'
+SOURCE_HASH = 'cf30928f07c72ad9'
 
 SCHEMA = {
     "onlineBaseMapSettings": {
@@ -637,6 +637,65 @@ SCHEMA = {
             ]
         },
         "symbology": {
+            "element": None,
+            "default": None,
+            "kind": None
+        },
+        "flowDirection": {
+            "element": "radio:Flow_Type",
+            "default": "directed",
+            "kind": "radio",
+            "options": [
+                "directed",
+                "undirected",
+                "net"
+            ]
+        },
+        "lineStyle": {
+            "element": "Flow_LineStyle-Select",
+            "default": "taperedEnds",
+            "kind": "select",
+            "options": [
+                "taperedEnds",
+                "plain"
+            ]
+        },
+        "flowLayout": {
+            "element": "Flow_Layout-Select",
+            "default": "auto",
+            "kind": "select",
+            "options": [
+                "auto",
+                "uniform",
+                "straight",
+                "bundled"
+            ]
+        },
+        "flowColorBy": {
+            "element": "Flow_ColorBy-Select",
+            "default": "volume",
+            "kind": "select",
+            "options": [
+                "volume",
+                "imbalance"
+            ]
+        },
+        "pairRows": {
+            "element": "Flow_PairRows-Select",
+            "default": "auto",
+            "kind": "select",
+            "options": [
+                "auto",
+                "sum",
+                "once"
+            ]
+        },
+        "legendShare": {
+            "element": "Flow_LegendShare-CB",
+            "default": True,
+            "kind": "checkbox"
+        },
+        "lineCurves": {
             "element": None,
             "default": None,
             "kind": None

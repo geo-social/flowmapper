@@ -1,7 +1,9 @@
 """Generate the example notebooks in this folder.
 
     ..\\.venv\\Scripts\\python.exe _build_notebooks.py           # write the .ipynb files
-    ..\\.venv\\Scripts\\python.exe _build_notebooks.py --run     # ...and execute them in place
+    ..\\.venv\\Scripts\\python.exe _build_notebooks.py --run     # ...and execute them, all at the same time
+
+Numbers choose some of the notebooks: ``_build_notebooks.py --run 00 04``.
 
 The notebooks use the example data of the public FlowMapper repository
 (https://github.com/geo-social/flowmapper, folder ``Data``). Set the environment
@@ -9,6 +11,7 @@ variable ``FLOWMAPPER_DATA`` to that folder if your clone is not at
 ``D:\\GitHub\\flowmapper\\Data``.
 """
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import nbformat as nbf
@@ -38,105 +41,43 @@ pd.set_option("display.width", 160)
 pd.set_option("display.max_columns", 20)
 print("flowmapper.org", fm.__version__, "- mirrors FlowMapper.org", fm.FLOWMAPPER_WEB_VERSION)
 
-# ---------------------------------------------------------------------------------------------
-# The look used in these notebooks: figure-ground contrast.
-#   * flows are the figure: Tapered Fading Full Arrow (TAF), dark colour ramps, full opacity;
-#   * regions are the ground: their colours are kept but drawn pale (35 % opacity);
-#   * nodes are drawn on top of the flows, dark grey with a white outline.
-# figure_ground() only sets ordinary FlowMapper settings, so the projects still open on
-# FlowMapper.org. CONTRAST holds two Python-only drawing options (never saved in the file):
-#   flow_contrast - raises the opacity of the fading arcs, so small flows stay visible;
-#   flow_halo     - a thin white casing that separates flows from the regions below.
-# ---------------------------------------------------------------------------------------------
-CONTRAST = dict(flow_contrast=0.5, flow_halo=("#ffffff", 0.7))
-
-# Zoom extents (west, south, east, north), a drawing option: render(..., extent=...).
-# The legend and title are kept outside the extent.
-LOWER48 = (-125, 24, -66.5, 49.5)
-EUROPE = (-12, 34, 58, 68)
-
-
-def us_extent(p):
-    """LOWER48 when most of the project's nodes are in the contiguous U.S., else None.
-
-    Every U.S. map in these notebooks is zoomed to the lower 48 (not Alaska and Hawaii):
-    map_image() / show() use this whenever no extent is given."""
-    ns = p.node_settings
-    xf, yf = ns.get("X"), ns.get("Y")
-    if p.nodes is None or xf not in p.nodes.columns or yf not in p.nodes.columns:
-        return None
-    x = pd.to_numeric(p.nodes[xf], errors="coerce")
-    y = pd.to_numeric(p.nodes[yf], errors="coerce")
-    ok = x.notna() & y.notna()
-    if not ok.any():
-        return None
-    w, s, e, n = LOWER48
-    inside = (x[ok].between(w, e) & y[ok].between(s, n)).mean()
-    return LOWER48 if inside >= 0.8 else None
-
-# Dark ramps (light end, dark end). The light end is a mid-tone, so the smallest flows
-# are still clearly visible; a ColorBrewer ramp such as "Blues" starts almost white.
-FLOW_RAMPS = {
-    "navy":   ("#4a6fa5", "#0b1f4b"),
-    "orange": ("#f16913", "#7f2704"),
-    "purple": ("#807dba", "#3f007d"),
-    "teal":   ("#3a9e8f", "#00332b"),
+# The look used in these notebooks: dark flows over pale regions, nodes on top with a white edge.
+# It is a dictionary of ordinary settings: m.update(LOOK).
+LOOK = {
+    "flows":   {"style": "tapered fading arrow", "opacity": 1},
+    "nodes":   {"color": "#3d3d3d", "opacity": 1, "outline": ["#ffffff", 0.8]},
+    "regions": {"opacity": 0.35, "outline": ["#9e9e9e", 0.4]},
+    "map":     {"top_layer": "nodes"},
 }
 
+# Two settings for images only, given when a map is drawn or saved: m.draw(**CONTRAST).
+# Contrast makes faint flows stronger; the halo is a thin white edge around each flow.
+CONTRAST = {"flows_contrast": 0.5, "flows_halo": ["#ffffff", 0.7]}
 
-def figure_ground(p, flows="navy", region_opacity=35, node_color="#3d3d3d"):
-    """Pale regions, dark prominent flows, nodes on top (ordinary FlowMapper settings)."""
-    lo, hi = FLOW_RAMPS[flows] if flows in FLOW_RAMPS else flows
-    p.flow_settings.update(flowStyleName="TAF", clrScheme="Custom", minCustomColor=lo, maxCustomColor=hi,
-                           fillOpacity=100)
-    p.region_settings.update(fillOpacity=region_opacity, strokeColor="#9e9e9e", strokeWidth=0.4)
-    p.node_settings.update(clrScheme="Custom", minCustomColor=node_color, maxCustomColor=node_color,
-                           noAttrFillColor=node_color, strokeColor="#ffffff", strokeWidth=0.8, fillOpacity=100)
-    p.view_settings["drawingOrder"] = "nodes"          # nodes on top of flows
-    return p
+# Flow colors for low and high values. The light end is a mid-tone, so the smallest flows
+# are still visible; a ColorBrewer scheme such as "Blues" starts almost white.
+RAMPS = {
+    "navy":   ["#4a6fa5", "#0b1f4b"],
+    "orange": ["#f16913", "#7f2704"],
+    "purple": ["#807dba", "#3f007d"],
+    "teal":   ["#3a9e8f", "#00332b"],
+}
 
-
-def size_nodes_by_total_flow(p, rmin=2, rmax=16, title="Total flow (in + out)", measure="__fm:grossflow"):
-    """Circle size = gross flow (in-flow + out-flow), calculated from the flows.
-
-    measure="__fm:inflow" sizes by flow received instead: better when one origin sends
-    everything (refugees from one country), where the origin's total would dwarf the rest."""
-    p.node_settings.update(ifMapAttribute=True, volume=measure, cfMethod="Proportional",
-                           radiusMin=rmin, radiusMax=rmax, legendTitle=title)
-    return p
+# Areas to show, for map.extent: [west, south, east, north]
+LOWER48 = [-125, 24, -66.5, 49.5]      # U.S. maps show the lower 48, not Alaska and Hawaii
+EUROPE = [-12, 34, 58, 68]
 
 
-_seen_notices = set()
-
-
-def map_image(project, contrast=True, **render_options):
-    """Draw a project at its own size and return the picture as an array.
-
-    contrast=True adds the CONTRAST drawing options; False draws exactly as FlowMapper.org.
-    Legends, title and scale bar are sized in screen pixels, so maps are drawn on their own
-    and then tiled, rather than squeezed into small subplot axes."""
-    opts = {**(CONTRAST if contrast else {}), **render_options}
-    if "extent" not in opts and us_extent(project) is not None:
-        opts["extent"] = LOWER48         # U.S. data: the lower 48, never Alaska and Hawaii
-    r = project.render(**opts)       # with an extent, the title and legend are kept off the extent
-    for n in r.notices:                     # FlowMapper's messages, each shown once
-        if n not in _seen_notices:
-            _seen_notices.add(n)
-            print("notice:", n)
+def map_image(m, contrast=True, **settings):
+    """A map as a picture, to put it next to others. Text and legends keep their size this way."""
     buf = io.BytesIO()
-    r.fig.savefig(buf, format="png")
+    m.draw(**{"dpi": 96, **(CONTRAST if contrast else {}), **settings}).save(buf, format="png")
     buf.seek(0)
     return plt.imread(buf)
 
 
-def show(project, width=1000, height=700, contrast=True, **render_options):
-    """Draw one map in the notebook."""
-    show_grid([map_image(project, contrast, width=width, height=height, **render_options)], ncols=1,
-              width=width / 70)
-
-
 def show_grid(images, titles=None, ncols=3, width=22):
-    """Tile pictures (arrays from map_image or plt.imread) in a grid."""
+    """Pictures (from map_image or plt.imread) in rows and columns."""
     nrows = -(-len(images) // ncols)
     h, w = images[0].shape[:2]
     fig, axes = plt.subplots(nrows, ncols, figsize=(width, width / ncols * h / w * nrows + 0.4 * nrows), squeeze=False)
@@ -149,17 +90,10 @@ def show_grid(images, titles=None, ncols=3, width=22):
     plt.show()
 
 
-def compare_settings(base, variants, ncols=3, width=900, height=600, **render_options):
-    """Draw copies of `base`, each with some settings changed.
-
-    variants = {"label": {"flow_settings": {...}, "node_settings": {...}, ...}, ...}"""
-    images = []
-    for label, change in variants.items():
-        q = base.copy()
-        for block, values in change.items():
-            getattr(q, block).update(values)
-        images.append(map_image(q, width=width, height=height, **render_options))
-    show_grid(images, list(variants), ncols=ncols)'''
+def compare_settings(m, variants, ncols=3, size=(900, 600), **settings):
+    """The same map with different settings: variants = {"title of the picture": {settings}, ...}"""
+    show_grid([map_image(m.copy().update(change), size=size, **settings) for change in variants.values()],
+              list(variants), ncols=ncols)'''
 
 
 def md(s):
@@ -173,9 +107,8 @@ def code(s):
 SETUP_MD = md("""
 ### Setup
 
-Imports, the data folder, and a few helpers used below: `figure_ground()` (the high-contrast look),
-`size_nodes_by_total_flow()`, `show()` / `map_image()` / `show_grid()` (draw maps) and
-`compare_settings()` (draw the same map with different settings side by side).
+Imports, the data folder, the settings that the notebooks share (`LOOK`, `CONTRAST`, `RAMPS`) and
+three helpers that put maps side by side: `map_image()`, `show_grid()` and `compare_settings()`.
 """)
 
 NB = {}
@@ -183,302 +116,343 @@ NB = {}
 # =============================================================================================
 NB["00_parameters_guide.ipynb"] = [
     md("""
-# 0. How to change the map: a guide to the parameters
+# 0. How to change the map: a guide to the settings
 
-A FlowMapper project has **data** (nodes, flows, region polygons, a region attribute table) and
-**settings blocks**, one per panel of FlowMapper.org. In Python each block is a dictionary on the
-project. The keys are exactly the ones in the project file, so a map styled here opens unchanged on
-FlowMapper.org (File > Project > Load Project).
+A flow map is one object, `fm.FlowMap`. It holds the **data** (flows, nodes, regions, a region table)
+and the **settings**. The settings are a nested dictionary with six sections:
 
-| Python attribute | FlowMapper.org panel | project-file key |
+| Section | What it sets | On FlowMapper.org |
 |---|---|---|
-| `p.flow_settings` | Flows tab | `flowMapFileSettings` |
-| `p.node_settings` | Nodes tab | `pointMapFileSettings` |
-| `p.region_settings` | Regions tab (symbology) | `selfDesignedBaseMapSettings` |
-| `p.region_join` | Regions tab (join fields) | `choroplethMapSettings` |
-| `p.basemap_settings` | Base map, projection, title, north arrow | `onlineBaseMapSettings` |
-| `p.view_settings` | View menu (dark mode, drawing order, legends) | `viewSettings` |
+| `flows` | flow lines, and the columns of the flow table | Flows tab |
+| `nodes` | circles, and the columns of the node table | Nodes tab |
+| `regions` | polygons under the flows | Regions tab |
+| `map` | projection, base map, title, size, dark mode | Base Map tab, View menu |
+| `legend` | the legend box | View menu |
+| `labels` | your own map labels | Base Map tab |
 
-Change a value with `p.flow_settings["numTopFlows"] = 50`, or several at once with
-`p.flow_settings.update(numTopFlows=50, widthMax=20)`. Then draw the map with
-`p.render(...)` / `p.save_map(...)`, or save the project with `p.save(...)`.
+`m.update(...)` changes settings. All others stay as they are. These two lines do the same:
 
-This notebook goes through the settings one panel at a time, each time drawing the same map with
-different values. Run a cell, change a value, run it again.
+```python
+m.update({"flows": {"top": 50, "width": [4, 20]}})
+m.update(flows_top=50, flows_width=[4, 20])
+```
+
+A wrong name or value raises an error that says what to use. `m.draw()` draws the map and
+`m.save("map.png")` writes it to a file.
+
+This notebook goes through the sections, each time drawing the same map with different settings.
+Run a cell, change a value, run it again.
 """),
     SETUP_MD,
     code(SETUP),
     md("""
 ## The example map
 
-Family-tree migration between U.S. states, 1887–1924 (Koylu et al., 2020): 49 state nodes, 2,326
-flows and state polygons. `fm.Project.from_data` reads the same files you upload on FlowMapper.org
-and guesses the ID, coordinate, origin, destination and volume fields as the web site does.
+Family-tree migration between U.S. states, 1887–1924 (Koylu et al., 2020): 49 states, 2,326 flows and
+state polygons. `fm.FlowMap` reads the same files that you upload on FlowMapper.org and finds the
+columns as the web site does.
 """),
     code(r'''
 F = DATA / "FamilyTree"
-base = fm.Project.from_data(
-    F / "nodes_states_1789_1924.csv",                     # nodes: id + longitude/latitude
-    F / "flows_1887_1924.csv",                            # flows: origin, destination, volume
+base = fm.FlowMap(
+    F / "flows_1887_1924.csv",                            # flows: origin, destination, value
+    F / "nodes_states_1789_1924.csv",                     # nodes: id, longitude, latitude
     regions=F / "regions_states_latlon(base map input).json",
-    region_table=F / "nodes_states_1789_1924.csv",        # values to colour the regions by
-    name="Family-tree migration 1887-1924")
+    region_table=F / "nodes_states_1789_1924.csv",        # values for the colors of the regions
+    name="Family-tree migration 1887-1924",
+    map_extent=LOWER48)
 print(base)
-print("node fields:", {k: base.node_settings[k] for k in ("id", "X", "Y")})
-print("flow fields:", {k: base.flow_settings[k] for k in ("origin", "destination", "volume")})'''),
+base.to_spec(full=True)["flows"]'''),
     md("""
-Every setting starts at FlowMapper.org's default. With defaults the regions are not coloured yet,
-the flows are Tapered Fading Full Arrows in the default navy and the nodes are not sized. Below,
-`contrast=False` draws exactly what FlowMapper.org would draw.
+`to_spec()` gives the settings as a dictionary. With `full=True` it holds every setting that has an
+effect, here with FlowMapper.org's defaults and the columns that were found. This is the map with the
+defaults:
 """),
-    code(r'''show(base, contrast=False)'''),
+    code(r'''base.draw(size=(1000, 700))'''),
+    md("""
+`m.notices` holds what FlowMapper.org would tell you about the data and the map.
+"""),
+    code(r'''base.notices'''),
     md("""
 ### The look used in these notebooks
 
-`figure_ground()` (defined in the setup cell, read it!) sets a handful of ordinary settings for
-figure-ground contrast: dark flows at full opacity, pale regions, nodes on top with a white
-outline. `size_nodes_by_total_flow()` sizes nodes by their total flow. The drawing options in
-`CONTRAST` (`flow_contrast`, `flow_halo`) are added by `show()` unless `contrast=False`.
+`LOOK`, defined in the setup cell, is a small dictionary of settings: flows at full opacity, pale
+regions, and nodes on top with a white outline. The second `update` adds what belongs to this map.
+`CONTRAST` holds two settings for images only. They are given to `draw()`, so they change this drawing
+and not the map.
 """),
     code(r'''
-base.region_join.update(geoId="rootsid", CSVId="rootsid", value="Netflow_1887_1924")
-base.region_settings.update(ifMapRegionAttribute=True, cfMethod="ManualBreak", clrScheme="RdBu", ifFlipColor=True,
-                           clsNum=5, breakInput="-4700 -2000 -500 500 2000 12300",
-                           legendTitle="Net migration 1887-1924")
-base.flow_settings.update(numTopFlows=100, legendTitle="Migrants 1887-1924")
-figure_ground(base, flows="purple")
-size_nodes_by_total_flow(base)
-show(base)'''),
+base.update(LOOK)
+base.update({
+    "flows":   {"color": RAMPS["purple"], "top": 100, "legend": "Migrants 1887-1924"},
+    "nodes":   {"size": {"by": "gross flow", "range": [2, 16]}, "legend": "Total flow (in + out)"},
+    "regions": {"color": {"by": "Netflow_1887_1924", "scheme": "RdBu", "reverse": True},
+                "classes": [-4700, -2000, -500, 500, 2000, 12300],
+                "legend": "Net migration 1887-1924"},
+})
+base.draw(size=(1000, 700), **CONTRAST)'''),
     md("""
-## 1. Flows (`p.flow_settings`)
+## 1. Flows
 
-| key | what it does | values |
+| Setting | What it does | Values |
 |---|---|---|
-| `origin`, `destination`, `volume` | the columns of the flow table | column names |
-| `flowStyleName` | flow symbol | `"TAF"` Tapered Fading Full Arrow (stored as `"nyt"`), `"CHA"` Curve Half Arrow (`"curve"`), `"SHA"` Straight Half Arrow (`"strtHfArw"`) |
-| `numTopFlows` | *Show top flows*: only the largest N flows are drawn | 1–1000 |
-| `cfMethod` | classification of flow volumes | `"Proportional"` (unclassed), `"Quantile"`, `"EqualInterval"`, `"NaturalBreak"`, `"ManualBreak"` |
-| `clsNum` | number of classes | 2–9 |
-| `breakInput` | manual breaks (with `ManualBreak`) | `"min b1 b2 ... max"` |
-| `clrScheme` | colours | ColorBrewer name (`"Blues"`, `"OrRd"`...), `"Custom"`, `"Black"` (TAF navy), `"LinGrad"` (origin → destination) |
-| `minCustomColor`, `maxCustomColor` | ends of a `"Custom"` ramp | `"#rrggbb"` |
-| `originColor`, `destinationColor` | ends of `"LinGrad"` | `"#rrggbb"` |
-| `ifFlipColor` | reverse the ramp | `True` / `False` |
-| `widthMin`, `widthMax` | thinnest / thickest flow, px | numbers |
-| `fillOpacity` | opacity, % | 0–100 |
-| `strokeColor`, `strokeWidth` | outline (not used by TAF) | colour, px |
-| `symbology` | shape: `curvature`, `bend`, `headLength`, `headWidth`, `bundle`, `bundleStrength` | dict |
-| `isDisplayedAsAbs` | rank negative volumes by absolute value | `True` / `False` |
-| `legendTitle`, `decimalPlaces` | legend text | text, integer |
+| `origin`, `destination`, `value` | columns of the flow table (found automatically) | names of columns |
+| `style` | flow symbol | `"tapered fading arrow"`, `"curved half arrow"`, `"straight half arrow"`, `"swept arrow"`, ... |
+| `top` | show only the largest flows | a number, or `"all"` |
+| `width` | thinnest and thickest flow, in pixels | `[4, 14]` |
+| `color` | one color, a color for low and for high values, a scheme, or a gradient from origin to destination | `"navy"`, `["#807dba", "#3f007d"]`, `"Blues"`, `{"origin": ..., "destination": ...}` |
+| `classes` | how values become widths and colors | `"proportional"`, `"quantile"`, `"equal interval"`, `"natural breaks"`, or a list of class limits |
+| `opacity` | 0 is invisible, 1 is solid | 0 to 1 |
+| `outline` | outline (the tapered fading arrow has none) | color, width, or `[color, width]` |
+| `shape` | shape of the symbols | `curvature`, `bend`, `head_length`, `head_width` |
+| `bundle` | draw flows that run the same way together | `True`, or a strength from 0 to 1 |
+| `type` | directed flows, one line for each pair, or net flows | `"directed"`, `"undirected"`, `"net"` |
+| `legend` | title of the legend, or `False` | text |
+
+The reference at the end of this notebook lists all settings.
 """),
-    md("### Flow style"),
+    md("### Flow style: `flows.style`"),
     code(r'''
 compare_settings(base, {
-    "TAF - Tapered Fading Full Arrow": {"flow_settings": {"flowStyleName": "TAF"}},
-    "CHA - Curve Half Arrow":   {"flow_settings": {"flowStyleName": "CHA"}},
-    "SHA - Straight Half Arrow": {"flow_settings": {"flowStyleName": "SHA"}},
+    "tapered fading arrow": {"flows": {"style": "tapered fading arrow"}},
+    "curved half arrow": {"flows": {"style": "curved half arrow"}},
+    "straight half arrow": {"flows": {"style": "straight half arrow"}},
 }, legend=False)'''),
     md("""
-### How many flows: `numTopFlows`
+### How many flows: `flows.top`
 
-The most effective way to make a flow map readable is to show fewer flows.
+The best way to make a flow map readable is to show fewer flows.
 """),
     code(r'''
-compare_settings(base, {f"numTopFlows = {n}": {"flow_settings": {"numTopFlows": n}} for n in (30, 100, 300)},
-                 legend=False)'''),
+compare_settings(base, {f"top = {n}": {"flows": {"top": n}} for n in (30, 100, 300)}, legend=False)'''),
     md("""
-### Classification: `cfMethod`, `clsNum`, `breakInput`
+### Classification: `flows.classes`
 
-Classes group flow volumes; each class gets one colour and one width.
+Classes group the values of the flows. Each class has one color and one width. A list gives your own
+class limits, from the smallest to the largest value.
 """),
     code(r'''
 compare_settings(base, {
-    "Proportional (unclassed)": {"flow_settings": {"cfMethod": "Proportional"}},
-    "NaturalBreak, 5 classes": {"flow_settings": {"cfMethod": "NaturalBreak", "clsNum": 5}},
-    "ManualBreak 100 250 500 1000": {"flow_settings": {"cfMethod": "ManualBreak", "breakInput": "1 100 250 500 1000 8000"}},
-}, legend={"flows": True, "nodes": False, "regions": False})'''),
+    "proportional (no classes)": {"flows": {"classes": "proportional"}},
+    "natural breaks, 5 classes": {"flows": {"classes": {"method": "natural breaks", "count": 5}}},
+    "[1, 100, 250, 500, 1000, 8000]": {"flows": {"classes": [1, 100, 250, 500, 1000, 8000]}},
+}, nodes_legend=False, regions_legend=False)'''),
     md("""
-### Colour: `clrScheme`, custom ramps, opacity
+### Color: `flows.color`, `flows.opacity`
 
-Light ColorBrewer ramps start almost white, so the smallest flows nearly disappear against pale
-regions. A `"Custom"` ramp from a mid-tone to a dark colour keeps every flow visible.
-`fillOpacity` below 100 makes flows fade into the regions.
+Light ColorBrewer schemes start almost white, so the smallest flows nearly disappear over pale
+regions. Two colors of your own, from a mid-tone to a dark color, keep every flow visible. With an
+opacity below 1, flows fade into the regions.
 """),
     code(r'''
 compare_settings(base, {
-    'clrScheme "Blues" (fades out)': {"flow_settings": {"clrScheme": "Blues", "cfMethod": "NaturalBreak"}},
-    'Custom #f16913 -> #7f2704': {"flow_settings": {"clrScheme": "Custom", "minCustomColor": "#f16913", "maxCustomColor": "#7f2704", "cfMethod": "NaturalBreak"}},
-    'fillOpacity = 50 (too faint)': {"flow_settings": {"fillOpacity": 50}},
-}, legend={"flows": True, "nodes": False, "regions": False})'''),
+    '"Blues" (fades out)': {"flows": {"color": "Blues", "classes": "natural breaks"}},
+    '["#f16913", "#7f2704"]': {"flows": {"color": ["#f16913", "#7f2704"], "classes": "natural breaks"}},
+    "opacity = 0.5 (too faint)": {"flows": {"opacity": 0.5}},
+}, nodes_legend=False, regions_legend=False)'''),
     md("""
-### Width: `widthMin`, `widthMax`
+### Width: `flows.width`
 """),
     code(r'''
 compare_settings(base, {
-    "widthMin 1, widthMax 8": {"flow_settings": {"widthMin": 1, "widthMax": 8}},
-    "widthMin 4, widthMax 14 (default)": {"flow_settings": {"widthMin": 4, "widthMax": 14}},
-    "widthMin 3, widthMax 24": {"flow_settings": {"widthMin": 3, "widthMax": 24}},
-}, legend={"flows": True, "nodes": False, "regions": False})'''),
+    "width = [1, 8]": {"flows": {"width": [1, 8]}},
+    "width = [4, 14] (default)": {"flows": {"width": [4, 14]}},
+    "width = [3, 24]": {"flows": {"width": [3, 24]}},
+}, nodes_legend=False, regions_legend=False)'''),
     md("""
-### Shape: `symbology`
+### Shape: `flows.shape`, `flows.bundle`
 
-`symbology` is a dictionary; change one entry and keep the others. `bundle` gathers flows with
-similar directions (edge bundling, up to 1,500 flows).
+In `shape`, 1 is the normal shape of the style. `bundle` draws flows with similar directions together
+(edge bundling, up to 1,500 flows).
 """),
     code(r'''
-sym = base.flow_settings["symbology"]
-compare_settings(base, {
-    "curvature 2 (CHA)": {"flow_settings": {"flowStyleName": "CHA", "symbology": {**sym, "curvature": 2}}},
-    "large heads (CHA)": {"flow_settings": {"flowStyleName": "CHA", "symbology": {**sym, "headLength": 2, "headWidth": 2}}},
-    "bundled, strength 70 (CHA)": {"flow_settings": {"flowStyleName": "CHA", "symbology": {**sym, "bundle": True, "bundleStrength": 70}}},
+curved = base.copy().update({"flows": {"style": "curved half arrow"}})
+compare_settings(curved, {
+    "curvature 2": {"flows": {"shape": {"curvature": 2}}},
+    "large heads": {"flows": {"shape": {"head_length": 2, "head_width": 2}}},
+    "bundle = 0.7": {"flows": {"bundle": 0.7}},
 }, legend=False)'''),
     md("""
-## 2. Nodes (`p.node_settings`)
+## 2. Nodes
 
-| key | what it does | values |
+| Setting | What it does | Values |
 |---|---|---|
-| `id`, `X`, `Y` | the columns of the node table (X = longitude, Y = latitude, WGS84) | column names |
-| `ifMapAttribute` | size/colour nodes by a value | `True` / `False` |
-| `volume` | the value: a node column, or a measure calculated from the flows | column name, `"__fm:inflow"`, `"__fm:outflow"`, `"__fm:grossflow"` (total), `"__fm:netflow"`, `"__fm:netflowratio"` |
-| `cfMethod`, `clsNum`, `breakInput` | classification of node values | as for flows |
-| `clrScheme`, `minCustomColor`, `maxCustomColor`, `ifFlipColor` | colours | as for flows |
-| `radiusMin`, `radiusMax` | smallest / largest circle, px | numbers |
-| `fillOpacity`, `strokeColor`, `strokeWidth` | fill opacity %, outline | |
-| `noAttrFillColor`, `noAttrRadius` | nodes when `ifMapAttribute` is off | colour, px |
-| `showNoFlowNodes` | also draw nodes without displayed flows | `True` / `False` |
+| `id`, `longitude`, `latitude` | columns of the node table (found automatically) | names of columns |
+| `size` | one radius, or what the size shows | `4`, `"gross flow"`, `{"by": "inflow", "range": [2, 16]}` |
+| `color`, `classes`, `opacity`, `outline`, `legend` | as for flows | |
+| `show_unconnected` | also draw places without a flow on the map | `True` / `False` |
 
-Sizing nodes by **total flow** (`__fm:grossflow`) shows where movement concentrates. **Net flow**
-(`__fm:netflow`, in − out) needs a diverging scheme. With an odd number of classes and breaks
-symmetric around 0, the middle class is white, so nodes that gain and lose about equally stand
-out from clear winners (blue) and losers (red). Circle size shows the absolute value.
+`size.by` takes a column of the node table, or a measure that is calculated from the flows:
+`"inflow"`, `"outflow"`, `"gross flow"` (the total), `"net flow"` or `"net flow ratio"`. Size and color
+show the same value.
+
+**Gross flow** shows where movement concentrates. **Net flow** (in − out) needs a diverging color
+scheme. With an odd number of classes and limits symmetric around 0, the middle class is white. Places
+that gain and lose about equally then stand out from those that gain (blue) and lose (red). The size of
+the circle shows the absolute value.
 """),
     code(r'''
-net = fm.node_measures(base.flows, "orgState", "destState", "flows")["netflow"]
+net = base.node_measures()["Netflow"]
 M = float(np.ceil(net.abs().max() / 100) * 100)
 a, b = round(M / 4, -2), round(M / 20, -2)
-net_breaks = f"{-M:g} {-a:g} {-b:g} {b:g} {a:g} {M:g}"
-print("symmetric breaks:", net_breaks)
+net_classes = [-M, -a, -b, b, a, M]
+print("symmetric class limits:", net_classes)
 
-plain = base.copy()
-plain.region_settings["ifMapRegionAttribute"] = False      # plain regions: the nodes carry the net flow
+plain = base.copy().update({"regions": {"color": {"by": None}}})      # plain regions: the nodes show the net flow
 compare_settings(plain, {
-    "total flow (gross), one colour": {"node_settings": {"volume": "__fm:grossflow"}},
-    "net flow, RdBu, white middle class": {"node_settings": {
-        "volume": "__fm:netflow", "cfMethod": "ManualBreak", "clrScheme": "RdBu", "clsNum": 5,
-        "breakInput": net_breaks, "strokeColor": "#555555", "legendTitle": "Net migration (in - out)"}},
-}, ncols=2, width=1000, height=650, legend={"flows": False, "nodes": True, "regions": False})'''),
+    "gross flow, one color": {"nodes": {"size": {"by": "gross flow"}}},
+    "net flow, RdBu, white middle class": {"nodes": {
+        "size": {"by": "net flow"}, "color": "RdBu", "classes": net_classes,
+        "outline": "#555555", "legend": "Net migration (in - out)"}},
+}, ncols=2, size=(1000, 650), flows_legend=False, regions_legend=False)'''),
     code(r'''
 compare_settings(base, {
-    "radius 2 - 10": {"node_settings": {"radiusMin": 2, "radiusMax": 10}},
-    "radius 3 - 24": {"node_settings": {"radiusMin": 3, "radiusMax": 24}},
-    "not sized (ifMapAttribute False)": {"node_settings": {"ifMapAttribute": False, "noAttrRadius": 4}},
-}, legend={"flows": False, "nodes": True, "regions": False})'''),
+    "range = [2, 10]": {"nodes": {"size": {"range": [2, 10]}}},
+    "range = [3, 24]": {"nodes": {"size": {"range": [3, 24]}}},
+    "size = 4 (all the same)": {"nodes": {"size": 4}},
+}, flows_legend=False, regions_legend=False)'''),
     md("""
-## 3. Regions (`p.region_join`, `p.region_settings`)
+## 3. Regions
 
-The region attribute table is joined to the polygons, like the Regions tab:
-
-| `p.region_join` key | meaning |
-|---|---|
-| `geoId` | property of the polygons that identifies a region |
-| `CSVId` | column of the region table with the same identifiers |
-| `value` | column of the region table to map |
-
-| `p.region_settings` key | what it does | values |
+| Setting | What it does | Values |
 |---|---|---|
-| `ifMapRegionAttribute` | colour regions by `value` | `True` / `False` |
-| `cfMethod`, `clsNum`, `breakInput` | classification | as for flows (also `"Categorical"`) |
-| `clrScheme`, `ifFlipColor`, custom colours | colours | |
-| `fillOpacity` | opacity, %. Keep it low (25–45) so regions stay in the background | 0–100 |
-| `strokeColor`, `strokeWidth` | borders | |
-| `fillColorNoAttr`, `ifHideNull` | regions without a value | colour, `True`/`False` |
+| `join` | columns with the code of the region, in the region table and in the polygons (found automatically) | `"rootsid"`, or `[table column, region property]` |
+| `color` | one color, or a column and its colors | `"#f2f2f2"`, `{"by": "Netflow_1887_1924", "scheme": "RdBu"}` |
+| `classes` | as for flows; also `"linear"` and `"categories"` | |
+| `opacity` | keep it low (0.25 to 0.45), so that the regions stay in the background | 0 to 1 |
+| `outline`, `legend` | as for flows | |
+| `hide_missing` | do not draw regions without a value | `True` / `False` |
 """),
-    code(r'''print("polygon properties:", list(base.regions["features"][0]["properties"]))'''),
+    code(r'''
+print("properties of the polygons:", list(base.regions["features"][0]["properties"]))
+base.region_table.iloc[:3, :8]'''),
     code(r'''
 compare_settings(base, {
-    "fillOpacity 80 (regions compete with flows)": {"region_settings": {"fillOpacity": 80}},
-    "fillOpacity 35 (pale ground)": {"region_settings": {"fillOpacity": 35}},
-    "not coloured": {"region_settings": {"ifMapRegionAttribute": False}},
-}, legend={"flows": False, "nodes": False, "regions": True})'''),
+    "opacity = 0.8 (regions compete with flows)": {"regions": {"opacity": 0.8}},
+    "opacity = 0.35 (pale)": {"regions": {"opacity": 0.35}},
+    "one color": {"regions": {"color": {"by": None}}},
+}, flows_legend=False, nodes_legend=False)'''),
     md("""
-## 4. Map (`p.basemap_settings`, `p.view_settings`)
+## 4. Map
 
-| key | what it does |
-|---|---|
-| `basemap_settings["projection"]` | map projection (`fm.projections.PROJECTION_GROUPS` lists them) |
-| `ifAddTitle`, `title`, `titleSize`, `titleColor` | title |
-| `ifAddDescription`, `description` | text below the map |
-| `ifAddNorthArrow` | north arrow (`view_settings["northArrow"]` holds its style) |
-| `ifAddProjectionLabel` | projection name in the corner |
-| `baseMap`, `baseMapOpacity` | online base map (static maps draw tiles only with `basemap="auto"` and the `contextily` package) |
-| `view_settings["drawingOrder"]` | `"nodes"`: nodes on top of flows; `"flows"`: flows on top |
-| `view_settings["darkMode"]` | dark map |
-| `view_settings["legendVisibility"]` | `{"flows": True, "nodes": True, "regions": True}` |
+| Setting | What it does | Values |
+|---|---|---|
+| `projection` | map projection | `"Albers USA"`, `"Equal Earth"`, `"Web Mercator"`, ... |
+| `title`, `description` | title, and text under the map | text, or `{"text": ..., "size": 24}` |
+| `north_arrow` | north arrow | `True`, or a style such as `"compass"` |
+| `projection_label` | name of the projection in the corner | `True` / `False` |
+| `basemap` | online base map. Images have it only with `True` (needs `flowmapper.org[basemap]` and a connection) | `"light gray"`, `"satellite"`, `True`, `False`, ... |
+| `top_layer` | which layer is on top | `"flows"`, `"nodes"` |
+| `dark` | dark map | `True` / `False` |
+
+`fm.options()` lists settings and the values they take. These are the projections:
 """),
-    code(r'''
-from flowmapper_org.projections import PROJECTION_GROUPS
-PROJECTION_GROUPS'''),
+    code(r'''print(fm.options("map.projection")["values"].iloc[0])'''),
     code(r'''
 compare_settings(base, {
-    "abEqAreaUS + title + north arrow": {"basemap_settings": {"projection": "abEqAreaUS", "ifAddTitle": True,
-        "title": "Family-tree migration, 1887-1924", "titleSize": 24, "ifAddNorthArrow": True}},
-    "laeaNA + projection label": {"basemap_settings": {"projection": "laeaNA", "ifAddProjectionLabel": True}},
-    "flows drawn on top of nodes": {"view_settings": {"drawingOrder": "flows"}},
+    "Albers USA, title, north arrow": {"map": {"projection": "Albers USA", "north_arrow": True,
+                                               "title": {"text": "Family-tree migration, 1887-1924", "size": 24}}},
+    "Lambert North America, projection label": {"map": {"projection": "Lambert North America", "projection_label": True}},
+    "flows on top of nodes": {"map": {"top_layer": "flows"}},
 }, legend=False)'''),
     md("""
-## 5. Drawing options (`p.render(...)`, `p.save_map(...)`)
+## 5. Settings for one drawing
 
-These options change the picture only. They are never written to the project file.
+Settings given to `draw()` or `save()` are used for that image only. The map does not change. Settings of
+the section `map` need no prefix: `m.draw(size=(900, 600), dark=True)`.
 
-| option | meaning |
+Some settings have an effect on images only. A project file for FlowMapper.org does not keep them:
+
+| Setting | What it does |
 |---|---|
-| `width`, `height` | map size in screen pixels (as the browser window on FlowMapper.org) |
-| `dpi` | resolution of saved images (96 = one pixel per screen pixel; 192 or 300 for print) |
-| `projection` | draw in another projection without changing the project |
-| `extent=(west, south, east, north)` | zoom to a lon/lat box |
-| `legend` | `True`, `False` or `{"flows": .., "nodes": .., "regions": ..}` |
-| `legend_loc` | `"lower right"` (FlowMapper), `"lower left"`, `"upper right"`, `"upper left"` |
-| `title`, `north_arrow`, `projection_label`, `scale_bar` | override the project's choice |
-| `dark` | dark mode |
-| `basemap` | `"auto"` = the project's online base map (needs `contextily` and a connection) |
-| `flow_contrast` | **Python only**: 0–1, makes Tapered Fading Full Arrows more opaque (default off = as FlowMapper.org) |
-| `flow_halo` | **Python only**: white casing around flows: `True`, a colour, or `(colour, width_px)` |
+| `map.size` | width and height in screen pixels, like the browser window (the interactive map uses it too) |
+| `map.dpi` | resolution: 96 gives one dot for each pixel of the size, the default is 192 |
+| `map.extent` | the area to show: `[west, south, east, north]` |
+| `map.center`, `map.scale`, `map.padding` | other ways to set the view |
+| `map.scale_bar`, `map.background` | scale bar, color of the page |
+| `legend.position`, `legend.avoid_data` | corner of the legend; make room so that it covers no data |
+| `flows.contrast` | 0 to 1, makes the faint flows of the tapered fading arrow stronger |
+| `flows.halo` | a light edge around flows: `True`, a color, or `[color, width]` |
 """),
     code(r'''
-images = [map_image(base, contrast=False, width=900, height=600, legend=False),
-          map_image(base, contrast=False, width=900, height=600, legend=False, flow_contrast=0.5),
-          map_image(base, contrast=False, width=900, height=600, legend=False, flow_contrast=0.5, flow_halo=("#ffffff", 0.7))]
-show_grid(images, ["as FlowMapper.org", "flow_contrast=0.5", "flow_contrast=0.5 + flow_halo"], ncols=3)'''),
+images = [map_image(base, contrast=False, size=(900, 600), legend=False),
+          map_image(base, contrast=False, size=(900, 600), legend=False, flows_contrast=0.5),
+          map_image(base, contrast=False, size=(900, 600), legend=False, flows_contrast=0.5, flows_halo=["#ffffff", 0.7])]
+show_grid(images, ["as FlowMapper.org", "flows_contrast=0.5", "flows_contrast=0.5 and flows_halo"], ncols=3)'''),
     code(r'''
-# extent=LOWER48 (set in the setup cell) keeps U.S. maps on the contiguous states, not Alaska and
-# Hawaii; map_image()/show() apply it automatically to U.S. data (see us_extent in the setup cell).
-show_grid([map_image(base, width=900, height=600, extent=LOWER48, legend=False),
-           map_image(base, width=900, height=600, extent=LOWER48, dark=True, flow_halo=None, legend=False)],
-          ["extent=LOWER48", "extent=LOWER48, dark=True"], ncols=2, width=20)'''),
+show_grid([map_image(base, size=(900, 600), legend=False, extent=None),
+           map_image(base, size=(900, 600), legend=False, extent=[-106, 28, -82, 43]),
+           map_image(base, size=(900, 600), legend=False, dark=True, flows_halo=False)],
+          ["extent=None (fit to the data)", "extent=[-106, 28, -82, 43]", "dark=True"], ncols=3)'''),
     md("""
-## 6. Save
+## 6. Map templates
 
-* `p.save_map("map.png", width=..., height=..., dpi=192, extent=LOWER48, **CONTRAST)`: PNG, JPG,
-  TIF, SVG or PDF (`save_map` does not add the extent by itself; pass it for U.S. maps);
-* `p.save("project.json")`: open it on FlowMapper.org with File > Project > Load Project;
-* `p.to_html("map.html")`: an interactive map in one HTML file.
+A template is a ready-made design: colors, widths, flow style and node symbols. It holds no data,
+columns, titles or projection, so it works with any flow map. `fm.list_templates()` lists the built-in
+templates. They are the same as on FlowMapper.org.
 """),
     code(r'''
-base.save_map(OUT / "guide_map.png", width=1100, height=750, dpi=192, extent=LOWER48, **CONTRAST)
-base.save_map(OUT / "guide_map.svg", width=1100, height=750, extent=LOWER48, **CONTRAST)
+with pd.option_context("display.max_colwidth", None):
+    display(fm.list_templates())'''),
+    md("""
+The same data with six of them. `template="Atlas"` also works in `fm.FlowMap(...)`.
+"""),
+    code(r'''
+states = fm.FlowMap(
+    F / "flows_1887_1924.csv", F / "nodes_states_1789_1924.csv",
+    regions=F / "regions_states_latlon(base map input).json", map_extent=LOWER48)
+names = ["Atlas", "Headline", "Ink", "Origin to destination", "Night lights", "Balance"]
+compare_settings(states, {name: {"template": name} for name in names}, contrast=False, legend=False)'''),
+    md("""
+### A template and your own settings
+
+A template sets the color of the regions too, here a medium gray that is made for a base map. Your
+settings go on top of the template: here paler regions, other flow colors, fewer flows and a title.
+`to_spec()` writes the map as the name of the template and what you changed.
+"""),
+    code(r'''
+mine = states.copy().update({
+    "template": "Atlas",
+    "flows": {"top": 60, "width": [2, 20], "color": RAMPS["teal"], "legend": "Migrants 1887-1924"},
+    "nodes": {"legend": "Total flow (in + out)"},
+    "regions": {"color": "#eeeeee", "outline": "#bdbdbd"},
+    "map":   {"title": {"text": "Family-tree migration, 1887-1924", "size": 24}},
+})
+mine.to_spec(data=False)'''),
+    code(r'''
+show_grid([map_image(states.copy().update(template="Atlas"), contrast=False, size=(1000, 700)),
+           map_image(mine, contrast=False, size=(1000, 700))],
+          ["Atlas", "Atlas and own settings"], ncols=2)'''),
+    md("""
+## 7. Save
+
+The ending of the file name says what is written:
+
+* `.png`, `.jpg`, `.tif`, `.svg`, `.pdf`: an image;
+* `.html`: an interactive map in one file;
+* `.json`: a project. Open it on FlowMapper.org with File > Project > Load Project;
+* `.spec.json`: the settings and the names of the data files, as JSON that is easy to read;
+* `.fmtemplate.json`: the design as a template, for other data or for FlowMapper.org.
+
+`fm.FlowMap.load()` opens projects and `.spec.json` files again.
+"""),
+    code(r'''
+base.save(OUT / "guide_map.png", size=(1100, 750), **CONTRAST)
+base.save(OUT / "guide_map.svg", size=(1100, 750), **CONTRAST)
+base.save(OUT / "guide_map.html")
 base.save(OUT / "guide_project.json")
-print(sorted(p.name for p in OUT.glob("guide_*")))'''),
+base.save(OUT / "guide_map.spec.json")
+mine.save(OUT / "guide_design.fmtemplate.json")
+print(sorted(f.name for f in OUT.glob("guide_*")))'''),
     md("""
 ## Reference: every setting and its default
 
-The tables below list every key of each block with FlowMapper.org's default value.
+`fm.options()` returns this table. `fm.options("flows")` and `fm.options("flows.color")` return parts of it.
 """),
     code(r'''
-from flowmapper_org.project import schema_defaults, BLOCK_ATTRS
-for block, attr in BLOCK_ATTRS.items():
-    d = schema_defaults(block)
-    print(f"p.{attr}  ({block})")
-    display(pd.DataFrame({"default": {k: repr(v) for k, v in d.items()}}))'''),
+with pd.option_context("display.max_rows", None, "display.max_colwidth", None):
+    for section in ("flows", "nodes", "regions", "map", "legend", "labels"):
+        display(fm.options(section).drop(columns="choices").set_index("name"))'''),
 ]
 
 # =============================================================================================
@@ -490,48 +464,55 @@ Every dataset folder in the FlowMapper repository has a `flowmapper_*.json` proj
 FlowMapper.org with **File > Project > Save Project**, and a `flowmapper_*.png` picture of that map.
 This notebook
 
-1. loads every project file with `fm.Project.load`,
-2. draws it exactly as saved (`contrast=False`) next to the web site's picture,
+1. opens every project file with `fm.FlowMap.load`,
+2. draws it as saved, next to the web site's picture,
 3. checks that a project saved by Python reads back unchanged,
-4. restyles one project for stronger figure-ground contrast.
+4. gives one project a look with more contrast.
 """),
     SETUP_MD,
     code(SETUP),
-    md("## Every project file in the repository"),
+    md("""
+## Every project file in the repository
+
+`to_spec(full=True)` gives the settings of a map as a nested dictionary.
+"""),
     code(r'''
 projects = {}
 rows = []
 for f in sorted(DATA.rglob("flowmapper_*.json")):
-    p = fm.Project.load(f)
-    projects[f.stem] = (f, p)
+    m = fm.FlowMap.load(f)
+    projects[f.stem] = (f, m)
+    s = m.to_spec(full=True, data=False)
     rows.append({
         "project file": f.relative_to(DATA).as_posix(),
-        "regions": len(p.regions["features"]) if p.regions else 0,
-        "nodes": 0 if p.nodes is None else len(p.nodes),
-        "flows": 0 if p.flows is None else len(p.flows),
-        "flow style": p.flow_settings.get("flowStyleName"),
-        "classification": p.flow_settings.get("cfMethod"),
-        "top flows": p.flow_settings.get("numTopFlows"),
-        "projection": p.basemap_settings.get("projection"),
+        "regions": len(m.regions["features"]) if m.regions else 0,
+        "nodes": len(m.nodes),
+        "flows": len(m.flows),
+        "flow style": s["flows"]["style"],
+        "classes": s["flows"]["classes"],
+        "top flows": s["flows"]["top"],
+        "projection": s["map"]["projection"],
     })
 pd.DataFrame(rows)'''),
     md("""
 ## Python map next to the FlowMapper.org picture
 
-`render` returns a `RenderResult`: `r.fig` is a matplotlib figure, `r.legends` the legends, and
-`r.notices` the messages FlowMapper would show. The web pictures have a base map (tiles); the
-Python maps are drawn without tiles here. The web pictures were exported at twice the screen
-resolution, so their symbols look smaller.
+The web pictures have a base map from the internet; the Python maps are drawn without it here. The web
+pictures were exported at twice the screen resolution, so their symbols look smaller. U.S. maps with
+regions are zoomed to the lower 48 states. A project with the dark gray base map is drawn on a dark page.
+Two of them have it, Bananas and Bikeshare; the web picture of Bananas was made with the light one.
 """),
     code(r'''
 def compare(stem):
-    f, p = projects[stem]
+    f, m = projects[stem]
     web = plt.imread(f.with_suffix(".png"))
     h, w = web.shape[:2]
-    scale = 1000 / w                       # draw the Python map with the picture's aspect ratio
-    py = map_image(p, contrast=False, width=w * scale, height=h * scale)
+    us = m.regions is not None and m.to_spec(full=True, data=False)["map"]["projection"] == "Albers USA"
+    py = map_image(m, contrast=False, size=(1000, 1000 * h / w), extent=LOWER48 if us else None)
     show_grid([web, py], ["FlowMapper.org: " + f.with_suffix(".png").name, "Python: flowmapper.org " + fm.__version__],
               ncols=2, width=20)
+    for n in m.notices:
+        print("notice:", n)
 
 for stem in projects:
     print("=" * 20, stem)
@@ -540,30 +521,32 @@ for stem in projects:
 ## Round trip: Python → project file → Python
 """),
     code(r'''
-import json
-
-for stem, (f, p) in projects.items():
-    out = OUT / f"{stem}_roundtrip.json"
-    p.save(out)
-    q = fm.Project.load(out)
-    same = json.dumps(p.to_dict(), sort_keys=True) == json.dumps(q.to_dict(), sort_keys=True)
+for stem, (f, m) in projects.items():
+    again = fm.FlowMap.load(m.save(OUT / f"{stem}_roundtrip.json"))
+    same = (again.to_spec(full=True, data=False) == m.to_spec(full=True, data=False)
+            and again.flows.equals(m.flows) and again.nodes.equals(m.nodes) and again.regions == m.regions)
     print(f"{stem:45s} identical after reload: {same}")'''),
     md("""
 ## Restyle a saved project
 
-The Katrina project as saved (left) and with `figure_ground()`: its region colours drawn pale,
-dark-red flows at full opacity, nodes sized by total flow and drawn on top (right). Only settings
-change, so the restyled project opens on FlowMapper.org too.
+The Katrina project as saved (left) and with more contrast: pale regions, dark-red flows at full
+opacity, and nodes sized by total flow and drawn on top (right). Only settings change, so the restyled
+project opens on FlowMapper.org too.
 """),
     code(r'''
-f, p = projects["flowmapper_katrina_out_2005_06"]
-q = p.copy()
-figure_ground(q, flows=("#e34a33", "#67000d"))
-q.flow_settings.update(numTopFlows=80, widthMax=12)
-size_nodes_by_total_flow(q, rmin=1.5, rmax=14, title="Persons moved (in + out)")
-show_grid([map_image(p, contrast=False, width=1100, height=700), map_image(q, width=1100, height=750, extent=LOWER48)],
-          ["as saved on FlowMapper.org", "figure_ground() + CONTRAST, lower 48"], ncols=2, width=22)
-q.save(OUT / "katrina_2005_06_contrast.json")'''),
+_, saved = projects["flowmapper_katrina_out_2005_06"]
+m = saved.copy().update(LOOK).update({
+    "flows": {"color": ["#e34a33", "#67000d"], "top": 80, "width": [1, 12]},
+    "nodes": {"size": {"by": "gross flow", "range": [1.5, 14]}, "legend": "Persons moved (in + out)"},
+})
+show_grid([map_image(saved, contrast=False, size=(1100, 750), extent=LOWER48), map_image(m, size=(1100, 750), extent=LOWER48)],
+          ["as saved on FlowMapper.org", "with more contrast"], ncols=2)
+m.save(OUT / "katrina_2005_06_contrast.json")'''),
+    md("""
+Without `full=True`, `to_spec()` holds only what differs from FlowMapper's defaults. It is a short
+description of the map, and `fm.FlowMap.from_spec()` reads it.
+"""),
+    code(r'''m.to_spec(data=False)'''),
 ]
 
 # =============================================================================================
@@ -571,8 +554,8 @@ NB["02_build_maps_from_csv.ipynb"] = [
     md("""
 # 2. Build flow maps from CSV files
 
-The same inputs you upload on FlowMapper.org (nodes, flows, region polygons and a region attribute
-table) can be turned into a project with `fm.Project.from_data`.
+`fm.FlowMap` makes a map from the same files that you upload on FlowMapper.org: flows, nodes, region
+polygons and a table with values of the regions.
 
 Data: refugees from Ukraine by country of asylum (UNHCR) and county-to-county migration around
 Hurricane Katrina (IRS), from the FlowMapper repository.
@@ -584,250 +567,240 @@ Hurricane Katrina (IRS), from the FlowMapper repository.
 U = DATA / "Refugees" / "Ukraine"
 display(pd.read_csv(U / "flows_ukraine_refugees_2022.csv").head())
 display(pd.read_csv(U / "nodes_countries.csv").head(3))'''),
+    md("""
+The flow file has two columns with numbers, so `flows_value` names the right one. The other columns are
+found automatically.
+"""),
     code(r'''
-p = fm.Project.from_data(
-    U / "nodes_countries.csv", U / "flows_ukraine_refugees_2022.csv",
+m = fm.FlowMap(
+    U / "flows_ukraine_refugees_2022.csv", U / "nodes_countries.csv",
     regions=U / "regions_europe.geojson",
     region_table=U / "nodes_countries.csv",
-    volume="refugees",                 # the flow file has two numeric fields; choose one
-    name="Ukraine refugees 2022 (built in Python)")
-print(p)
-print("node fields :", {k: p.node_settings[k] for k in ("id", "X", "Y")})
-print("flow fields :", {k: p.flow_settings[k] for k in ("origin", "destination", "volume")})
-print("projection  :", p.basemap_settings["projection"])'''),
+    name="Ukraine refugees 2022 (built in Python)",
+    flows_value="refugees")
+print(m)
+s = m.to_spec(full=True)
+print("nodes      :", {k: s["nodes"][k] for k in ("id", "longitude", "latitude")})
+print("flows      :", {k: s["flows"][k] for k in ("origin", "destination", "value")})
+print("projection :", s["map"]["projection"])'''),
     md("""
-FlowMapper.org's defaults: Tapered Fading Full Arrows, proportional widths, top 100 flows, no region
-colours, unsized nodes.
+FlowMapper.org's defaults: tapered fading arrows with proportional widths, the 100 largest flows, and
+regions and nodes in one color.
 """),
-    code(r'''show(p, contrast=False)'''),
+    code(r'''m.draw(size=(1000, 700))'''),
     md("""
 ### Style it step by step
 
-**Regions**: join GDP per capita to the polygons (`geoId` = polygon property, `CSVId` = table
-column, `value` = column to map) and draw them pale (`fillOpacity` 35).
+**Regions**: color them by GDP per capita. The table and the polygons are joined by the code of the
+country, which is found automatically.
 """),
     code(r'''
-print("polygon properties:", list(p.regions["features"][0]["properties"]))
-b, rs, rj, ns, fs = p.basemap_settings, p.region_settings, p.region_join, p.node_settings, p.flow_settings
-
-b.update(projection="laeaEurope", ifAddTitle=True, title="Refugees from Ukraine, 2022", titleSize=22)
-rj.update(geoId="iso3", CSVId="iso3", value="gdp_per_capita_usd_2024")
-rs.update(ifMapRegionAttribute=True, attrSource="csv", cfMethod="Quantile", clsNum=5, clrScheme="Greens",
-          legendTitle="GDP per capita (USD), 2024")'''),
+m.update(LOOK)          # pale regions, dark nodes on top (see the setup cell)
+m.update({
+    "map":     {"projection": "Lambert Europe", "title": {"text": "Refugees from Ukraine, 2022", "size": 22}},
+    "regions": {"color": {"by": "gdp_per_capita_usd_2024", "scheme": "Greens"},
+                "classes": {"method": "quantile", "count": 5},
+                "legend": "GDP per capita (USD), 2024"},
+});'''),
     md("""
-**Flows**: Tapered Fading Full Arrow, natural breaks, a dark navy ramp, the 40 largest flows.
+**Flows**: the 40 largest, in five classes from natural breaks, in dark navy.
 **Nodes**: sized by in-flow (refugees received), calculated from the flows.
-`figure_ground()` sets the opacity, outlines and drawing order.
 """),
     code(r'''
-fs.update(flowStyleName="TAF", cfMethod="NaturalBreak", clsNum=5, numTopFlows=40, widthMin=1.5, widthMax=16,
-          legendTitle="Refugees, 2022")
-figure_ground(p, flows="navy")
-ns.update(ifMapAttribute=True, volume="__fm:inflow", cfMethod="Proportional", radiusMin=2, radiusMax=16,
-          legendTitle="Refugees received")
-show(p, width=1100, height=800)'''),
+m.update({
+    "flows": {"top": 40, "classes": {"method": "natural breaks", "count": 5}, "width": [1.5, 16],
+              "color": RAMPS["navy"], "legend": "Refugees, 2022"},
+    "nodes": {"size": {"by": "inflow", "range": [2, 16]}, "legend": "Refugees received"},
+})
+m.draw(size=(1100, 800), **CONTRAST)'''),
     md("""
-The two flows to North America stretch the map. `extent=(west, south, east, north)` zooms to
-Europe for the picture (those two flows then leave the frame). `EUROPE` is defined in the setup
-cell; the legend and title are kept outside the extent.
-"""),
-    code(r'''show(p, width=1100, height=800, extent=EUROPE)'''),
-    md("""
-Try it: change `numTopFlows`, `clrScheme`, `region_settings["fillOpacity"]` or the flow ramp
-(`figure_ground(p, flows="orange")`) above and run the cells again.
+The two flows to North America stretch the map. `map.extent` zooms the image to Europe; those two flows
+then leave the picture. The legend and the title stay outside the extent.
 """),
     code(r'''
-p.save(OUT / "ukraine_2022_python.json")       # open on FlowMapper.org: File > Project > Load Project
-p.save_map(OUT / "ukraine_2022_python.png", width=1100, height=800, dpi=144, **CONTRAST)'''),
+m.update({"map": {"extent": EUROPE, "size": [1100, 800]}})
+m.draw(**CONTRAST)'''),
+    md("""
+Try it: change `flows.top`, `flows.color` or `regions.opacity` above and run the cells again.
+"""),
+    code(r'''
+m.save(OUT / "ukraine_2022_python.json")       # open on FlowMapper.org: File > Project > Load Project
+m.save(OUT / "ukraine_2022_python.png", **CONTRAST)'''),
     md("""
 ### Compare years
 
-The project is copied for each year and only the flow table changes. Manual breaks keep the
-classes the same in every year.
+`with_data()` makes a copy of the map with another flow table and the same design. Class limits of your
+own keep the classes the same in every year.
 """),
     code(r'''
 images = []
 for year in (2022, 2023, 2024):
-    q = p.copy()
-    q.flows = fm.read_csv(U / f"flows_ukraine_refugees_{year}.csv")
-    q.basemap_settings["title"] = f"Refugees from Ukraine, {year}"
-    q.flow_settings.update(cfMethod="ManualBreak", breakInput="0 50000 100000 250000 500000 1500000")
-    images.append(map_image(q, width=1000, height=800, extent=EUROPE))
+    y = m.with_data(flows=U / f"flows_ukraine_refugees_{year}.csv")
+    y.update({"map": {"title": {"text": f"Refugees from Ukraine, {year}"}},
+              "flows": {"classes": [0, 50000, 100000, 250000, 500000, 1500000], "legend": f"Refugees, {year}"}})
+    images.append(map_image(y, size=(1000, 800)))
 show_grid(images, ncols=3)'''),
     md("""
 ## Hurricane Katrina: county-to-county migration, four periods
 
-Flows out of the affected counties in each IRS year. States are shaded (pale) by the persons
-they received, and county nodes are sized by total flow.
+Flows out of the affected counties in each IRS year. States are shaded (pale) by the persons they
+received, and county nodes are sized by total flow.
 """),
     code(r'''
 K = DATA / "DisasterMigration" / "Katrina"
-kat = fm.Project.from_data(K / "nodes_counties.csv", K / "flows_katrina_out_2005_06.csv",
-                           regions=K / "regions_us_states.geojson",
-                           region_table=K / "regions_states_katrina_totals.csv", volume="persons")
-kat.region_join.update(geoId="name", CSVId="name")
-kat.region_settings.update(ifMapRegionAttribute=True, cfMethod="ManualBreak", clrScheme="Purples",
-                           breakInput="0 250 1000 5000 20000 100000", legendTitle="Persons received")
-kat.flow_settings.update(cfMethod="ManualBreak", breakInput="10 100 500 2000 10000 30000", numTopFlows=80,
-                         widthMin=1, widthMax=12, legendTitle="Persons")
-kat.basemap_settings.update(ifAddTitle=True, titleSize=22)
-figure_ground(kat, flows=("#e34a33", "#67000d"))
-size_nodes_by_total_flow(kat, rmin=1.5, rmax=14, title="Persons moved (in + out)")
+katrina = fm.FlowMap(
+    K / "flows_katrina_out_2005_06.csv", K / "nodes_counties.csv",
+    regions=K / "regions_us_states.geojson", region_table=K / "regions_states_katrina_totals.csv")
+katrina.update(LOOK).update({
+    "flows":   {"top": 80, "classes": [10, 100, 500, 2000, 10000, 30000], "width": [1, 12],
+                "color": ["#e34a33", "#67000d"], "legend": "Persons"},
+    "nodes":   {"size": {"by": "gross flow", "range": [1.5, 14]}, "legend": "Persons moved (in + out)"},
+    "regions": {"color": {"by": "persons_from_katrina_area_2005_06", "scheme": "Purples"},
+                "classes": [0, 250, 1000, 5000, 20000, 100000], "legend": "Persons received"},
+    "map":     {"extent": LOWER48, "title": {"size": 22}},
+})
 
-periods = ["2004_05", "2005_06", "2006_07", "2007_08"]
 images = []
-for per in periods:
-    q = kat.copy()
-    q.flows = fm.read_csv(K / f"flows_katrina_out_{per}.csv")
-    q.region_join["value"] = f"persons_from_katrina_area_{per}"
-    q.basemap_settings["title"] = f"Out-migration from Katrina-affected counties, {per.replace('_', '-')}"
-    images.append(map_image(q, width=1100, height=750, extent=LOWER48))
+for period in ("2004_05", "2005_06", "2006_07", "2007_08"):
+    k = katrina.with_data(flows=K / f"flows_katrina_out_{period}.csv")
+    k.update({"regions": {"color": {"by": f"persons_from_katrina_area_{period}"}},
+              "map": {"title": {"text": f"Out-migration from Katrina-affected counties, {period.replace('_', '-')}"}}})
+    images.append(map_image(k, size=(1100, 750)))
 show_grid(images, ncols=2)'''),
     md("""
 ### Node measures
 
-`fm.node_measures` returns the five *Calculated from flows* measures of the Nodes tab
-(in-flow, out-flow, gross flow, net flow, net-flow ratio).
+`fm.network_measures` calculates in-flow, out-flow, total flow, net flow and 11 more measures of each
+place from a flow table. `m.node_measures()` does the same for the flows of a map.
 """),
     code(r'''
 counties = pd.read_csv(K / "nodes_counties.csv", dtype=str)
-for per in ("2004_05", "2005_06"):
-    fl = fm.read_csv(K / f"flows_katrina_out_{per}.csv")
-    m = fm.node_measures(fl, "origin", "destination", "persons")
-    m = m.merge(counties, left_on="id", right_on="fips", how="left")
-    print(f"Largest receiving counties, {per}")
-    display(m.sort_values("inflow", ascending=False)[["county", "state", "inflow", "grossflow"]].head(8))'''),
+for period in ("2004_05", "2005_06"):
+    measures = fm.network_measures(K / f"flows_katrina_out_{period}.csv")
+    measures = measures.merge(counties, left_on="id", right_on="fips", how="left")
+    print(f"Largest receiving counties, {period}")
+    display(measures.sort_values("Inflow", ascending=False)[["county", "state", "Inflow", "TotalFlow"]].head(8))'''),
     md("""
 ## Interactive map
 
-`p.interactive()` shows the map as a widget (Jupyter Lab / Notebook / VS Code): pan and zoom,
-hover a flow or node for its values, click a node to keep only its flows. `update(...)` changes
-settings with snake_case names (`flow_style`, `num_top_flows`, `cf_method`, `clr_scheme`,
-`node_radius_max`...). `p.to_html(...)` writes one self-contained HTML file. The widget draws with
-FlowMapper's own JavaScript, so the Python-only `flow_contrast` / `flow_halo` options do not
-apply there; the settings from `figure_ground()` do.
+`m.widget()` shows the map as a widget in Jupyter Lab, Jupyter Notebook and VS Code. Pan and zoom, hover
+a flow or a node for its values, click a node to keep only its flows. A later `m.update(...)` also
+changes the widget. The settings for images only, such as `flows.contrast` and `flows.halo`, have no
+effect on it.
 """),
     code(r'''
-w = p.interactive(height=650)        # the Ukraine 2022 project styled above
-w'''),
-    code(r'''w.update(flow_style="CHA", num_top_flows=30)'''),
+live = m.copy()
+live.update({"map": {"size": [1000, 650]}})
+live.widget()'''),
+    code(r'''live.update({"flows": {"style": "curved half arrow", "top": 30}});      # changes the map above'''),
+    md("""
+`save()` with the ending `.html` writes one file that works in every browser, without Python.
+"""),
     code(r'''
-html = p.to_html(OUT / "ukraine_2022.html")
-print("open in a browser:", Path(html).resolve())'''),
+html = m.save(OUT / "ukraine_2022.html")
+print("open in a browser:", html)'''),
 ]
 
 # =============================================================================================
 NB["03_flow_styles_and_classification.ipynb"] = [
     md("""
-# 3. Flow styles, classification, colours and projections
+# 3. Flow styles, classification, colors and projections
 
-FlowMapper's three main flow styles, Tapered Fading Full Arrow (**TAF**), Curve Half Arrow (**CHA**) and
-Straight Half Arrow (**SHA**), with their shape options, classification methods, colour ramps,
-projections and dark mode. Data: banana trade in South America (22 flows) and family-tree
-migration between U.S. states, 1887–1924 (2,326 flows).
+FlowMapper's three main flow styles with their shape settings, classification methods, colors,
+projections and dark mode. Data: banana trade in South America (22 flows) and family-tree migration
+between U.S. states, 1887–1924 (2,326 flows).
 """),
     SETUP_MD,
     code(SETUP),
     code(r'''
-bananas = fm.Project.load(DATA / "Bananas" / "flowmapper_bananas_SA_2019.json")
-figure_ground(bananas, flows="navy")
-bananas.flow_settings.update(widthMin=2, widthMax=14)
+bananas = fm.FlowMap.load(DATA / "Bananas" / "flowmapper_bananas_SA_2019.json")
+bananas.update(LOOK).update(flows_color=RAMPS["navy"], flows_width=[2, 14],
+                            map_basemap="light gray")      # the project has the dark one, which gives a dark page
 
-family = fm.Project.load(DATA / "FamilyTree" / "flowmapper_1887_1924.json")
-figure_ground(family, flows="purple")
-family.flow_settings.update(numTopFlows=150, legendTitle="Migrants 1887-1924")
-
-from flowmapper_org.geometry import FLOW_STYLE_ALIASES
-{k: v for k, v in FLOW_STYLE_ALIASES.items() if k in ("TAF", "CHA", "SHA")}'''),
+family = fm.FlowMap.load(DATA / "FamilyTree" / "flowmapper_1887_1924.json")
+family.update(LOOK).update(flows_color=RAMPS["purple"], flows_top=150, flows_legend="Migrants 1887-1924",
+                           map_extent=LOWER48)
+print(bananas, family, sep="\n")'''),
     md("""
 ## The three flow styles
 
-`flowStyleName` accepts the short names `"TAF"`, `"CHA"`, `"SHA"` (or the labels). The project
-file stores FlowMapper's values (`"nyt"`, `"curve"`, `"strtHfArw"`).
-"""),
-    code(r'''
-styles = {"TAF": "Tapered Fading Full Arrow", "CHA": "Curve Half Arrow", "SHA": "Straight Half Arrow"}
-compare_settings(bananas, {f"{label} ({k})": {"flow_settings": {"flowStyleName": k}} for k, label in styles.items()},
-                 width=600, height=700, legend=False)
-compare_settings(family, {f"{label} ({k})": {"flow_settings": {"flowStyleName": k}} for k, label in styles.items()},
-                 legend=False)'''),
-    md("""
-## Shape: curvature, bend, arrow heads, bundling
+| `flows.style` | Name on FlowMapper.org |
+|---|---|
+| `"tapered fading arrow"` | Tapered Fading Full Arrow (TAF) |
+| `"curved half arrow"` | Curve Half Arrow (CHA) |
+| `"straight half arrow"` | Straight Half Arrow (SHA) |
 
-`symbology` holds the shape sliders of the Flows tab. Change one entry, keep the rest.
+The short names `"TAF"`, `"CHA"` and `"SHA"` work too. `fm.options("flows.style")` lists all styles.
 """),
     code(r'''
-sym = family.flow_settings["symbology"]
-variants = {
-    "CHA default": {},
-    "CHA curvature 2": {"curvature": 2},
-    "CHA bend 0.5": {"bend": 0.5},
-    "CHA large heads": {"headLength": 2, "headWidth": 2},
-    "CHA bundled 50": {"bundle": True, "bundleStrength": 50},
-    "TAF bundled 80": {"bundle": True, "bundleStrength": 80},
-}
-compare_settings(family, {label: {"flow_settings": {"flowStyleName": "TAF" if label.startswith("TAF") else "CHA",
-                                                    "symbology": {**sym, **change}}}
-                          for label, change in variants.items()}, legend=False)'''),
+styles = ["tapered fading arrow", "curved half arrow", "straight half arrow"]
+compare_settings(bananas, {s: {"flows": {"style": s}} for s in styles}, size=(600, 700), legend=False)
+compare_settings(family, {s: {"flows": {"style": s}} for s in styles}, legend=False)'''),
+    md("""
+## Shape: curvature, bend, arrowheads, bundling
+
+`flows.shape` holds the shape sliders of the Flows tab, and `flows.bundle` the bundling.
+"""),
+    code(r'''
+curved = family.copy().update(flows_style="curved half arrow")
+images = [map_image(curved.copy().update({"flows": change}), size=(900, 600), legend=False) for change in (
+              {}, {"shape": {"curvature": 2}}, {"shape": {"bend": 0.5}},
+              {"shape": {"head_length": 2, "head_width": 2}}, {"bundle": 0.5},
+              {"style": "tapered fading arrow", "bundle": 0.8})]
+show_grid(images, ["curved half arrow", "curvature 2", "bend 0.5", "large heads", "bundle 0.5",
+                   "tapered fading arrow, bundle 0.8"])'''),
     md("""
 ## Classification methods
 
-`fm.classify_values` is FlowMapper's classification (the same breaks as the web site, checked by
-the parity tests).
+`flowmapper_org.classify` holds FlowMapper's classification, with the same class limits as the web site.
+This module uses the names of the methods in project files.
 """),
     code(r'''
-vols = family.flows[family.flow_settings["volume"]]
+from flowmapper_org.classify import classify
+
+values = family.flows["flows"]
 rows = []
-for method, kw in [("Quantile", {}), ("EqualInterval", {}), ("NaturalBreak", {}),
-                   ("ManualBreak", {"breaks": "1 100 250 500 1000 8000"})]:
-    c = fm.classify_values(vols, method, 5, **kw)
+for method, name, kw in [("quantile", "Quantile", {}), ("equal interval", "EqualInterval", {}),
+                         ("natural breaks", "NaturalBreak", {}),
+                         ("manual", "ManualBreak", {"breaks": "1 100 250 500 1000 8000"})]:
+    c = classify(values, name, 5, **kw)
     counts = pd.Series(c.classes).value_counts().sort_index()
     rows.append({"method": method,
                  "classes": ",  ".join(f"{lo:g}–{hi:g}" for lo, hi in c.bounds),
                  "flows per class": counts.tolist()})
 pd.DataFrame(rows)'''),
     code(r'''
-compare_settings(family, {
-    "Proportional": {"flow_settings": {"cfMethod": "Proportional"}},
-    "Quantile": {"flow_settings": {"cfMethod": "Quantile"}},
-    "EqualInterval": {"flow_settings": {"cfMethod": "EqualInterval"}},
-    "NaturalBreak": {"flow_settings": {"cfMethod": "NaturalBreak"}},
-    "ManualBreak": {"flow_settings": {"cfMethod": "ManualBreak", "breakInput": "1 100 250 500 1000 8000"}},
-}, width=1000, height=650, legend={"flows": True, "nodes": False, "regions": False})'''),
+methods = ["proportional", "quantile", "equal interval", "natural breaks"]
+compare_settings(family, {**{method: {"flows": {"classes": method}} for method in methods},
+                          "manual: [1, 100, 250, 500, 1000, 8000]": {"flows": {"classes": [1, 100, 250, 500, 1000, 8000]}}},
+                 size=(1000, 650), nodes_legend=False, regions_legend=False)'''),
     md("""
-## Colours that stand out
+## Colors that stand out
 
-Dark ramps whose light end is a mid-tone (`FLOW_RAMPS` in the setup cell) keep small flows
-visible. A ColorBrewer ramp such as `"Blues"` starts almost white, so its smallest class fades
-into the background. Pick a flow hue that differs from the regions' hue: these regions are
-red/blue, so purple, orange or teal flows separate best.
+Two dark colors whose light end is a mid-tone (`RAMPS` in the setup cell) keep small flows visible. A
+ColorBrewer scheme such as `"Blues"` starts almost white, so its smallest class fades into the
+background. Choose a flow color that differs from the colors of the regions: these regions are red and
+blue, so purple, orange or teal flows separate best.
 """),
     code(r'''
-from flowmapper_org.colors import SCHEME_CATALOG
-print("sequential:", [s for s, _ in SCHEME_CATALOG["sequential"]])
-ramps = {name: {"flow_settings": {"clrScheme": "Custom", "minCustomColor": lo, "maxCustomColor": hi,
-                                  "cfMethod": "NaturalBreak"}} for name, (lo, hi) in FLOW_RAMPS.items()}
-ramps['ColorBrewer "Blues" (fades out)'] = {"flow_settings": {"clrScheme": "Blues", "cfMethod": "NaturalBreak"}}
-ramps["LinGrad: origin blue -> destination red"] = {"flow_settings": {"clrScheme": "LinGrad",
-    "originColor": "#2166ac", "destinationColor": "#b2182b"}}
-compare_settings(family, ramps, legend={"flows": True, "nodes": False, "regions": False})'''),
+variants = {name: {"flows": {"color": ramp, "classes": "natural breaks"}} for name, ramp in RAMPS.items()}
+variants['"Blues" (fades out)'] = {"flows": {"color": "Blues", "classes": "natural breaks"}}
+variants["gradient: origin blue, destination red"] = {"flows": {"color": {"origin": "#2166ac", "destination": "#b2182b"}}}
+compare_settings(family, variants, nodes_legend=False, regions_legend=False)'''),
     md("## Projections"),
     code(r'''
-from flowmapper_org.projections import PROJECTION_GROUPS
-print(PROJECTION_GROUPS)
-prjs = ["abEqAreaUS", "laeaNA", "lccCanada", "eqEarth", "robin", "webMct"]
-show_grid([map_image(family, width=900, height=600, projection=p, legend=False) for p in prjs], prjs, ncols=3)'''),
+print(fm.options("map.projection")["values"].iloc[0])
+names = ["Albers USA", "Lambert North America", "Lambert Canada", "Equal Earth", "Robinson", "Web Mercator"]
+show_grid([map_image(family, size=(900, 600), projection=p, legend=False) for p in names], names)'''),
     md("""
 ## Dark mode, north arrow, projection label
 
-On a dark background the halo takes the background colour; light flow colours give the contrast.
+On a dark background the halo takes the color of the background. Light flow colors give the contrast.
 """),
     code(r'''
-dark = family.copy()
-dark.flow_settings.update(clrScheme="Custom", minCustomColor="#f16913", maxCustomColor="#fdd49e")
-show_grid([map_image(dark, width=1100, height=700, dark=True, north_arrow=True, flow_halo=True),
-           map_image(family, width=1100, height=700, projection_label=True, north_arrow=True)],
-          ["dark mode + north arrow", "light, projection label"], ncols=2)'''),
+show_grid([map_image(family, size=(1100, 700), dark=True, north_arrow=True, flows_halo=True, flows_color=["#f16913", "#fdd49e"]),
+           map_image(family, size=(1100, 700), projection_label=True, north_arrow=True)],
+          ["dark, north arrow", "light, north arrow, projection label"], ncols=2)'''),
 ]
 
 # =============================================================================================
@@ -839,134 +812,130 @@ Five-year internal migration flows, 2005–2010, between first-level administrat
 (Data/Migration). Mexico (32 states, 992 flows, with state polygons) and China, with the *Tools*
 menu of FlowMapper.org in Python:
 
-* node measures from flows and the network measures of **Tools > Node Measures**,
-* top flows,
-* community detection (**Tools > Regionalization**: ScLeiden, Leiden, ScLouvain, Louvain) and the
-  region flow map built from it.
+* network measures of the places (**Tools > Node Measures**),
+* flows compared with a gravity model (**Tools > Normalize Flows**),
+* the largest flows,
+* regions of places with strong flows between them (**Tools > Regionalization**: ScLeiden, Leiden,
+  ScLouvain, Louvain) and a flow map of these regions.
 """),
     SETUP_MD,
     code(SETUP),
     code(r'''
 M = DATA / "Migration" / "Americas" / "latin_america" / "MEXICO"
-mx = fm.Project.from_data(
-    M / "MEX_AdminUnit_Centroids.csv", M / "MEX_5yrs_InternalMigFlows_2010.csv",
+mexico = fm.FlowMap(
+    M / "MEX_5yrs_InternalMigFlows_2010.csv", M / "MEX_AdminUnit_Centroids.csv",
     regions=M / "mex_admbnda_adm1_govmex_20210618.json",
     region_table=M / "mex_admpop_adm1_2021_v2.csv",
     name="Mexico internal migration 2005-2010")
-mx.basemap_settings["projection"] = "laeaNA"
-mx.region_join.update(geoId="ADM1_PCODE", CSVId="ADM1_PCODE", value="PopDensity_sqkm")
-mx.region_settings.update(ifMapRegionAttribute=True, attrSource="csv", cfMethod="Quantile", clrScheme="Greens",
-                          legendTitle="Population per km², 2021")
-mx.flow_settings.update(cfMethod="NaturalBreak", numTopFlows=80, legendTitle="Migrants, 2005-2010")
-figure_ground(mx, flows="navy")
-size_nodes_by_total_flow(mx, rmin=3, rmax=18, title="Migrants in + out")
-print(mx)
-show(mx, width=1100, height=750)'''),
-    md("""
-## Net migration with a diverging scheme
-
-The same flows with nodes coloured by **net flow** (in − out). The RdBu scheme with five classes
-and breaks symmetric around 0 puts a white class in the middle: states that gain and lose about
-equally are white, net losers red, net gainers blue. Circle size is the absolute net flow.
-"""),
-    code(r'''
-fs = mx.flow_settings
-net = fm.node_measures(mx.flows, fs["origin"], fs["destination"], fs["volume"])["netflow"]
-Mx = float(np.ceil(net.abs().max() / 1000) * 1000)
-a, b = round(Mx / 4, -3), round(Mx / 20, -3)
-net_breaks = f"{-Mx:g} {-a:g} {-b:g} {b:g} {a:g} {Mx:g}"
-print("breaks:", net_breaks)
-
-nx = mx.copy()
-nx.region_settings["ifMapRegionAttribute"] = False
-nx.node_settings.update(volume="__fm:netflow", cfMethod="ManualBreak", clrScheme="RdBu", clsNum=5,
-                        breakInput=net_breaks, strokeColor="#555555", legendTitle="Net migration (in - out)")
-show(nx, width=1100, height=750)'''),
+mexico.update(LOOK).update({
+    "flows":   {"top": 80, "classes": "natural breaks", "color": RAMPS["navy"], "legend": "Migrants, 2005-2010"},
+    "nodes":   {"size": {"by": "gross flow", "range": [3, 18]}, "legend": "Migrants in + out"},
+    "regions": {"color": {"by": "PopDensity_sqkm", "scheme": "Greens"}, "classes": "quantile",
+                "legend": "Population per km², 2021"},
+    "map":     {"projection": "Lambert North America", "size": [1100, 750]},
+})
+print(mexico)
+mexico.draw(**CONTRAST)'''),
     md("""
 ## Node measures
 
-`fm.node_measures` gives the measures of the Nodes tab. `network_node_measures` gives those of
-**Tools > Node Measures** (entropy, Gini, degree...). The data folder also has network measures
-computed earlier (`MEX_AdminUnit_networkmeasures.csv`), so we can compare them. `InflowEntropy` and
-`OutflowEntropy` differ: the file was made before FlowMapper.org 2.4, which corrected these two.
+`node_measures()` calculates 15 measures of each place from the flows of the map, as **Tools > Node
+Measures** does. `fm.network_measures(flows)` does the same for a flow table.
 """),
     code(r'''
-m = fm.node_measures(mx.flows, fs["origin"], fs["destination"], fs["volume"])
-m.sort_values("netflow").head(5)'''),
+measures = mexico.node_measures()
+measures.sort_values("Netflow").head(5)'''),
+    md("""
+The data folder has network measures that were computed earlier (`MEX_AdminUnit_networkmeasures.csv`), so
+we can compare them. `InflowEntropy` and `OutflowEntropy` differ: the file was made before FlowMapper.org
+2.4, which corrected these two.
+"""),
     code(r'''
-from flowmapper_org.tools import network_node_measures
-net_m = network_node_measures(mx.flows)
-ref = pd.read_csv(M / "MEX_AdminUnit_networkmeasures.csv")
-cmp = net_m.astype({"id": str}).merge(ref.astype({"id": str}), on="id", suffixes=("", "_ref"))
-rows = []
-for c in net_m.columns[1:]:
-    if c + "_ref" in cmp:
-        x, y = cmp[c].astype(float), cmp[c + "_ref"].astype(float)
-        rows.append({"measure": c, "max abs diff": float(np.max(np.abs(x - y))),
-                     "max rel diff": float(np.max(np.abs(x - y) / np.maximum(np.abs(y), 1e-12)))})
-pd.DataFrame(rows)'''),
+earlier = pd.read_csv(M / "MEX_AdminUnit_networkmeasures.csv", dtype={"id": str}).set_index("id")
+now = measures.set_index("id")
+both = [c for c in now.columns if c in earlier.columns]
+diff = (now[both] - earlier[both]).abs()
+pd.DataFrame({"max abs diff": diff.max(), "max rel diff": (diff / earlier[both].abs().clip(lower=1e-12)).max()})'''),
+    md("""
+## Net migration with a diverging scheme
+
+The same flows with nodes colored by **net flow** (in − out). Five classes of the scheme RdBu with
+limits symmetric around 0 put a white class in the middle: states that gain and lose about equally are
+white, those that lose are red, and those that gain are blue. The size of the circle is the absolute
+net flow.
+"""),
+    code(r'''
+largest = float(np.ceil(measures["Netflow"].abs().max() / 1000) * 1000)
+a, b = round(largest / 4, -3), round(largest / 20, -3)
+net_classes = [-largest, -a, -b, b, a, largest]
+print("class limits:", net_classes)
+
+net = mexico.copy().update({
+    "nodes":   {"size": {"by": "net flow"}, "color": "RdBu", "classes": net_classes, "outline": "#555555",
+                "legend": "Net migration (in - out)"},
+    "regions": {"color": {"by": None}},
+})
+net.draw(**CONTRAST)'''),
     md("""
 ## Normalized flows
 
-`normalize_flows` compares every flow with the flow expected from a model (**Tools > Normalize Flows**).
-The doubly constrained gravity model keeps the out- and in-flow of every place and fits the effect of
-distance, so what stands out are ties that neither size nor distance explains.
+`fm.normalize_flows` compares every flow with the flow that a model expects (**Tools > Normalize
+Flows**). The doubly constrained gravity model keeps the out- and in-flow of every place and fits the
+effect of distance. What stands out are ties that neither size nor distance explains.
 """),
     code(r'''
-from flowmapper_org.tools import normalize_flows
-norm = normalize_flows(mx.flows, fs["origin"], fs["destination"], fs["volume"], model="gravity_doubly", nodes=mx.nodes)
+norm = fm.normalize_flows(mexico.flows, "gravity_doubly", nodes=mexico.nodes)
 stats = norm.attrs["stats"]
 print({k: round(stats[k], 3) for k in ("beta", "cpc", "observed", "expected")}, "converged:", stats["converged"])
 norm.sort_values("std_residual", ascending=False).head(10)'''),
-    md("## Top flows"),
+    md("""
+## The largest flows
+
+`shown_flows()` returns the flows on the map, largest first.
+"""),
     code(r'''
-names = fm.read_csv(M / "mex_admpop_adm1_2021_v2.csv")[["id", "ADM1_EN"]]
-top = fm.top_flows(mx.flows, 10, fs["origin"], fs["destination"], fs["volume"])
-top = top.merge(names, left_on="ORIGIN", right_on="id").merge(names, left_on="DESTINATION", right_on="id", suffixes=(" origin", " destination"))
-top[["ADM1_EN origin", "ADM1_EN destination", "VOLUME"]]'''),
+state = pd.read_csv(M / "mex_admpop_adm1_2021_v2.csv", dtype=str).set_index("id")["ADM1_EN"]
+top = mexico.shown_flows().head(10)
+top.assign(origin=top["origin"].map(state), destination=top["destination"].map(state))'''),
     md("""
 ## Regionalization (community detection)
 
-`fm.detect_communities` runs the regionalization of FlowMapper.org. With the same seed it returns
-the same partition as the web site. The spatially constrained methods (`scleiden`, `sclouvain`)
-use the state polygons for adjacency.
+`communities()` runs the regionalization of FlowMapper.org. With the same seed it returns the same
+regions as the web site. The spatially constrained methods (`scleiden`, `sclouvain`) make connected
+regions; they use the state polygons to find neighbors.
 
-Mexican migration is dominated by flows to and from Mexico City, so at resolution 1.0 every method
-finds only two regions (see the resolution table below). Resolution 1.5 is used here.
+Mexican migration is dominated by flows to and from Mexico City, so at resolution 1.0 every method finds
+only two regions (see the resolution table below). Resolution 1.5 is used here.
 """),
     code(r'''
-RES = 1.5
 results = {}
 for method in ("scleiden", "leiden", "sclouvain", "louvain"):
-    res = fm.detect_communities(mx, method=method, resolution=RES, runs=10, seed=1)
+    res = mexico.communities(method, resolution=1.5, runs=10, seed=1)
     results[method] = res
     print(f"{method:10s} regions: {res.n_regions:3d}   modularity: {res.modularity:.4f}")'''),
     code(r'''
 res = results["scleiden"]
-print(res.summary if not callable(res.summary) else res.summary())
-mem = pd.DataFrame(res.membership_records)          # the node table with the region of each node added
-region_col = mem.columns[-1]
-(mem[["IPUMSID", region_col]].merge(names, left_on="IPUMSID", right_on="id")
-    .groupby(region_col)["ADM1_EN"].apply(", ".join).to_frame("states"))'''),
+print(res.summary())
+members = res.membership          # the node table with the region of each node
+(members.assign(state=members["IPUMSID"].map(state))
+    .groupby("region")["state"].apply(", ".join).to_frame("states"))'''),
     md("""
-`res.to_project()` builds the region project of FlowMapper.org: dissolved region polygons, one node
-per region and the flows between regions. The regions are categorical; `Paired` has 12 colours.
-A multi-hue region palette leaves no hue free for the flows, so the flows are charcoal.
+`res.to_map()` gives the region map of FlowMapper.org: the outlines of the regions, one node for each
+region and the flows between regions. The regions are categories; the scheme `"Paired"` has 12 colors. A
+scheme with many colors leaves no color free for the flows, so the flows are charcoal.
 """),
     code(r'''
-CHARCOAL = ("#737373", "#000000")
 images, titles = [], []
 for method in ("scleiden", "leiden"):
-    rp = results[method].to_project()
-    rp.basemap_settings["projection"] = "laeaNA"
-    rp.region_settings["clrScheme"] = "Paired"
-    rp.flow_settings.update(cfMethod="NaturalBreak", numTopFlows=50)
-    figure_ground(rp, flows=CHARCOAL, region_opacity=40, node_color="#b2182b")
-    size_nodes_by_total_flow(rp, rmin=4, rmax=18)
-    images.append(map_image(rp, width=1000, height=700))
+    r = results[method].to_map().update(LOOK).update({
+        "flows":   {"top": 50, "classes": "natural breaks", "color": ["#737373", "#000000"]},
+        "nodes":   {"size": {"by": "gross flow", "range": [4, 18]}, "color": "#b2182b", "legend": "Total flow (in + out)"},
+        "regions": {"color": "Paired", "opacity": 0.4},
+    })
+    images.append(map_image(r, size=(1000, 700)))
     titles.append(f"{method}: {results[method].n_regions} regions, Q = {results[method].modularity:.3f}")
 show_grid(images, titles, ncols=2)
-results["scleiden"].to_project().save(OUT / "mexico_regions_scleiden.json")   # open on FlowMapper.org'''),
+results["scleiden"].to_map().save(OUT / "mexico_regions_scleiden.json")   # open on FlowMapper.org'''),
     md("""
 ### Resolution
 
@@ -974,262 +943,230 @@ Higher resolution gives more, smaller regions.
 """),
     code(r'''
 rows = []
-for res_ in (0.5, 1.0, 1.5, 2.0, 3.0):
-    r = fm.detect_communities(mx, method="scleiden", resolution=res_, runs=10, seed=1)
-    rows.append({"resolution": res_, "regions": r.n_regions, "modularity (Q at resolution)": r.modularity})
+for resolution in (0.5, 1.0, 1.5, 2.0, 3.0):
+    r = mexico.communities("scleiden", resolution=resolution, runs=10, seed=1)
+    rows.append({"resolution": resolution, "regions": r.n_regions, "modularity": r.modularity})
 pd.DataFrame(rows)'''),
     md("""
 ## China
 
-The 2010 flow folder has no polygons next to it, so the spatial methods build adjacency from
-Voronoi cells of the province centroids.
+The 2010 flow folder has no polygons next to it, so the spatial methods find neighbors with Voronoi cells
+around the centers of the provinces.
 """),
     code(r'''
 C = DATA / "Migration" / "ASIA" / "CHINA"
-cn = fm.Project.from_data(C / "CHN_AdminUnit_Centroids.csv", C / "CHN_5yrs_InternalMigFlows_2010.csv", name="China 2005-2010")
-cn.basemap_settings["projection"] = "abEqAreaCn"
-cn.flow_settings.update(cfMethod="NaturalBreak", numTopFlows=100)
-figure_ground(cn, flows="orange")
-size_nodes_by_total_flow(cn)
-cres = fm.detect_communities(cn, method="scleiden", resolution=1.0, runs=10, seed=1, boundary="voronoi")
-print(f"regions: {cres.n_regions}, modularity: {cres.modularity:.4f}")
-rp = cres.to_project()
-rp.basemap_settings["projection"] = "abEqAreaCn"
-rp.flow_settings["numTopFlows"] = 60
-figure_ground(rp, flows="orange", region_opacity=40)
-size_nodes_by_total_flow(rp, rmin=4, rmax=18)
-show_grid([map_image(cn, width=1000, height=750), map_image(rp, width=1000, height=750)],
-          ["province flows (top 100)", f"{cres.n_regions} regions (ScLeiden, Voronoi boundaries)"], ncols=2)'''),
+china = fm.FlowMap(C / "CHN_5yrs_InternalMigFlows_2010.csv", C / "CHN_AdminUnit_Centroids.csv", name="China 2005-2010")
+china.update(LOOK).update({
+    "flows": {"top": 100, "classes": "natural breaks", "color": RAMPS["orange"]},
+    "nodes": {"size": {"by": "gross flow", "range": [2, 16]}, "legend": "Total flow (in + out)"},
+    "map":   {"projection": "Albers China"},
+})
+res = china.communities("scleiden", resolution=1.0, runs=10, seed=1, boundary="voronoi")
+print(f"regions: {res.n_regions}, modularity: {res.modularity:.4f}")
+regions = res.to_map().update(LOOK).update({
+    "flows":   {"color": RAMPS["orange"]},
+    "nodes":   {"size": {"by": "gross flow", "range": [4, 18]}, "legend": "Total flow (in + out)"},
+    "regions": {"opacity": 0.4},
+})
+show_grid([map_image(china, size=(1000, 750)), map_image(regions, size=(1000, 750))],
+          ["province flows (top 100)", f"{res.n_regions} regions (ScLeiden, Voronoi boundaries)"], ncols=2)'''),
     md("""
 ## Flow matrix → flow list
 
-Migration data often comes as an origin × destination matrix. **Tools > Flow Matrix to Flow List**
-turns it into the flow table FlowMapper reads. Here a matrix is made from the Rwanda migration flows
-and converted back.
+Migration data often comes as an origin × destination matrix. `fm.matrix_to_flows` (**Tools > Flow Matrix
+to Flow List**) turns it into a flow table. It takes a DataFrame or a CSV file. Here a matrix is made from
+the Rwanda migration flows and converted back.
 """),
     code(r'''
-from flowmapper_org.tools import convert_flow_matrix_to_flow_list
-R = DATA / "Migration" / "AFRICA" / "RWANDA"
-rw = pd.read_csv(R / "RWA_5yrs_InternalMigFlows_2010.csv")
-matrix = rw.pivot_table(index=rw.columns[0], columns=rw.columns[1], values=rw.columns[2], fill_value=0)
-matrix.to_csv(OUT / "rwanda_matrix.csv")
+rwanda = pd.read_csv(DATA / "Migration" / "AFRICA" / "RWANDA" / "RWA_5yrs_InternalMigFlows_2010.csv")
+matrix = rwanda.pivot_table(index=rwanda.columns[0], columns=rwanda.columns[1], values=rwanda.columns[2], fill_value=0)
 display(matrix.round(0))
-convert_flow_matrix_to_flow_list(OUT / "rwanda_matrix.csv", as_frame=True).head()'''),
+fm.matrix_to_flows(matrix).head()'''),
 ]
 
 # =============================================================================================
-RECIPE_HELPERS = r'''
-def apply_recipe(p, recipe):
-    """Set the settings of a recipe: {"flow_settings": {...}, "node_settings": {...}, ...}."""
-    for block, values in recipe.items():
-        getattr(p, block).update(values)
-    return p
-
-
-def final_map(p, extent, width=1100, height=800, **render_options):
-    """The high-contrast map, zoomed to `extent`; legend and title stay outside the extent."""
-    show(p, width=width, height=height, extent=extent, **render_options)'''
-
 NB["05_recreate_flowmapper_org_maps.ipynb"] = [
     md("""
 # 5. Recreate the FlowMapper.org example maps from CSV
 
-The FlowMapper repository shares maps made on FlowMapper.org (`flowmapper_*.png`) with the
-project files that produced them. Here each map is **rebuilt from the raw CSV and GeoJSON files**,
-with the settings written out as a *recipe*: the settings that differ from FlowMapper.org's
-defaults. A recipe shows which panel options make the map, and you can copy and adapt it.
+The FlowMapper repository shares maps made on FlowMapper.org (`flowmapper_*.png`) with the project files
+that produced them. Here each map is **rebuilt from the CSV and GeoJSON files** with a *recipe*: a
+dictionary with the names of the files and the settings that differ from FlowMapper.org's defaults.
+`fm.FlowMap.from_spec(recipe, folder=...)` makes the map. A recipe is plain JSON, so you can copy it,
+change it or keep it in a file.
 
-Each map is then drawn in its high-contrast version (TAF flows, pale regions, nodes sized by flow
-and drawn on top) and zoomed to where the flows are. The legend and title are kept outside the
-zoom extent. To see a recipe exactly as FlowMapper.org draws it, use
-`show(p, contrast=False)` on the project before `figure_ground()`. Notebook 01 compares the saved
-projects with the web site's pictures.
+Each map is then drawn with more contrast (`LOOK`: pale regions, nodes sized by flow and drawn on top) and
+zoomed to where the flows are. To see a recipe as FlowMapper.org draws it, call `draw()` on the map before
+`update(LOOK)`. Notebook 01 compares the saved projects with the web site's pictures.
 """),
     SETUP_MD,
     code(SETUP),
-    code(RECIPE_HELPERS),
     md("""
 ## Refugees from Ukraine, end of 2022
 
-Files: `Refugees/Ukraine/nodes_countries.csv`, `flows_ukraine_refugees_2022.csv`,
-`regions_europe.geojson`. The node file is also the region attribute table.
+The node file is also the region table.
 """),
     code(r'''
-U = DATA / "Refugees" / "Ukraine"
-ukr = fm.Project.from_data(U / "nodes_countries.csv", U / "flows_ukraine_refugees_2022.csv",
-                           regions=U / "regions_europe.geojson", region_table=U / "nodes_countries.csv",
-                           name="Ukraine refugees 2022")
 ukraine_recipe = {
-    "basemap_settings": {"projection": "laeaEurope", "ifAddTitle": True, "title": "Refugees from Ukraine, end of 2022",
-                         "titleSize": 24, "ifAddProjectionLabel": True},
-    "region_join": {"geoId": "iso3", "CSVId": "iso3", "value": "refugees_2022"},
-    "region_settings": {"ifMapRegionAttribute": True, "cfMethod": "NaturalBreak", "clrScheme": "Oranges",
-                        "fillOpacity": 85, "strokeColor": "#ffffff", "strokeWidth": 0.4,
-                        "legendTitle": "Ukraine refugees (2022)", "fillColorNoAttr": "#e0e0e0"},
-    "node_settings": {"id": "iso3", "X": "lon", "Y": "lat", "ifMapAttribute": False,
-                      "noAttrFillColor": "#333333", "noAttrRadius": 3, "strokeWidth": 0},
-    "flow_settings": {"origin": "origin", "destination": "destination", "volume": "refugees",
-                      "flowStyleName": "TAF", "clrScheme": "Custom", "minCustomColor": "#1d4f7a",
-                      "maxCustomColor": "#08203a", "fillOpacity": 90, "numTopFlows": 40, "widthMin": 1, "widthMax": 20,
-                      "strokeWidth": 0.3, "legendTitle": "Refugees from Ukraine, end of 2022 (UNHCR)"},
+    "name": "Ukraine refugees 2022",
+    "data": {"flows": "flows_ukraine_refugees_2022.csv", "nodes": "nodes_countries.csv",
+             "regions": "regions_europe.geojson", "region_table": "nodes_countries.csv"},
+    "flows": {"value": "refugees", "top": 40, "width": [1, 20], "color": ["#1d4f7a", "#08203a"], "opacity": 0.9,
+              "legend": "Refugees from Ukraine, end of 2022 (UNHCR)"},
+    "nodes": {"size": 3, "color": "#333333", "outline": False},
+    "regions": {"color": {"by": "refugees_2022", "scheme": "Oranges", "fill": "#e0e0e0"}, "classes": "natural breaks",
+                "opacity": 0.85, "outline": ["#ffffff", 0.4], "legend": "Ukraine refugees (2022)"},
+    "map": {"projection": "Lambert Europe", "projection_label": True, "extent": EUROPE, "size": [1100, 800],
+            "title": {"text": "Refugees from Ukraine, end of 2022", "size": 24}},
 }
-apply_recipe(ukr, ukraine_recipe)
+ukraine = fm.FlowMap.from_spec(ukraine_recipe, folder=DATA / "Refugees" / "Ukraine")
 
-# high-contrast version: pale regions, navy flows, nodes sized by refugees received
-# (in-flow: with one origin, total flow would make Ukraine itself the only large circle)
-ukr_hc = figure_ground(ukr.copy(), flows="navy")
-ukr_hc.region_settings["clrScheme"] = "YlOrBr"
-size_nodes_by_total_flow(ukr_hc, rmin=2, rmax=14, title="Refugees received", measure="__fm:inflow")
-final_map(ukr_hc, EUROPE)'''),
+# more contrast: pale regions, navy flows, nodes sized by refugees received
+# (with one origin, the total flow would make Ukraine the only large circle)
+CONTRAST_REFUGEES = {
+    "flows": {"color": RAMPS["navy"]},
+    "nodes": {"size": {"by": "inflow", "range": [2, 14]}, "legend": "Refugees received"},
+    "regions": {"color": {"scheme": "YlOrBr"}},
+}
+ukraine.update(LOOK).update(CONTRAST_REFUGEES)
+ukraine.draw(**CONTRAST)'''),
     md("""
 ## Hurricane Katrina: out-migration 2005–06
-
-Files: `DisasterMigration/Katrina/nodes_counties.csv`, `flows_katrina_out_2005_06.csv`,
-`regions_us_states.geojson`, `regions_states_katrina_totals.csv`.
 """),
     code(r'''
-K = DATA / "DisasterMigration" / "Katrina"
-kat = fm.Project.from_data(K / "nodes_counties.csv", K / "flows_katrina_out_2005_06.csv",
-                           regions=K / "regions_us_states.geojson",
-                           region_table=K / "regions_states_katrina_totals.csv",
-                           name="Out-migration from Katrina-affected counties, 2005-06")
 katrina_recipe = {
-    "basemap_settings": {"projection": "abEqAreaUS", "ifAddTitle": True,
-                         "title": "Out-migration from Katrina-affected counties, 2005-06", "titleSize": 22},
-    "region_join": {"geoId": "name", "CSVId": "name", "value": "persons_from_katrina_area_2005_06"},
-    "region_settings": {"ifMapRegionAttribute": True, "cfMethod": "ManualBreak", "clrScheme": "Purples",
-                        "breakInput": "0 250 1000 5000 20000 100000", "fillOpacity": 75, "strokeColor": "#ffffff",
-                        "legendTitle": "Persons received from affected area, 2005-06"},
-    "node_settings": {"id": "fips", "X": "lon", "Y": "lat", "ifMapAttribute": False,
-                      "noAttrFillColor": "#333333", "noAttrRadius": 2, "strokeWidth": 0},
-    "flow_settings": {"origin": "origin", "destination": "destination", "volume": "persons",
-                      "flowStyleName": "TAF", "cfMethod": "ManualBreak", "breakInput": "10 100 500 2000 10000 30000",
-                      "clrScheme": "Custom", "minCustomColor": "#f4a259", "maxCustomColor": "#9b2226",
-                      "fillOpacity": 90, "numTopFlows": 150, "widthMin": 1, "widthMax": 16, "strokeWidth": 0.3,
-                      "legendTitle": "Persons (tax exemptions), 2005-06"},
+    "name": "Out-migration from Katrina-affected counties, 2005-06",
+    "data": {"flows": "flows_katrina_out_2005_06.csv", "nodes": "nodes_counties.csv",
+             "regions": "regions_us_states.geojson", "region_table": "regions_states_katrina_totals.csv"},
+    "flows": {"top": 150, "width": [1, 16], "color": ["#f4a259", "#9b2226"], "opacity": 0.9,
+              "classes": [10, 100, 500, 2000, 10000, 30000], "legend": "Persons (tax exemptions), 2005-06"},
+    "nodes": {"size": 2, "color": "#333333", "outline": False},
+    "regions": {"color": {"by": "persons_from_katrina_area_2005_06", "scheme": "Purples"},
+                "classes": [0, 250, 1000, 5000, 20000, 100000], "opacity": 0.75, "outline": "#ffffff",
+                "legend": "Persons received from affected area, 2005-06"},
+    "map": {"projection": "Albers USA", "extent": LOWER48, "size": [1100, 800],
+            "title": {"text": "Out-migration from Katrina-affected counties, 2005-06", "size": 22}},
 }
-apply_recipe(kat, katrina_recipe)
-
-kat_hc = figure_ground(kat.copy(), flows=("#e34a33", "#67000d"))
-kat_hc.flow_settings.update(numTopFlows=80, widthMax=12)
-size_nodes_by_total_flow(kat_hc, rmin=1.5, rmax=14, title="Persons moved (in + out)")
-final_map(kat_hc, LOWER48)'''),
+katrina = fm.FlowMap.from_spec(katrina_recipe, folder=DATA / "DisasterMigration" / "Katrina")
+katrina.update(LOOK).update({
+    "flows": {"top": 80, "width": [1, 12], "color": ["#e34a33", "#67000d"]},
+    "nodes": {"size": {"by": "gross flow", "range": [1.5, 14]}, "legend": "Persons moved (in + out)"},
+})
+katrina.draw(**CONTRAST)'''),
     md("""
 ## Refugees from Syria, end of 2024
 
-Same layout as Ukraine; the regions show refugees per 1,000 residents with manual breaks.
+The same recipe as Ukraine with other files. The regions show refugees per 1,000 residents, with class
+limits of their own.
 """),
     code(r'''
-S = DATA / "Refugees" / "Syria"
-syr = fm.Project.from_data(S / "nodes_countries.csv", S / "flows_syria_refugees_2024.csv",
-                           regions=S / "regions_europe_mena.geojson", region_table=S / "nodes_countries.csv",
-                           name="Syria refugees 2024")
 syria_recipe = {
     **ukraine_recipe,
-    "basemap_settings": {"projection": "abEqAreaEu", "ifAddTitle": True, "title": "Refugees from Syria, end of 2024",
-                         "titleSize": 24, "ifAddProjectionLabel": True},
-    "region_join": {"geoId": "iso3", "CSVId": "iso3", "value": "refugees_per_1000_pop_2024"},
-    "region_settings": {**ukraine_recipe["region_settings"], "cfMethod": "ManualBreak", "clsNum": 6,
-                        "breakInput": "0 1 5 10 50 100 200", "decimalPlaces": 1,
-                        "legendTitle": "Syria refugees per 1,000 residents (2024)"},
-    "flow_settings": {**ukraine_recipe["flow_settings"], "legendTitle": "Refugees from Syria, end of 2024 (UNHCR)"},
+    "name": "Syria refugees 2024",
+    "data": {"flows": "flows_syria_refugees_2024.csv", "nodes": "nodes_countries.csv",
+             "regions": "regions_europe_mena.geojson", "region_table": "nodes_countries.csv"},
+    "flows": {**ukraine_recipe["flows"], "legend": "Refugees from Syria, end of 2024 (UNHCR)"},
+    "regions": {**ukraine_recipe["regions"],
+                "color": {"by": "refugees_per_1000_pop_2024", "scheme": "Oranges", "fill": "#e0e0e0"},
+                "classes": [0, 1, 5, 10, 50, 100, 200],
+                "legend": {"title": "Syria refugees per 1,000 residents (2024)", "decimals": 1}},
+    "map": {"projection": "Albers Europe", "projection_label": True, "size": [1100, 800],
+            "extent": [-12, 24, 60, 64],                     # Europe, Turkey and the Middle East
+            "title": {"text": "Refugees from Syria, end of 2024", "size": 24}},
 }
-apply_recipe(syr, syria_recipe)
-
-syr_hc = figure_ground(syr.copy(), flows="navy")
-syr_hc.region_settings["clrScheme"] = "YlOrBr"
-size_nodes_by_total_flow(syr_hc, rmin=2, rmax=14, title="Refugees received", measure="__fm:inflow")
-final_map(syr_hc, (-12, 24, 60, 64))      # Europe, Turkey and the Middle East'''),
+syria = fm.FlowMap.from_spec(syria_recipe, folder=DATA / "Refugees" / "Syria")
+syria.update(LOOK).update(CONTRAST_REFUGEES)
+syria.draw(**CONTRAST)'''),
     md("""
 ## Banana trade in South America, 2019
 
-This map uses the Tear Drop style; the high-contrast version uses TAF.
+This map uses the teardrop style; the version with more contrast uses the tapered fading arrow. The files
+have columns with the names and with the codes of the countries, so the recipe says which to use.
 """),
     code(r'''
-Bn = DATA / "Bananas"
-ban = fm.Project.from_data(Bn / "nodes_bananas_SA_2019.csv", Bn / "flows_bananas_SA_2019.csv",
-                           regions=Bn / "regions_SA.geojson", region_table=Bn / "regions_bananas_SA_2019.csv",
-                           name="Bananas 2019")
 bananas_recipe = {
-    "basemap_settings": {"projection": "abEqAreaSthAm"},
-    "region_join": {"geoId": "CntryCode", "CSVId": "Country_ID", "value": "Net_Flow_Ratio"},
-    "region_settings": {"ifMapRegionAttribute": True, "cfMethod": "ManualBreak", "clrScheme": "PRGn",
-                        "breakInput": "-1 -0.5 0 0.5 1", "decimalPlaces": 4, "fillOpacity": 60, "legendTitle": "Net Flow"},
-    "node_settings": {"id": "Country_ID", "X": "X", "Y": "Y", "ifMapAttribute": True, "volume": "Total_Flow",
-                      "radiusMin": 5, "radiusMax": 16, "legendTitle": "Total Flow"},
-    "flow_settings": {"origin": "From_Country_ID", "destination": "To Country_ID", "volume": "Value",
-                      "flowStyleName": "tearDrop", "clrScheme": "Custom", "minCustomColor": "#82a9f2",
-                      "maxCustomColor": "#003985", "clsNum": 4, "numTopFlows": 22, "widthMin": 7, "widthMax": 25,
-                      "strokeColor": "#464444", "legendTitle": "Banana Flows"},
+    "name": "Bananas 2019",
+    "data": {"flows": "flows_bananas_SA_2019.csv", "nodes": "nodes_bananas_SA_2019.csv",
+             "regions": "regions_SA.geojson", "region_table": "regions_bananas_SA_2019.csv"},
+    "flows": {"origin": "From_Country_ID", "destination": "To Country_ID", "value": "Value",
+              "style": "teardrop", "top": 22, "width": [7, 25], "color": ["#82a9f2", "#003985"],
+              "outline": "#464444", "legend": "Banana Flows"},
+    "nodes": {"id": "Country_ID", "size": {"by": "Total_Flow", "range": [5, 16]}, "legend": "Total Flow"},
+    "regions": {"color": {"by": "Net_Flow_Ratio", "scheme": "PRGn"}, "classes": [-1, -0.5, 0, 0.5, 1],
+                "opacity": 0.6, "legend": {"title": "Net Flow", "decimals": 4}},
+    "map": {"projection": "Albers South America", "extent": [-82, -56, -34, 13], "size": [1000, 1000]},
 }
-apply_recipe(ban, bananas_recipe)
-
-ban_hc = figure_ground(ban.copy(), flows=("#e6550d", "#7f2704"))
-ban_hc.flow_settings.update(widthMin=2, widthMax=14)
-size_nodes_by_total_flow(ban_hc, rmin=4, rmax=16, title="Total Flow")
-final_map(ban_hc, (-82, -56, -34, 13), width=1000, height=1000)     # South America'''),
+bananas = fm.FlowMap.from_spec(bananas_recipe, folder=DATA / "Bananas")
+bananas.update(LOOK).update({
+    "flows": {"color": ["#e6550d", "#7f2704"], "width": [2, 14]},
+    "nodes": {"size": {"by": "gross flow", "range": [4, 16]}},
+})
+bananas.draw(**CONTRAST)'''),
     md("""
 ## Family-tree migration, 1887–1924
 
-Curve Half Arrow (CHA) flows over a net-migration choropleth.
+Curved half arrows over regions colored by net migration.
 """),
     code(r'''
-F = DATA / "FamilyTree"
-fam = fm.Project.from_data(F / "nodes_states_1789_1924.csv", F / "flows_1887_1924.csv",
-                           regions=F / "regions_states_latlon(base map input).json",
-                           region_table=F / "nodes_states_1789_1924.csv", name="Family trees 1887-1924")
 family_recipe = {
-    "region_join": {"geoId": "rootsid", "CSVId": "rootsid", "value": "Netflow_1887_1924"},
-    "region_settings": {"ifMapRegionAttribute": True, "cfMethod": "ManualBreak", "clrScheme": "RdBu", "ifFlipColor": True,
-                        "clsNum": 9, "breakInput": "-4619 -3000 -2000 -1000 0 1000 2000 3000 4000 12204",
-                        "fillOpacity": 60, "strokeColor": "Black", "legendTitle": "Net Flow (1887-1924)"},
-    "node_settings": {"id": "rootsid", "X": "x", "Y": "y", "ifMapAttribute": True, "volume": "TotalFlow_1887_1924",
-                      "strokeColor": "#dedede", "strokeWidth": 1, "legendTitle": "Total Flow 1887-1924"},
-    "flow_settings": {"origin": "orgState", "destination": "destState", "volume": "flows",
-                      "flowStyleName": "CHA", "clrScheme": "Custom", "breakInput": "500 1000 2000 4000",
-                      "widthMax": 18, "strokeColor": "#ababab", "legendTitle": "Flows (1887-1924)"},
+    "name": "Family trees 1887-1924",
+    "data": {"flows": "flows_1887_1924.csv", "nodes": "nodes_states_1789_1924.csv",
+             "regions": "regions_states_latlon(base map input).json", "region_table": "nodes_states_1789_1924.csv"},
+    "flows": {"style": "curved half arrow", "width": [4, 18], "color": "black", "outline": "#ababab",
+              "legend": "Flows (1887-1924)"},
+    "nodes": {"size": "TotalFlow_1887_1924", "outline": ["#dedede", 1], "legend": "Total Flow 1887-1924"},
+    "regions": {"color": {"by": "Netflow_1887_1924", "scheme": "RdBu", "reverse": True},
+                "classes": [-4619, -3000, -2000, -1000, 0, 1000, 2000, 3000, 4000, 12204],
+                "opacity": 0.6, "outline": "black", "legend": "Net Flow (1887-1924)"},
+    "map": {"extent": LOWER48, "size": [1100, 750]},
 }
-apply_recipe(fam, family_recipe)
-
-fam_hc = figure_ground(fam.copy(), flows="purple")
-fam_hc.flow_settings["flowStyleName"] = "CHA"
-size_nodes_by_total_flow(fam_hc, title="Total Flow 1887-1924")
-final_map(fam_hc, LOWER48, height=750)'''),
+family = fm.FlowMap.from_spec(family_recipe, folder=DATA / "FamilyTree")
+family.update(LOOK).update({
+    "flows": {"style": "curved half arrow", "color": RAMPS["purple"]},
+    "nodes": {"size": {"by": "gross flow", "range": [2, 16]}},
+})
+family.draw(**CONTRAST)'''),
     md("""
-## Save the recipes as FlowMapper.org projects
+## Save the maps as FlowMapper.org projects
 
-Every rebuilt project can be opened, edited and shared on FlowMapper.org.
+Every map can be opened, edited and shared on FlowMapper.org. The `.spec.json` files hold the recipes
+after the changes; `fm.FlowMap.load()` opens them.
 """),
     code(r'''
-maps = {"ukraine_2022": (ukr_hc, EUROPE), "katrina_2005_06": (kat_hc, LOWER48),
-        "syria_2024": (syr_hc, (-12, 24, 60, 64)), "bananas_2019": (ban_hc, (-82, -56, -34, 13)),
-        "family_1887_1924": (fam_hc, LOWER48)}
-for name, (p, extent) in maps.items():
-    p.save(OUT / f"recipe_{name}.json")
-    p.save_map(OUT / f"recipe_{name}.png", width=1100, height=800, dpi=144, extent=extent, **CONTRAST)
+maps = {"ukraine_2022": ukraine, "katrina_2005_06": katrina, "syria_2024": syria,
+        "bananas_2019": bananas, "family_1887_1924": family}
+for name, m in maps.items():
+    m.save(OUT / f"recipe_{name}.json")
+    m.save(OUT / f"recipe_{name}.spec.json")
+    m.save(OUT / f"recipe_{name}.png", **CONTRAST)
 print(sorted(f.name for f in OUT.glob("recipe_*")))'''),
 ]
 
 
+def build_one(name, run=False):
+    """Write one notebook, with its outputs if ``run``. Returns an error message, or None."""
+    nb = nbf.v4.new_notebook()
+    nb.cells = NB[name]
+    nb.metadata["kernelspec"] = KERNEL
+    nb.metadata["language_info"] = {"name": "python"}
+    error = None
+    if run:
+        from nbclient import NotebookClient
+        try:
+            NotebookClient(nb, timeout=900, kernel_name=KERNEL["name"],
+                           resources={"metadata": {"path": str(HERE)}}).execute()
+        except Exception as e:  # the output of the failing cell is saved in the notebook
+            error = str(e)[-1500:]
+    with open(HERE / name, "w", encoding="utf-8", newline="\n") as f:
+        f.write(nbf.writes(nb) + "\n")
+    return error
+
+
 def build(run=False, only=None):
-    for name, cells in NB.items():
-        if only and not any(o in name for o in only):
-            continue
-        nb = nbf.v4.new_notebook()
-        nb.cells = cells
-        nb.metadata["kernelspec"] = KERNEL
-        nb.metadata["language_info"] = {"name": "python"}
-        path = HERE / name
-        if run:
-            from nbclient import NotebookClient
-            print("running", name, flush=True)
-            try:
-                NotebookClient(nb, timeout=900, kernel_name=KERNEL["name"],
-                               resources={"metadata": {"path": str(HERE)}}).execute()
-            except Exception as e:  # keep going; the failing cell's output is saved in the notebook
-                print("FAILED", name, str(e)[-1500:], flush=True)
-        nbf.write(nb, path)
-        print("wrote", path)
+    names = [n for n in NB if not only or any(o in n for o in only)]
+    with ProcessPoolExecutor(max_workers=max(1, len(names))) as pool:
+        for name, error in zip(names, pool.map(build_one, names, [run] * len(names))):
+            print("FAILED" if error else "wrote", HERE / name, error or "", flush=True)
 
 
 if __name__ == "__main__":

@@ -6,7 +6,6 @@ from pathlib import Path
 import pytest
 
 import flowmapper_org as fm
-from flowmapper_org.tools import normalize_flows
 from flowmapper_org.tutorial import TUTORIAL_FILES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,8 +27,8 @@ def test_writes_the_maps_and_the_project(tutorial):
         assert (folder / f).stat().st_size > 10_000, f
     for f in figures:
         assert (ROOT / "docs" / "examples" / f"tutorial_{f}").is_file()
-    again = fm.Project.load(folder / "family_tree_1857_1872.json")
-    assert len(again.flows) == 1229 and again.load_notices == []
+    again = fm.FlowMap.load(folder / "family_tree_1857_1872.json")
+    assert len(again.flows) == 1229 and again.notices == []
 
 
 def test_same_settings_as_the_project_saved_in_the_video(tutorial):
@@ -38,6 +37,12 @@ def test_same_settings_as_the_project_saved_in_the_video(tutorial):
     video["viewSettings"].pop("northArrow")   # the page always writes it; the map has no north arrow
     for block, settings in video.items():
         for key, value in settings.items():
+            if block == "pointMapFileSettings" and key in ("maxCustomColor", "noAttrFillColor"):
+                continue                          # no effect: these circles have one color and an attribute
+            if key == "symbology":                # the video was recorded before the two settings of undirected flows
+                value = {**value, "endWidth": 0.15, "taperLength": 0.25}
+                assert saved[block].get(key) == value
+                continue
             assert str(saved[block].get(key)) == str(value), (block, key)
 
 
@@ -57,7 +62,7 @@ def test_numbers_in_the_text(tutorial):
     output = [t for kind, t in gen.parts(TEXT) if kind == "output"]
     assert output == [f"distance exponent: {s['beta']:.2f}\noverlap with the observed flows: {s['cpc']:.2f}\n"
                       f"places without coordinates, left out: {s['missing_nodes']}"]
-    pairs = normalize_flows(env["flows"], model="gravity_doubly", nodes=env["nodes"], include_zero=True)
+    pairs = fm.normalize_flows(env["flows"], model="gravity_doubly", nodes=env["nodes"], include_zero=True)
     near = pairs["distance_km"] < 1000
     assert round(pairs["rawvolume"][near].sum() / pairs["rawvolume"].sum(), 2) == 0.82 and round(near.mean(), 2) == 0.30
     flow = n.set_index(["origin", "destination"])

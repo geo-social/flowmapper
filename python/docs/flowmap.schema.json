@@ -1,0 +1,1284 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/geo-social/flowmapper/main/python/docs/flowmap.schema.json",
+  "title": "FlowMapper map specification",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object",
+      "description": "Files, or {\"values\": [...]}"
+    },
+    "template": {
+      "type": "string",
+      "description": "Name of a built-in template, or a template file"
+    },
+    "flows": {
+      "type": "object",
+      "description": "Flow lines and the columns of the flow table",
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "description": "Column with the place where a flow starts (found automatically) (a column of the flow table)",
+          "type": "string"
+        },
+        "destination": {
+          "description": "Column with the place where it ends (found automatically) (a column of the flow table)",
+          "type": "string"
+        },
+        "value": {
+          "description": "Column with the size of the flow (found automatically) (a column of the flow table)",
+          "type": "string"
+        },
+        "type": {
+          "description": "Directed flows, one line for each pair of places with both directions added, or net flows (\"directed\", \"undirected\", \"net\")",
+          "enum": [
+            "directed",
+            "undirected",
+            "net"
+          ]
+        },
+        "pair_rows": {
+          "description": "When both rows of a pair have the same value: add them, or count them once (undirected and net flows) (\"auto\", \"sum\", \"once\")",
+          "enum": [
+            "auto",
+            "sum",
+            "once"
+          ]
+        },
+        "top": {
+          "description": "Show this many of the largest flows (a whole number, or \"all\")",
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "const": "all"
+            }
+          ]
+        },
+        "absolute": {
+          "description": "Use values without their sign (True or False)",
+          "type": "boolean"
+        },
+        "style": {
+          "description": "Shape of directed and net flows (\"tapered fading arrow\", \"curved half arrow\", \"straight half arrow\", \"curved arrow\", \"straight arrow\", \"swept arrow\", \"teardrop\", \"tapered\")",
+          "enum": [
+            "tapered fading arrow",
+            "curved half arrow",
+            "straight half arrow",
+            "curved arrow",
+            "straight arrow",
+            "swept arrow",
+            "teardrop",
+            "tapered"
+          ]
+        },
+        "line_style": {
+          "description": "Shape of undirected flows (\"tapered ends\", \"plain\")",
+          "enum": [
+            "tapered ends",
+            "plain"
+          ]
+        },
+        "layout": {
+          "description": "How undirected and net flows are curved (\"auto\", \"uniform\", \"straight\", \"bundled\")",
+          "enum": [
+            "auto",
+            "uniform",
+            "straight",
+            "bundled"
+          ]
+        },
+        "width": {
+          "description": "Width of the smallest and the largest flow ([smallest, largest], 0.5 to 40 pixels)",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "color": {
+          "description": "Color. Short form: a color, [low, high], or a scheme such as \"Reds\"",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "by": {
+                  "description": "What the color shows; imbalance is for undirected flows (\"value\", \"imbalance\")",
+                  "enum": [
+                    "value",
+                    "imbalance"
+                  ]
+                },
+                "scheme": {
+                  "description": "Color scheme (a ColorBrewer name such as \"Blues\", \"YlOrRd\" or \"RdBu\", \"gradient\", or \"default\" (FlowMapper's own: dark blue arrows, otherwise black))",
+                  "enum": [
+                    "default",
+                    "Blues",
+                    "Greens",
+                    "Greys",
+                    "Oranges",
+                    "Purples",
+                    "Reds",
+                    "BuGn",
+                    "BuPu",
+                    "GnBu",
+                    "OrRd",
+                    "PuBu",
+                    "PuBuGn",
+                    "PuRd",
+                    "RdPu",
+                    "YlGn",
+                    "YlGnBu",
+                    "YlOrBr",
+                    "YlOrRd",
+                    "BrBG",
+                    "PiYG",
+                    "PRGn",
+                    "PuOr",
+                    "RdBu",
+                    "RdGy",
+                    "RdYlBu",
+                    "RdYlGn",
+                    "Spectral",
+                    "custom",
+                    "gradient"
+                  ]
+                },
+                "range": {
+                  "description": "Two colors of your own, for low and high values ([color of low values, color of high values])",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "reverse": {
+                  "description": "Reverse the color scheme (True or False)",
+                  "type": "boolean"
+                },
+                "origin": {
+                  "description": "Gradient: color at the origin (a color: \"#1e3a8a\" or a CSS name such as \"navy\")",
+                  "type": "string"
+                },
+                "middle": {
+                  "description": "Gradient: color in the middle, or None (a color: \"#1e3a8a\" or a CSS name such as \"navy\")",
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "middle_opacity": {
+                  "description": "Gradient: opacity in the middle (0 to 1)",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "destination": {
+                  "description": "Gradient: color at the destination (a color: \"#1e3a8a\" or a CSS name such as \"navy\")",
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "null"
+              ]
+            }
+          ]
+        },
+        "classes": {
+          "description": "Classification. Short form: a method, a number of classes, or a list of breaks",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "method": {
+                  "description": "How values become widths and colors (\"proportional\", \"quantile\", \"equal interval\", \"natural breaks\", \"manual\")",
+                  "enum": [
+                    "proportional",
+                    "quantile",
+                    "equal interval",
+                    "natural breaks",
+                    "manual"
+                  ]
+                },
+                "count": {
+                  "description": "Number of classes (quantile, equal interval, natural breaks) (2 to 12)",
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 12
+                },
+                "breaks": {
+                  "description": "Your own class limits, from the smallest to the largest (a list of 4 to 12 increasing numbers: the smallest value, the limits between the classes, and the largest value)",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 12
+                }
+              }
+            },
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "null"
+              ]
+            }
+          ]
+        },
+        "opacity": {
+          "description": "0 is invisible, 1 is solid (0 to 1)",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "outline": {
+          "description": "Outline. Short form: a color, a width, [color, width], or False",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "description": "Color of the outline (a color: \"#1e3a8a\" or a CSS name such as \"navy\")",
+                  "type": "string"
+                },
+                "width": {
+                  "description": "Width of the outline; 0 for none (0 to 5 pixels)",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5
+                }
+              }
+            },
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "null"
+              ]
+            }
+          ]
+        },
+        "bundle": {
+          "description": "Draw flows that run the same way together (True, False, or the strength from 0 to 1)",
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          ]
+        },
+        "shape": {
+          "description": "Shape of the flow symbols",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "curvature": {
+                  "description": "How much flows curve; 1 is the normal shape of the style (0 to 3)",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 3
+                },
+                "bend": {
+                  "description": "Move the curve toward the destination (0 to 1)",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "head_length": {
+                  "description": "Length of the arrowhead; 1 is normal (0.25 to 3)",
+                  "type": "number",
+                  "minimum": 0.25,
+                  "maximum": 3
+                },
+                "head_width": {
+                  "description": "Width of the arrowhead; 1 is normal (0.25 to 3)",
+                  "type": "number",
+                  "minimum": 0.25,
+                  "maximum": 3
+                },
+                "end_width": {
+                  "description": "Undirected flows: width at the ends, as a share of the line (0 to 1)",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "taper_length": {
+                  "description": "Undirected flows: length of the tapered part, as a share of the line (0.05 to 0.5)",
+                  "type": "number",
+                  "minimum": 0.05,
+                  "maximum": 0.5
+                }
+              }
+            }
+          ]
+        },
+        "legend": {
+          "description": "Legend. Short form: True, False, or a title",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "show": {
+                  "description": "Show this part of the legend (True or False)",
+                  "type": "boolean"
+                },
+                "title": {
+                  "description": "Title of this part of the legend (text)",
+                  "type": "string"
+                },
+                "decimals": {
+                  "description": "Decimals of the numbers in the legend (0 to 10)",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "share": {
+                  "description": "Write which share of the total flow is shown (True or False)",
+                  "type": "boolean"
+                }
+              }
+            },
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "null"
+              ]
+            }
+          ]
+        },
+        "contrast": {
+          "description": "Images only: make faint flows of the tapered fading arrow and of gradients stronger (0 to 1)",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "halo": {
+          "description": "Images only: a light edge around each flow (True, a color, [color, width], or False)"
+        }
+      }
+    },
+    "nodes": {
+      "type": "object",
+      "description": "Places: circles and the columns of the node table",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Column with the name or code of the place, as used in the flow table (found automatically) (a column of the node table)",
+          "type": "string"
+        },
+        "longitude": {
+          "description": "Column with the longitude (found automatically) (a column of the node table)",
+          "type": "string"
+        },
+        "latitude": {
+          "description": "Column with the latitude (found automatically) (a column of the node table)",
+          "type": "string"
+        },
+        "size": {
+          "description": "Size. Short form: a radius, a measure or column such as \"inflow\", or [smallest, largest]",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "by": {
+                  "description": "What the size and the color show. Measures are calculated from the flows (a column of the node table, or \"inflow\", \"outflow\", \"gross flow\", \"net flow\", \"net flow ratio\", or None)",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "range": {
+                  "description": "Radius of the smallest and the largest circle, with size.by ([smallest, largest], 0 to 60 pixels)",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "radius": {
+                  "description": "Radius of every circle, without size.by (1 to 50 pixels)",
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 50
+                }
+              }
+            },
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "null"
+              ]
+            }
+          ]
+        },
+        "color": {
+          "description": "Color. Short form: a color, [low, high], or a scheme such as \"Reds\"",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "scheme": {
+                  "description": "Color scheme (a ColorBrewer name such as \"Blues\", \"YlOrRd\" or \"RdBu\", or \"Set2\" and \"OkabeIto\" for categories, or \"default\" (black))",
+                  "enum": [
+                    "default",
+                    "Blues",
+                    "Greens",
+                    "Greys",
+                    "Oranges",
+                    "Purples",
+                    "Reds",
+                    "BuGn",
+                    "BuPu",
+                    "GnBu",
+                    "OrRd",
+                    "PuBu",
+                    "PuBuGn",
+                    "PuRd",
+                    "RdPu",
+                    "YlGn",
+                    "YlGnBu",
+                    "YlOrBr",
+                    "YlOrRd",
+                    "BrBG",
+                    "PiYG",
+                    "PRGn",
+                    "PuOr",
+                    "RdBu",
+                    "RdGy",
+                    "RdYlBu",
+                    "RdYlGn",
+                    "Spectral",
+                    "Set2",
+                    "Set1",
+                    "Dark2",
+                    "Tableau10",
+                    "OkabeIto",
+                    "Paired",
+                    "Set3",
+                    "Accent",
+                    "Pastel1",
+                    "Pastel2",
+                    "custom"
+                  ]
+                },
+                "range": {
+                  "description": "Two colors of your own, for low and high values ([color of low values, color of high values])",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "reverse": {
+                  "description": "Reverse the color scheme (True or False)",
+                  "type": "boolean"
+                },
+                "fill": {
+                  "description": "One color for every circle, without size.by (a color: \"#1e3a8a\" or a CSS name such as \"navy\")",
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "null"
+              ]
+            }
+          ]
+        },
+        "classes": {
+          "description": "Classification. Short form: a method, a number of classes, or a list of breaks",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "method": {
+                  "description": "How values become sizes and colors (\"proportional\", \"quantile\", \"equal interval\", \"natural breaks\", \"manual\", \"categories\")",
+                  "enum": [
+                    "proportional",
+                    "quantile",
+                    "equal interval",
+                    "natural breaks",
+                    "manual",
+                    "categories"
+                  ]
+                },
+                "count": {
+                  "description": "Number of classes (quantile, equal interval, natural breaks) (2 to 12)",
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 12
+                },
+                "breaks": {
+                  "description": "Your own class limits, from the smallest to the largest (a list of 4 to 12 increasing numbers: the smallest value, the limits between the classes, and the largest value)",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 12
+                }
+              }
+            },
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "null"
+              ]
+            }
+          ]
+        },
+        "opacity": {
+          "description": "0 is invisible, 1 is solid (0 to 1)",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "outline": {
+          "description": "Outline. Short form: a color, a width, [color, width], or False",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "description": "Color of the outline (a color: \"#1e3a8a\" or a CSS name such as \"navy\")",
+                  "type": "string"
+                },
+                "width": {
+                  "description": "Width of the outline; 0 for none (0 to 5 pixels)",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5
+                }
+              }
+            },
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "null"
+              ]
+            }
+          ]
+        },
+        "absolute": {
+          "description": "Use values without their sign (True or False)",
+          "type": "boolean"
+        },
+        "show_unconnected": {
+          "description": "Also draw places without a flow on the map (True or False)",
+          "type": "boolean"
+        },
+        "legend": {
+          "description": "Legend. Short form: True, False, or a title",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "show": {
+                  "description": "Show this part of the legend (True or False)",
+                  "type": "boolean"
+                },
+                "title": {
+                  "description": "Title of this part of the legend (text)",
+                  "type": "string"
+                },
+                "decimals": {
+                  "description": "Decimals of the numbers in the legend (0 to 10)",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            },
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "null"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "regions": {
+      "type": "object",
+      "description": "Polygons under the flows",
+      "additionalProperties": false,
+      "properties": {
+        "join": {
+          "description": "Join of the region table. Short form: the column, or [table column, region property]",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "table": {
+                  "description": "Column of the region table with the code of the region (found automatically) (a column of the region table)",
+                  "type": "string"
+                },
+                "regions": {
+                  "description": "Property of the regions with the same code (found automatically) (a property of the regions)",
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "null"
+              ]
+            }
+          ]
+        },
+        "color": {
+          "description": "Color. Short form: a color, [low, high], or a scheme such as \"Reds\"",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "by": {
+                  "description": "Value shown by the color (a column of the region table, or a property of the regions, or None)",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "scheme": {
+                  "description": "Color scheme (a ColorBrewer name such as \"Blues\", \"YlOrRd\" or \"RdBu\", or \"Set2\" and \"OkabeIto\" for categories)",
+                  "enum": [
+                    "Blues",
+                    "Greens",
+                    "Greys",
+                    "Oranges",
+                    "Purples",
+                    "Reds",
+                    "BuGn",
+                    "BuPu",
+                    "GnBu",
+                    "OrRd",
+                    "PuBu",
+                    "PuBuGn",
+                    "PuRd",
+                    "RdPu",
+                    "YlGn",
+                    "YlGnBu",
+                    "YlOrBr",
+                    "YlOrRd",
+                    "BrBG",
+                    "PiYG",
+                    "PRGn",
+                    "PuOr",
+                    "RdBu",
+                    "RdGy",
+                    "RdYlBu",
+                    "RdYlGn",
+                    "Spectral",
+                    "Set2",
+                    "Set1",
+                    "Dark2",
+                    "Tableau10",
+                    "OkabeIto",
+                    "Paired",
+                    "Set3",
+                    "Accent",
+                    "Pastel1",
+                    "Pastel2",
+                    "custom"
+                  ]
+                },
+                "range": {
+                  "description": "Two colors of your own, for low and high values ([color of low values, color of high values])",
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 2,
+                  "maxItems": 2
+                },
+                "reverse": {
+                  "description": "Reverse the color scheme (True or False)",
+                  "type": "boolean"
+                },
+                "fill": {
+                  "description": "One color for every region, without color.by (a color: \"#1e3a8a\" or a CSS name such as \"navy\")",
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "null"
+              ]
+            }
+          ]
+        },
+        "classes": {
+          "description": "Classification. Short form: a method, a number of classes, or a list of breaks",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "method": {
+                  "description": "How values become colors (\"linear\", \"quantile\", \"equal interval\", \"natural breaks\", \"manual\", \"categories\")",
+                  "enum": [
+                    "linear",
+                    "quantile",
+                    "equal interval",
+                    "natural breaks",
+                    "manual",
+                    "categories"
+                  ]
+                },
+                "count": {
+                  "description": "Number of classes (quantile, equal interval, natural breaks) (2 to 12)",
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 12
+                },
+                "breaks": {
+                  "description": "Your own class limits, from the smallest to the largest (a list of 4 to 12 increasing numbers: the smallest value, the limits between the classes, and the largest value)",
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 12
+                }
+              }
+            },
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "null"
+              ]
+            }
+          ]
+        },
+        "opacity": {
+          "description": "0 is invisible, 1 is solid (0 to 1)",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "outline": {
+          "description": "Outline. Short form: a color, a width, [color, width], or False",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "description": "Color of the outline (a color: \"#1e3a8a\" or a CSS name such as \"navy\")",
+                  "type": "string"
+                },
+                "width": {
+                  "description": "Width of the outline; 0 for none (0 to 10 pixels)",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            },
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "null"
+              ]
+            }
+          ]
+        },
+        "hide_missing": {
+          "description": "Do not draw regions without a value (True or False)",
+          "type": "boolean"
+        },
+        "legend": {
+          "description": "Legend. Short form: True, False, or a title",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "show": {
+                  "description": "Show this part of the legend (True or False)",
+                  "type": "boolean"
+                },
+                "title": {
+                  "description": "Title of this part of the legend (text)",
+                  "type": "string"
+                },
+                "decimals": {
+                  "description": "Decimals of the numbers in the legend (0 to 10)",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            },
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "null"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "map": {
+      "type": "object",
+      "description": "Projection, base map, title and size",
+      "additionalProperties": false,
+      "properties": {
+        "projection": {
+          "description": "Map projection (\"Albers USA\", \"Lambert North America\", \"Lambert Canada\", \"Albers Alaska\", \"Albers Europe\", \"Lambert Europe\", \"British National Grid\", \"Lambert Turkey\", \"Albers Middle East\", \"Albers Russia\", \"Albers China\", \"Albers India\", \"Albers Africa\", \"Albers Australia\", \"Albers South America\", \"Lambert Arctic\", \"Stereographic Antarctica\", \"Equal Earth\", \"Robinson\", \"Mollweide\", \"Gall-Peters\", \"Web Mercator\")",
+          "enum": [
+            "Albers USA",
+            "Lambert North America",
+            "Lambert Canada",
+            "Albers Alaska",
+            "Albers Europe",
+            "Lambert Europe",
+            "British National Grid",
+            "Lambert Turkey",
+            "Albers Middle East",
+            "Albers Russia",
+            "Albers China",
+            "Albers India",
+            "Albers Africa",
+            "Albers Australia",
+            "Albers South America",
+            "Lambert Arctic",
+            "Stereographic Antarctica",
+            "Equal Earth",
+            "Robinson",
+            "Mollweide",
+            "Gall-Peters",
+            "Web Mercator"
+          ]
+        },
+        "basemap": {
+          "description": "Base map. Short form: a name, True (draw it in images too), or False",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "name": {
+                  "description": "Online base map (\"light gray\", \"dark gray\", \"streets\", \"satellite\", \"physical\", \"terrain\", \"topographic\")",
+                  "enum": [
+                    "light gray",
+                    "dark gray",
+                    "streets",
+                    "satellite",
+                    "physical",
+                    "terrain",
+                    "topographic"
+                  ]
+                },
+                "opacity": {
+                  "description": "0 for no base map (0 to 1)",
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "labels": {
+                  "description": "Place names on the base map (True or False)",
+                  "type": "boolean"
+                },
+                "in_images": {
+                  "description": "Images: draw the base map too (needs flowmapper.org[basemap] and a connection) (True or False)",
+                  "type": "boolean"
+                }
+              }
+            },
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "null"
+              ]
+            }
+          ]
+        },
+        "title": {
+          "description": "Title. Short form: the text, or False",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "show": {
+                  "description": "Show the title (True or False)",
+                  "type": "boolean"
+                },
+                "text": {
+                  "description": "Title (text)",
+                  "type": "string"
+                },
+                "color": {
+                  "description": "Color of the title (a color: \"#1e3a8a\" or a CSS name such as \"navy\")",
+                  "type": "string"
+                },
+                "size": {
+                  "description": "Size of the title (6 to 120 pixels)",
+                  "type": "number",
+                  "minimum": 6,
+                  "maximum": 120
+                }
+              }
+            },
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "null"
+              ]
+            }
+          ]
+        },
+        "description": {
+          "description": "Description. Short form: the text, or False",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "show": {
+                  "description": "Show the description (True or False)",
+                  "type": "boolean"
+                },
+                "text": {
+                  "description": "Text under the map, such as the source of the data (text)",
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "null"
+              ]
+            }
+          ]
+        },
+        "north_arrow": {
+          "description": "North arrow. Short form: True, False, or a style",
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "show": {
+                  "description": "Show a north arrow (True or False)",
+                  "type": "boolean"
+                },
+                "style": {
+                  "description": "Shape of the north arrow (\"classic\", \"simple\", \"triangle\", \"compass\", \"minimal\")",
+                  "enum": [
+                    "classic",
+                    "simple",
+                    "triangle",
+                    "compass",
+                    "minimal"
+                  ]
+                },
+                "size": {
+                  "description": "Size; 1 is normal (0.1 to 10)",
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 10
+                },
+                "true_north": {
+                  "description": "Point to true north at its place on the map (True or False)",
+                  "type": "boolean"
+                },
+                "position": {
+                  "description": "Place on the map, as shares of its width and height ([x, y])",
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": [
+                "string",
+                "number",
+                "boolean",
+                "array",
+                "null"
+              ]
+            }
+          ]
+        },
+        "projection_label": {
+          "description": "Write the name of the projection on the map (True or False)",
+          "type": "boolean"
+        },
+        "top_layer": {
+          "description": "Which layer is on top (\"flows\", \"nodes\")",
+          "enum": [
+            "flows",
+            "nodes"
+          ]
+        },
+        "size": {
+          "description": "Width and height of the map ([width, height])",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dpi": {
+          "description": "Images only: resolution; 96 gives one dot for each pixel of the size (10 to 2400)",
+          "type": "number",
+          "minimum": 10,
+          "maximum": 2400
+        },
+        "extent": {
+          "description": "Images only: the area to show, in degrees ([west, south, east, north])",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "center": {
+          "description": "Images only: center of the map, with map.scale ([longitude, latitude])",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scale": {
+          "description": "Images only: 1 : this number (1 or more)",
+          "type": "number",
+          "minimum": 1
+        },
+        "padding": {
+          "description": "Images only: space around the data, in pixels ([top, right, bottom, left])",
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scale_bar": {
+          "description": "Images only: show the scale bar (True or False)",
+          "type": "boolean"
+        },
+        "background": {
+          "description": "Images only: color of the page (a color: \"#1e3a8a\" or a CSS name such as \"navy\")",
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dark": {
+          "description": "Dark map. Color schemes are reversed and the base map becomes dark, unless you set them. Images of a map with a dark base map have a dark page too; False gives a light page (True or False)",
+          "type": "boolean"
+        }
+      }
+    },
+    "legend": {
+      "type": "object",
+      "description": "The legend box",
+      "additionalProperties": false,
+      "properties": {
+        "show": {
+          "description": "Show the legend box (True or False)",
+          "type": "boolean"
+        },
+        "position": {
+          "description": "Images only: corner of the legend (\"lower right\", \"lower left\", \"upper right\", \"upper left\")",
+          "enum": [
+            "lower right",
+            "lower left",
+            "upper right",
+            "upper left"
+          ]
+        },
+        "avoid_data": {
+          "description": "Images only: make room so that the legend covers no data (True or False)",
+          "type": "boolean"
+        }
+      }
+    },
+    "labels": {
+      "type": "object",
+      "description": "Your own map labels (a GeoJSON file of points)",
+      "additionalProperties": false,
+      "properties": {
+        "show": {
+          "description": "Show your labels (True or False)",
+          "type": "boolean"
+        },
+        "field": {
+          "description": "Property with the text of the label (a property of the labels)",
+          "type": "string"
+        },
+        "size": {
+          "description": "Size of the text (4 to 72 pixels)",
+          "type": "number",
+          "minimum": 4,
+          "maximum": 72
+        },
+        "color": {
+          "description": "Color of the text (a color: \"#1e3a8a\" or a CSS name such as \"navy\")",
+          "type": "string"
+        },
+        "opacity": {
+          "description": "0 is invisible, 1 is solid (0 to 1)",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "dot": {
+          "description": "Radius of the dot at each label; 0 for none (0 to 20 pixels)",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "on_top": {
+          "description": "Draw the labels over the flows and nodes (True or False)",
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

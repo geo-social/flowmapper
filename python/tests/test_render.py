@@ -576,10 +576,13 @@ def test_readme_citation_and_figures():
     """The PyPI page cites the current version and shows a figure of every flow style."""
     import flowmapper_org as fm
     from flowmapper_org.geometry import FLOW_STYLE_NAMES
+    from flowmapper_org.spec import OPTIONS
     root = Path(__file__).resolve().parents[1]
     text = (root / "README.md").read_text(encoding="utf-8")
     assert f"(Version {fm.__version__})" in text and f"version = {{{fm.__version__}}}" in text
     for value in FLOW_STYLE_NAMES:
-        assert f"style_{value}.png" in text and f'"{value}"' in text
+        assert f"style_{value}.png" in text
+    for name, value in OPTIONS["flows.style"].kind.names.items():
+        assert f'| `"{name}"`' in text, value
     for f in re.findall(r"(docs/examples/[^)\s]+\.png)", text):
         assert (root / f.split("/python/")[-1]).is_file(), f

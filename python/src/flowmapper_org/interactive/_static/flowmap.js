@@ -49,12 +49,15 @@ const FM_CSS = `
 .fm-root .fm-seg button { flex: 1; font: inherit; border: 0; padding: 3px 0; background: transparent; color: inherit; cursor: pointer; }
 .fm-root .fm-seg button + button { border-left: 1px solid #c4c8ce; }
 .fm-root .fm-seg button.fm-on { background: #1e3a8a; color: #fff; }
+.fm-root .fm-seg button:disabled { opacity: .45; cursor: not-allowed; }
 .fm-root button.fm-btn { font: inherit; border: 1px solid #c4c8ce; border-radius: 4px; background: #f5f6f8; color: inherit; padding: 2px 8px; cursor: pointer; }
 .fm-root .fm-sel { font-size: 11px; color: #444; margin-top: 3px; min-height: 15px; }
 .fm-root .fm-sel b { color: #000; }
 .fm-root .fm-notice { font-size: 11px; color: #8a5300; margin-top: 6px; }
 .fm-root .fm-lg { margin: 6px 0 2px 0; }
 .fm-root .fm-lg-title { font-weight: 600; margin-bottom: 3px; }
+.fm-root .fm-lg-sub { font-weight: 600; margin: 3px 0; }
+.fm-root .fm-lg-note { margin-top: 2px; }
 .fm-root .fm-lg-row { display: flex; align-items: center; gap: 6px; }
 .fm-root .fm-lg-row svg { flex: none; overflow: visible; }
 .fm-root .fm-tooltip { position: absolute; z-index: 6; pointer-events: none; background: rgba(255,255,255,0.97);
@@ -266,19 +269,31 @@ class FlowMapApp {
 	}
 
 	_buildBundler() {
-		const self = this, p = this.p;
-		this.bundled = null;
-		if (!p.bundles) return;
-		const paths = new Map(Object.entries(p.bundles));
-		const state = { paths: paths };
+		const self = this, p = this.p, kind = p.flow_type || "directed", fl = this.flows;
+		const settings = { flowStyleName: this.style, lineStyle: p.line_style, volume: (p.flow_style_info || {}).volume_field };
 		const fsg = function(d) {
-			const o = self.flows.o[d.k], t = self.flows.d[d.k];
-			const w = self.flows.width[d.k];
+			const o = fl.o[d.k], t = fl.d[d.k];
+			const w = fl.width[d.k];
 			return { x0: self.ex[o], y0: self.ey[o], x3: self.ex[t], y3: self.ey[t], w: (w === null ? NaN : w), r0: self.ends.r[o], r3: self.ends.r[t] };
 		};
+		// the rows as FlowMapper's code sees them
+		this.links = (fl.o || []).map(function(o, k) {
+			const d = { source: String(fl.source[k]), target: String(fl.target[k]), volume: fl.volume[k], k: k };
+			if (kind !== "directed") { d.kind = kind; d.ab = fl.ab[k]; d.ba = fl.ba[k]; d.total = fl.total[k]; d.once = fl.once[k]; }
+			return d;
+		});
+		// undirected and net flows: the curves of the line layout (FlowCurves.js)
+		const curves = new Map();
+		if (fl.bend) this.links.forEach(function(d) { if (fl.bend[d.k]) curves.set(JSON.stringify([d.source, d.target]), fl.bend[d.k]); });
+		const flowCurves = this.geom.makeFlowCurves({ curves: curves }, function() { return p.line_layout || "auto"; }, fsg, settings);
+		this.linePath = kind === "directed" ? null : flowCurves.wrap(function() { return undefined; });
+		this.ownCurve = kind === "directed" || (kind === "net" && p.line_layout === "uniform");   // the curve of the flow style
+		this.hoverHTML = kind === "directed" ? null : this.geom.makeFlowHover({ format: function(s) { return function(v) { return fmNum(v, s); }; } }, fmEsc, fmMapValue, settings);
+		this.bundled = null;
+		if (!p.bundles) return;
 		const mapShim = { getPixelFromCoordinate: function(c) { const T = self.lastT; return [T[0] * c[0] + T[2] * c[1] + T[4], T[1] * c[0] + T[3] * c[1] + T[5]]; } };
-		this.bundled = this.geom.makeBundledPath(state, fsg, mapShim, { flowStyleName: this.style });
-		this.bundleData = (this.flows.o || []).map(function(o, k) { return { source: String(self.flows.source[k]), target: String(self.flows.target[k]), k: k }; });
+		const flowTypes = { applied: function() { return kind; }, isUndirected: function() { return kind === "undirected"; } };
+		this.bundled = this.geom.makeBundledPath({ paths: new Map(Object.entries(p.bundles)) }, fsg, mapShim, settings, flowTypes, flowCurves);
 	}
 
 	// ------------------------------------------------------------------ projection / base map
@@ -534,20 +549,16 @@ class FlowMapApp {
 				// off-screen culling: every style stays within a box around its end points
 				// widened by the bulge (< 0.3 x length even at 300 % curvature) and the
 				// arrowhead / width (barbs reach < 6 w + 30 px at 300 % head width)
-				const m = 0.4 * Math.sqrt((x3 - x0) * (x3 - x0) + (y3 - y0) * (y3 - y0)) + 6 * (w || 0) + 30;
+				const bend = fl.bend && fl.bend[k];
+				const m = (0.4 + (bend ? Math.abs(bend[0]) + Math.abs(bend[1]) : 0)) * Math.sqrt((x3 - x0) * (x3 - x0) + (y3 - y0) * (y3 - y0)) + 6 * (w || 0) + 30;
 				if (Math.max(x0, x3) + m < 0 || Math.min(x0, x3) - m > W || Math.max(y0, y3) + m < 0 || Math.min(y0, y3) - m > H) {
 					if (!el.__fmCulled) { el.removeAttribute("d"); el.__fmCulled = true; }
 					continue;
 				}
 				el.__fmCulled = false;
 			}
-			let dd;
-			if (useBundles) {
-				const r = this.bundled(this.bundleData[k]);   // FlowBundling.wrap semantics
-				dd = (r === undefined) ? geom.flowPathFor(style, x0, y0, x3, y3, w, ends.r[o], ends.r[t]) : (r || undefined);
-			} else {
-				dd = geom.flowPathFor(style, x0, y0, x3, y3, w, ends.r[o], ends.r[t]);
-			}
+			let dd = useBundles ? this.bundled(this.links[k]) : undefined;   // FlowBundling.wrap semantics
+			if (dd === undefined) dd = this.ownCurve ? geom.flowPathFor(style, x0, y0, x3, y3, w, ends.r[o], ends.r[t]) : this.linePath(this.links[k]);
 			if (dd) el.setAttribute("d", dd); else el.removeAttribute("d");
 			const lg = this.flowGrads[k];
 			if (lg) { lg.setAttribute("x1", x0); lg.setAttribute("y1", y0); lg.setAttribute("x2", x3); lg.setAttribute("y2", y3); }
@@ -630,7 +641,8 @@ class FlowMapApp {
 	}
 
 	_applyFilter() {
-		const sel = this.state.selected, mode = this.state.mode;
+		// an undirected flow is neither outgoing nor incoming
+		const sel = this.state.selected, mode = this.p.flow_type === "undirected" && this.state.mode !== "all" ? "both" : this.state.mode;
 		const ei = (sel === null) ? -1 : (this.endIndex.has(sel) ? this.endIndex.get(sel) : -2);
 		const active = sel !== null && mode !== "all";
 		const used = active ? new Set() : null;
@@ -678,7 +690,7 @@ class FlowMapApp {
 			this.hoverPath.setAttribute("stroke-width", hw);
 			this.hoverCase.setAttribute("stroke-width", hw + 2.5);
 			const s = this.flows.source[k], g = this.flows.target[k], v = this.flows.volume[k];
-			html = '<div class="fm-tt-h">' + fmEsc(s) + " &rarr; " + fmEsc(g) + "</div>" +
+			html = this.hoverHTML ? this.hoverHTML(this.links[k]) : '<div class="fm-tt-h">' + fmEsc(s) + " &rarr; " + fmEsc(g) + "</div>" +
 				fmEsc(fi.origin_field || "origin") + ": " + fmEsc(s) + "<br>" +
 				fmEsc(fi.destination_field || "destination") + ": " + fmEsc(g) + "<br>" +
 				fmEsc(fi.volume_field || "volume") + ": " + fmEsc(fmMapValue(v));
@@ -695,8 +707,8 @@ class FlowMapApp {
 				val = fmEsc(ns.value_field) + ": " + (v === null || v === undefined ? "no data" : (ns.categorical ? fmEsc(v) : fmEsc(fmMapValue(v)))) + "<br>";
 			}
 			html = '<div class="fm-tt-h">' + fmEsc(ns.id_field || "id") + ": " + fmEsc(n.id[i]) + "</div>" + val +
-				"Gross-flow: " + fmMapValue(gross) + "<br>In-flow: " + fmMapValue(inf) + "<br>Out-flow: " + fmMapValue(outf) +
-				"<br>Net-flow: " + fmMapValue(net) + "<br>Net-flow ratio: " + (gross ? fmNum(net / gross, ".2f") : "n/a") +
+				(n.total && n.total.length ? "Total flow: " + fmMapValue(n.total[i]) : "Gross-flow: " + fmMapValue(gross) + "<br>In-flow: " + fmMapValue(inf) + "<br>Out-flow: " + fmMapValue(outf) +
+				"<br>Net-flow: " + fmMapValue(net) + "<br>Net-flow ratio: " + (gross ? fmNum(net / gross, ".2f") : "n/a")) +
 				'<div style="margin-top:3px;opacity:.7">click: show its flows</div>';
 		} else if (t.__fmRegion !== undefined) {
 			const r = p.regions.features[t.__fmRegion].properties;
@@ -766,6 +778,7 @@ class FlowMapApp {
 			[["all", "All"], ["out", "Out"], ["in", "In"], ["both", "Both"]].forEach(function(it) {
 				const b = fmEl("button", { type: "button", "data-mode": it[0], title: { all: "all flows (no filter)", out: "outgoing flows of the selected node", "in": "incoming flows of the selected node", both: "flows from and to the selected node" }[it[0]] }, seg);
 				b.textContent = it[1];
+				if (p.flow_type === "undirected" && (it[0] === "out" || it[0] === "in")) { b.disabled = true; b.title = "Undirected flows have no direction"; }
 				b.addEventListener("click", function(e) { e.stopPropagation(); self.setMode(it[0]); });
 			});
 			this.selDiv = fmEl("div", { "class": "fm-sel" }, body);
@@ -798,7 +811,7 @@ class FlowMapApp {
 	}
 
 	_refreshControls() {
-		if (this.modeSeg) Array.prototype.forEach.call(this.modeSeg.children, (b) => b.classList.toggle("fm-on", b.getAttribute("data-mode") === this.state.mode));
+		if (this.modeSeg) Array.prototype.forEach.call(this.modeSeg.children, (b) => b.classList.toggle("fm-on", b.getAttribute("data-mode") === (this.p.flow_type === "undirected" && this.state.mode !== "all" ? "both" : this.state.mode)));
 		if (this.basemapSel) this.basemapSel.value = this.basemap;
 		if (this.projSel) this.projSel.value = this.projName;
 		if (this.layerChecks) for (const k in this.layerChecks) this.layerChecks[k].checked = this.state.layers[k] !== false;
@@ -835,21 +848,23 @@ class FlowMapApp {
 		legends.forEach(function(lg) {
 			const sec = fmEl("div", { "class": "fm-lg" }, body);
 			if (lg.title) fmEl("div", { "class": "fm-lg-title" }, sec).textContent = lg.title;
+			if (lg.subtitle) fmEl("div", { "class": "fm-lg-sub" }, sec).textContent = lg.subtitle;
 			const rowsOf = function(entries, kind) {
 				let maxR = 0;
 				entries.forEach(function(e) { maxR = Math.max(maxR, +e.size || 0); });
 				entries.forEach(function(e, i) {
 					const row = fmEl("div", { "class": "fm-lg-row" }, sec);
 					let svg;
-					if (lg.shape === "flow") {
+					if (lg.shape === "flow" && kind !== "swatch") {
 						const span = lg.symbol_span || 30, w = +e.size || 1;
-						const h = Math.max(14, Math.ceil(w * 1.6) + 6);
+						const up = lg.flow_style === "undirected" ? 3 : 0;   // the line bends up
+						const h = Math.max(14, Math.ceil(w * 1.6) + 6) + 2 * up;
 						svg = fmSvg("svg", { width: 2 * span + 8, height: h }, row);
 						const d = (lg.symbols || [])[i];
-						const g = fmSvg("g", { transform: "translate(" + (span + 4) + "," + (h / 2) + ")" }, svg);
+						const g = fmSvg("g", { transform: "translate(" + (span + 4) + "," + (h / 2 + up) + ")" }, svg);
 						if (d) fmSvg("path", { d: d, fill: fillOf(svg, e.color), "fill-opacity": lg.fill_opacity, stroke: lg.stroke_color || "none", "stroke-width": lg.stroke_width || 0 }, g);
 						else fmSvg("rect", { x: -span, y: -Math.max(1, w / 2), width: 2 * span, height: Math.max(2, w), fill: fillOf(svg, e.color), "fill-opacity": lg.fill_opacity }, g);
-					} else if (lg.shape === "circle") {
+					} else if (lg.shape === "circle" && kind !== "swatch") {
 						const sizeRow = kind === "size";
 						const r = Math.max(1, +e.size || 6), W = 2 * Math.max(maxR, 7) + 6, H = 2 * r + 4;
 						svg = fmSvg("svg", { width: W, height: H }, row);
@@ -858,7 +873,7 @@ class FlowMapApp {
 							"stroke-width": sizeRow ? (lg.size_stroke_width || 1) : (lg.stroke_width || 0) }, svg);
 					} else {
 						svg = fmSvg("svg", { width: 22, height: 14 }, row);
-						fmSvg("rect", { x: 1, y: 1, width: 20, height: 12, fill: fillOf(svg, e.color), "fill-opacity": lg.fill_opacity, stroke: lg.stroke_color || "none", "stroke-width": lg.stroke_width || 0 }, svg);
+						fmSvg("rect", { x: 1, y: 1, width: 20, height: 12, fill: fillOf(svg, e.color), "fill-opacity": lg.fill_opacity, stroke: kind === "swatch" ? "none" : lg.stroke_color || "none", "stroke-width": lg.stroke_width || 0 }, svg);
 					}
 					fmEl("span", null, row).textContent = e.label;
 				});
@@ -868,7 +883,12 @@ class FlowMapApp {
 				rowsOf(lg.color_entries, "color");
 			} else {
 				rowsOf(lg.entries, "plain");
+				if ((lg.color_entries || []).length) {   // imbalance colors of undirected flows
+					fmEl("div", { "class": "fm-lg-sub" }, sec).textContent = lg.color_title || "Color";
+					rowsOf(lg.color_entries, "swatch");
+				}
 			}
+			(lg.notes || []).forEach(function(s) { fmEl("div", { "class": "fm-lg-note" }, sec).textContent = s; });
 		});
 	}
 }

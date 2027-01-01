@@ -57,7 +57,10 @@ TABLE_KEYS = {"choroplethMapData", "pointData", "flowData"}
 
 # Nested settings that are objects rather than interface elements.
 SYMBOLOGY_DEFAULTS = {"curvature": 1, "bend": 0, "headLength": 1, "headWidth": 1,
-                      "bundle": False, "bundleStrength": 50}
+                      "endWidth": 0.15, "taperLength": 0.25, "bundle": False, "bundleStrength": 50}
+#: Settings whose absence in a project file means something else than the value the web
+#: interface starts with (JS: LoadProject.js:flowTypeSettingsOf).
+MISSING_VALUES = {"flowMapFileSettings": {"legendShare": False}}
 VIEW_DEFAULTS = {"legendVisibility": {"regions": True, "nodes": True, "flows": True},
                  "drawingOrder": "flows", "darkMode": False, "northArrow": None}
 
@@ -115,6 +118,8 @@ class Settings(MutableMapping):
         self._values: dict = {}
         if fill_defaults:
             self._values.update(copy.deepcopy(self._defaults))
+            self._values.pop("lineCurves", None)      # only written when lines were arranged
+        self._defaults.update(MISSING_VALUES.get(block, {}))
         if values:
             self._values.update(values)
 
@@ -828,22 +833,22 @@ class Project:
     # ------------------------------------------------------------------ maps
     def render(self, **kwargs: Any):
         """Draw the static map (matplotlib); see :func:`flowmapper_org.render.render`."""
-        from .render import render
+        from .render.core import render
         return render(self, **kwargs)
 
     def save_map(self, path: PathLike, **kwargs: Any):
         """Write the map as PNG/JPG/TIF/SVG/PDF; see :func:`flowmapper_org.render.save_map`."""
-        from .render import save_map
+        from .render.export import save_map
         return save_map(self, path, **kwargs)
 
     def interactive(self, **kwargs: Any):
         """Interactive map widget for notebooks; see :func:`flowmapper_org.interactive.flowmap`."""
-        from .interactive import flowmap
+        from .interactive._old import flowmap
         return flowmap(self, **kwargs)
 
     def to_html(self, path: PathLike, **kwargs: Any):
         """Standalone interactive HTML map; see :func:`flowmapper_org.interactive.to_html`."""
-        from .interactive import to_html
+        from .interactive.html import to_html
         return to_html(self, path, **kwargs)
 
     # ------------------------------------------------------------------ misc

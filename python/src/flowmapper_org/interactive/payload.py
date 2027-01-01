@@ -5,7 +5,7 @@ FlowMapper.org computes): :func:`flowmapper_org.measures.prepare_map_data` (draw
 nodes, flows in drawing order, positions), :mod:`flowmapper_org.classify` (fills,
 radii, widths, opacity, strokes, gradients, legends), :mod:`flowmapper_org.regions`
 (attribute join), :mod:`flowmapper_org.geometry` (symbology, legend symbols, edge
-bundling) and :mod:`flowmapper_org.projections`. The browser only projects,
+bundling), :mod:`flowmapper_org.flow_layout` (curves of undirected and net flows) and :mod:`flowmapper_org.projections`. The browser only projects,
 builds the flow outlines with FlowMapper's own JavaScript (``_static/flowgeom.js``)
 and draws.
 
@@ -21,6 +21,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from .. import classify as K
 from .. import colors as C
+from .. import flow_layout as FL
+from .. import flow_types as FT
 from .. import geometry as G
 from ..data import js_number, sanitize_id
 from ..measures import MapData, MapDataError, is_node_measure_field, node_measure_label, prepare_map_data
@@ -30,7 +32,7 @@ from ..tools._js import js_key, js_string
 __all__ = ["build_payload", "apply_options", "VIEW_OPTIONS", "drawing_order", "is_dark", "legend_visibility",
            "PAYLOAD_VERSION"]
 
-PAYLOAD_VERSION = 1
+PAYLOAD_VERSION = 2
 
 #: Options that change the view, not the project settings.
 VIEW_OPTIONS = {
@@ -55,8 +57,13 @@ VIEW_OPTIONS = {
 _BLOCKS = {"flow": "flow_settings", "node": "node_settings", "region": "region_settings",
            "basemap": "basemap_settings", "view": "view_settings"}
 _ALIASES = {"flow_style": ("flow_settings", "flowStyleName"), "style": ("flow_settings", "flowStyleName"),
+            "flow_type": ("flow_settings", "flowDirection"), "line_layout": ("flow_settings", "flowLayout"),
+            "color_by": ("flow_settings", "flowColorBy"),
             "num_top_flows": ("flow_settings", "numTopFlows"), "top_flows": ("flow_settings", "numTopFlows"),
             "node_value": ("node_settings", "volume"), "region_value": ("region_join", "value")}
+
+_CHOICES = {"flowDirection": FT.FLOW_TYPES, "flowLayout": FL.LINE_LAYOUTS, "lineStyle": G.LINE_STYLES,
+            "flowColorBy": ("volume", "imbalance"), "pairRows": FT.PAIR_ROWS}
 
 
 def _camel(s: str) -> str:
@@ -108,6 +115,8 @@ def apply_options(project, options: Dict[str, Any]):
             if v not in G.FLOW_STYLES and v not in G.LEGACY_FLOW_STYLES:
                 raise ValueError(f"unknown flow style {v!r}; valid: {', '.join(G.FLOW_STYLES)} "
                                  f"(or TAF, CHA, SHA, CFA, SFA, TD, SA, or a style name)")
+        elif sk in _CHOICES and v not in _CHOICES[sk]:
+            raise ValueError(f"unknown {k} {v!r}; valid: {', '.join(_CHOICES[sk])}")
         getattr(p, attr)[sk] = v
     if unknown:
         raise TypeError(f"unknown option(s) {', '.join(map(repr, unknown))}. View options: "
@@ -221,10 +230,11 @@ def _legend(lg: Optional[K.Legend], sym: Dict[str, float]) -> Optional[dict]:
            "entries": [entry(e) for e in lg.entries], "color_entries": [entry(e) for e in lg.color_entries],
            "fill_opacity": _num(lg.fill_opacity), "stroke_color": lg.stroke_color,
            "stroke_width": _num(lg.stroke_width), "flow_style": lg.flow_style, "size_fill": lg.size_fill,
-           "size_stroke_color": lg.size_stroke_color, "size_stroke_width": _num(lg.size_stroke_width)}
+           "size_stroke_color": lg.size_stroke_color, "size_stroke_width": _num(lg.size_stroke_width),
+           "subtitle": lg.subtitle, "color_title": lg.color_title, "notes": list(lg.notes)}
     if lg.shape == "flow":
         widths = [e.size if e.size is not None else 1 for e in lg.entries]
-        out["symbols"] = G.build_legend_flow_symbols_range(lg.flow_style or "", widths, sym)
+        out["symbols"] = G.build_legend_flow_symbols_range(lg.flow_style or "", widths, sym, lg.line_style, lg.line_layout)
         out["symbol_span"] = 34 if lg.flow_style in ("nyt", "swept") else 30
     return out
 
@@ -269,7 +279,13 @@ def _region_name(props: dict) -> Optional[str]:
     return None
 
 
-def _bundling_on(fs) -> bool:
+def _bundling_on(fs, flow_type: str = "directed") -> bool:
+    """A check box for directed flows, a line layout for undirected and net flows.
+
+    JS: FlowBundling.js:enabled
+    """
+    if flow_type != "directed":
+        return fs.get("flowLayout") == "bundled"
     sym = fs.get("symbology")
     if not isinstance(sym, dict):
         return False
@@ -295,7 +311,7 @@ def _bundles(md: MapData, project, projection: str, notices: list) -> Optional[D
     import numpy as np
     from ..projections import project_lonlat
     fs = project.flow_settings
-    if md is None or md.flows.empty or not _bundling_on(fs):
+    if md is None or md.flows.empty or not _bundling_on(fs, md.flow_type.type):
         return None
     df = md.flows
     # only the flows on the map (FlowBundling.js:drawnLinks)
@@ -312,7 +328,7 @@ def _bundles(md: MapData, project, projection: str, notices: list) -> Optional[D
             zip(np.atleast_1d(ax), np.atleast_1d(ay), np.atleast_1d(bx), np.atleast_1d(by))]
     keys = [_flow_key(s, t) for s, t in zip(sel["source"], sel["target"])]
     sym = fs["symbology"] if isinstance(fs.get("symbology"), dict) else {}
-    paths = G.bundle_flows(segs, G.bundle_strength(sym), keys)
+    paths = G.bundle_flows(segs, G.bundle_strength(sym), keys, undirected=md.flow_type.type == "undirected")
     # every selected flow takes part in the bundling (FlowBundling.js drawnLinks); only the
     # displayed ones are sent, in map units rounded to 0.1 (metres: far below a pixel)
     shown = {_flow_key(s, t) for s, t, a, b in zip(df["source"], df["target"], df["displayed"], df["drawable"]) if a and b}
@@ -348,8 +364,10 @@ def compute_styles(project, md: Optional[MapData], features: list, dark: bool, n
         notices.extend(nst.notices)
         out["nodes"] = nst
         if not md.flows.empty:
+            pairs = list(zip(md.flows["ab"], md.flows["ba"])) if "ab" in md.flows else None
             fst = K.flow_styles(md.flows["volume"].tolist(), project.flow_settings,
-                                top_volumes=md.top_volume_list, dark_mode=dark)
+                                top_volumes=md.top_volume_list, dark_mode=dark, flow_type=md.flow_type,
+                                directions=pairs)
             notices.extend(fst.notices)
             out["flows"] = fst
     return out
@@ -394,7 +412,7 @@ def build_payload(project, **options: Any) -> dict:
 
     # ---- nodes (drawPoints / resetColorSchemeAndLegendForPoints)
     nodes = {"id": [], "lon": [], "lat": [], "r": [], "fill": [], "value": [], "inflow": [], "outflow": [],
-             "key": []}
+             "key": [], "total": []}
     if md is not None and nst is not None:
         vals = _node_values(md, ns)
         cat = ns.get("cfMethod") == "Categorical" and ns.bool("ifMapAttribute")
@@ -420,11 +438,17 @@ def build_payload(project, **options: Any) -> dict:
             nodes["value"].append((None if v is None else js_string(v).strip()) if cat else _num(v))
             nodes["inflow"].append(_num(md.inflow.get(sk, 0)) or 0)
             nodes["outflow"].append(_num(md.outflow.get(sk, 0)) or 0)
+            if md.flow_type.node_total is not None:   # undirected file: no in and out
+                nodes["total"].append(_num(md.flow_type.node_total.get(sk, 0)) or 0)
 
     # ---- flows (drawFlows / resetColorSchemeAndLegendForFlows), drawing order
     ends: Dict[str, int] = {}
     endpoints = {"key": [], "lon": [], "lat": [], "r": []}
     flows = {"source": [], "target": [], "o": [], "d": [], "volume": [], "width": [], "fill": []}
+    kind = md.flow_type.type if md is not None else "directed"
+    lines: Optional[FL.LineLayout] = None
+    if kind != "directed":
+        flows.update({"ab": [], "ba": [], "total": [], "once": []})
     fills: List[Any] = []
     fill_index: Dict[str, int] = {}
     bundles = None
@@ -452,6 +476,13 @@ def build_payload(project, **options: Any) -> dict:
             endpoints["r"].append(r + sw)
             return ends[k]
 
+        lines = FL.line_layout(md, fst, nst, project, proj,
+                               use_saved=proj == resolve_projection(bs.get("projection"), []))
+        if lines is not None and lines.status == "too_many":
+            notices.append(FL.too_many_lines(lines.count))
+        if lines is not None and lines.bends:
+            flows["bend"] = []
+
         import json as _json
         for i, rec in enumerate(md.flows.itertuples(index=False)):
             if not (rec.displayed and rec.drawable):
@@ -473,6 +504,13 @@ def build_payload(project, **options: Any) -> dict:
             flows["volume"].append(_num(rec.volume))
             flows["width"].append(_num(fst.width[i]) if i < len(fst.width) else None)
             flows["fill"].append(fill_index[sk])
+            if kind != "directed":
+                flows["ab"].append(_num(rec.ab))
+                flows["ba"].append(_num(rec.ba))
+                flows["total"].append(_num(rec.total))
+                flows["once"].append(bool(rec.once))
+            if "bend" in flows:
+                flows["bend"].append(list(lines.bends.get((rec.source, rec.target)) or ()) or None)
         bundles = _bundles(md, project, proj, notices)
 
     # ---- regions (drawChoroplethMapPolygons / resetColorSchemeAndLegendForChoroplethMap)
@@ -573,7 +611,10 @@ def build_payload(project, **options: Any) -> dict:
         "basemap_references": bool(brefs),
         "drawing_order": drawing_order(project, view.get("drawing_order")),
         "legend_visibility": vis,
+        "flow_type": kind,
         "flow_style": style,
+        "line_style": fs.str("lineStyle", "taperedEnds") or "taperedEnds",
+        "line_layout": lines.layout if lines is not None else None,
         "symbology": sym,
         "nodes": nodes,
         "node_style": {

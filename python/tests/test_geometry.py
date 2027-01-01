@@ -192,7 +192,8 @@ def test_symbology_defaults_and_effective_values():
     assert G.symbology(None) == G.FLOW_SYMBOLOGY_DEFAULTS
     assert G.symbology({"curvature": 2, "bundle": True})["curvature"] == 2
     e = G.effective_symbology({"curvature": 0.333, "bend": 1.7, "headLength": 0.1, "headWidth": 1.024})
-    assert e == {"curvature": 0.35, "bend": 1.0, "headLength": 0.25, "headWidth": 1.0}
+    assert e == {"curvature": 0.35, "bend": 1.0, "headLength": 0.25, "headWidth": 1.0,
+                 "endWidth": 0.15, "taperLength": 0.25}
     assert G.effective_symbology(None) == G.FLOW_SYMBOLOGY_DEFAULTS
     assert G.effective_symbology({"curvature": 0.125})["curvature"] == 0.15   # 12.5 -> 13 -> 15
     assert G.bundle_strength({}) == 50 and G.bundle_strength({"bundleStrength": 52}) == 50

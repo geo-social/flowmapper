@@ -25,6 +25,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 import numpy as np
 
 from .. import classify as K
+from .. import flow_layout as FL
 from .. import geometry as G
 from ..projections import MapView, project_lonlat
 from ..tools._js import js_key
@@ -247,7 +248,13 @@ def flow_symbology(flow_settings) -> Dict[str, float]:
     return G.effective_symbology(sym if isinstance(sym, dict) else None)
 
 
-def bundling_enabled(flow_settings) -> bool:
+def bundling_enabled(flow_settings, flow_type: str = "directed") -> bool:
+    """Edge bundling: a check box for directed flows, a line layout for undirected and net flows.
+
+    JS: FlowBundling.js:enabled
+    """
+    if flow_type != "directed":
+        return flow_settings.get("flowLayout") == "bundled"
     try:
         sym = flow_settings["symbology"]
     except (KeyError, TypeError):
@@ -307,11 +314,13 @@ def _node_radius(md, nstyles: K.NodeStyles, node_settings, node_id) -> float:
 
 
 def flow_geometry(md, fstyles: K.FlowStyles, nstyles: K.NodeStyles, project, view: MapView,
-                  bundled_paths: Optional[Dict[str, list]] = None) -> List[FlowGeometry]:
+                  bundled_paths: Optional[Dict[str, list]] = None,
+                  line_layout: Optional[FL.LineLayout] = None) -> List[FlowGeometry]:
     """Outline, width, fill and end radii of every displayed flow, in drawing order.
 
     ``bundled_paths`` (from :func:`bundle_paths`) maps :func:`flow_key` ``(source, target)``
-    to a bundled polyline in map coordinates.
+    to a bundled polyline in map coordinates. ``line_layout`` (from
+    :func:`flowmapper_org.flow_layout.line_layout`): bends of undirected and net flows.
 
     JS: DrawFlows.js:drawFlows
     JS: FlowBundling.js:bundledPath
@@ -319,7 +328,11 @@ def flow_geometry(md, fstyles: K.FlowStyles, nstyles: K.NodeStyles, project, vie
     if md is None or md.flows.empty:
         return []
     fs, ns = project.flow_settings, project.node_settings
-    style = fs.str("flowStyleName", "nyt") or "nyt"
+    kind = md.flow_type.type
+    style = "undirected" if kind == "undirected" else fs.str("flowStyleName", "nyt") or "nyt"
+    line_style = fs.str("lineStyle", "taperedEnds") or "taperedEnds"
+    if kind != "directed" and line_layout is None:
+        line_layout = FL.LineLayout("uniform")
     sym = flow_symbology(fs)
     as_abs = fs.bool("isDisplayedAsAbs")
     df = md.flows
@@ -362,12 +375,20 @@ def flow_geometry(md, fstyles: K.FlowStyles, nstyles: K.NodeStyles, project, vie
                 by = np.array([p[1] for p in bp], dtype=float)
                 pxs = (bx - view.center[0]) / view.resolution + view.size[0] / 2.0
                 pys = (view.center[1] - by) / view.resolution + view.size[1] / 2.0
-                d = G.bundled_flow_path_d(style, list(zip(pxs.tolist(), pys.tolist())), w, r0, r1, sym)
+                d = G.bundled_flow_path_d(style, list(zip(pxs.tolist(), pys.tolist())), w, r0, r1, sym,
+                                          kind == "directed", line_style)
                 if d is None:
                     continue  # too short once trimmed: not drawn
                 if d != G.UNBUNDLED:
                     fg.d, fg.bundled = d, True
                     fg.path = G.svg_path_to_mpl(d)
+        if fg.path is None and not (kind == "directed" or (kind == "net" and line_layout.layout == "uniform")):
+            # JS: FlowCurves.js:wrap (the other flows keep the curve of their style)
+            b = line_layout.bend(rec.source, rec.target, kind, fg.x1 - fg.x0, fg.y1 - fg.y0, sym)
+            fg.d = FL.line_path_d(kind, style, fg.x0, fg.y0, fg.x1, fg.y1, w, r0, r1, b, sym, line_style)
+            if fg.d is None:
+                continue
+            fg.path = G.svg_path_to_mpl(fg.d)
         out.append(fg)
         if fg.path is None:
             pending.append(fg)
@@ -389,7 +410,7 @@ def bundle_paths(md, project, projection: str) -> Optional[Dict[str, list]]:
     JS: FlowBundling.js:drawnLinks
     """
     fs = project.flow_settings
-    if md is None or md.flows.empty or not bundling_enabled(fs):
+    if md is None or md.flows.empty or not bundling_enabled(fs, md.flow_type.type):
         return None
     df = md.flows
     sel = df[df["drawable"] & df["displayed"] & (df["source"].map(js_key) != df["target"].map(js_key))]
@@ -402,7 +423,7 @@ def bundle_paths(md, project, projection: str) -> Optional[Dict[str, list]]:
             zip(np.atleast_1d(ax_), np.atleast_1d(ay_), np.atleast_1d(bx_), np.atleast_1d(by_))]
     keys = [flow_key(s, t) for s, t in zip(sel["source"], sel["target"])]
     sym = fs["symbology"] if isinstance(fs.get("symbology"), dict) else {}
-    paths = G.bundle_flows(segs, G.bundle_strength(sym), keys)
+    paths = G.bundle_flows(segs, G.bundle_strength(sym), keys, undirected=md.flow_type.type == "undirected")
     return {k: p for k, p in zip(keys, paths) if p is not None}
 
 

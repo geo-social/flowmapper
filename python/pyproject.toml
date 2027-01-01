@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "flowmapper.org"   # pip install flowmapper.org (PyPI normalises it to flowmapper-org); import flowmapper_org
 dynamic = ["version"]
-description = "Python companion to FlowMapper.org: read, analyse, map and write FlowMapper project files."
+description = "Flow maps in Python: design, analyze and map origin-destination data. Works with FlowMapper.org."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_LICENSES.md"]
@@ -14,7 +14,7 @@ authors = [{ name = "GeoSocial Lab, University of Iowa" }]
 keywords = ["flow map", "origin-destination", "migration", "cartography", "community detection", "GIS",
             "flowmapper"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.10",
@@ -28,6 +28,7 @@ classifiers = [
     "Topic :: Scientific/Engineering :: GIS",
     "Topic :: Scientific/Engineering :: Visualization",
     "Framework :: Jupyter",
+    "Typing :: Typed",
 ]
 dependencies = [
     "numpy>=1.22",
@@ -47,6 +48,7 @@ flowmapper-org = "flowmapper_org.cli:main"
 
 [project.urls]
 Homepage = "https://flowmapper.org"
+Documentation = "https://github.com/geo-social/flowmapper/blob/main/python/README.md"
 "Example data" = "https://github.com/geo-social/flowmapper"
 Paper = "https://doi.org/10.1080/17445647.2021.1996479"
 Repository = "https://github.com/geo-social/flowmapper/tree/main/python"
@@ -60,7 +62,7 @@ version = { attr = "flowmapper_org._version.__version__" }
 where = ["src"]
 
 [tool.setuptools.package-data]
-flowmapper_org = ["_data/*.json", "_data/*.csv", "_data/tutorial_1857_1872/*", "interactive/_static/*"]
+flowmapper_org = ["py.typed", "_data/*.json", "_data/*.csv", "_data/tutorial_1857_1872/*", "interactive/_static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

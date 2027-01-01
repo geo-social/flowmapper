@@ -47,7 +47,8 @@ def test_new_project_writes_every_key_like_the_web_app():
     p = Project()
     d = p.to_dict()
     for block in ("onlineBaseMapSettings", "selfDesignedBaseMapSettings", "pointMapFileSettings", "flowMapFileSettings"):
-        assert set(SCHEMA[block]) <= set(d[block]), block
+        # lineCurves is only written when the lines of an undirected or net map were arranged
+        assert set(SCHEMA[block]) - {"lineCurves"} <= set(d[block]), block
     assert d["flowMapFileSettings"]["symbology"]["curvature"] == 1
     assert d["flowMapFileSettings"]["titleWidth"] == 200
 

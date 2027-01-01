@@ -1,71 +1,76 @@
-"""flowmapper: the Python companion to FlowMapper.org.
-
-Read, analyse, map and write FlowMapper project files. Everything done in Python
-can be opened on FlowMapper.org, and every project saved there can be loaded
-here.
+"""Flow maps in Python, the same as on FlowMapper.org.
 
 >>> import flowmapper_org as fm
->>> p = fm.Project.from_data("nodes.csv", "flows.csv")       # doctest: +SKIP
->>> fm.node_measures(p.flows, "origin", "destination", "volume")  # doctest: +SKIP
->>> fm.render_map(p).save("map.png")                          # doctest: +SKIP
->>> p.save("projectfile.json")   # open on FlowMapper.org     # doctest: +SKIP
->>> p.save("linked.json", data="linked")   # linked project   # doctest: +SKIP
+>>> m = fm.FlowMap("flows.csv", nodes="nodes.csv", template="Atlas")         # doctest: +SKIP
+>>> m.update({"flows": {"style": "swept arrow", "top": 150, "color": "Reds"},
+...           "map": {"projection": "Albers USA", "title": "Moves, 2024"}})  # doctest: +SKIP
+>>> m.save("map.html")     # interactive map; or .png, .svg, .pdf            # doctest: +SKIP
+>>> m.save("map.json")     # opens on FlowMapper.org                         # doctest: +SKIP
 
-Submodules: ``project``, ``data``, ``colors``, ``classify``, ``measures``,
-``tools``, ``community``, ``shapefile``, ``regions``, ``linked``, ``geometry``,
-``projections``, ``render``, ``tutorial``.
+===============================  ==============================================================
+``FlowMap``                      the map: data, settings and output
+``options``                      every setting, what it does and the values it takes
+``list_templates``, ``load_template``  ready-made designs
+``normalize_flows``, ``network_measures``, ``flow_pairs``  analysis of flow tables
+``matrix_to_flows``, ``coordinates_to_flows``, ``centroids``  tables for a flow map from other data
+``tutorial_data``                example data
+===============================  ==============================================================
+
+The submodules ``project``, ``classify``, ``colors``, ``geometry``, ``measures``, ``regions``,
+``render``, ``interactive`` and others hold the parts of the web app that these functions use. They
+follow the code of FlowMapper.org and can change with it. Names of versions before 1.0 work until
+2.0, with a warning (``docs/migration.md``).
 """
 from importlib import import_module as _import_module
+from typing import TYPE_CHECKING
 
+from . import _deprecation
 from ._version import FLOWMAPPER_WEB_VERSION, __version__
-from .data import read_csv
-from .project import MissingDataError, Project, ProjectFormatError, Settings, load_project
 
-# Public names provided lazily (submodule, attribute), so that importing the
-# package stays fast and optional heavy parts load only when used.
-_LAZY = {
-    # (``classify`` and ``render`` are submodule names: importing a submodule sets the
-    # package attribute to the module, so their main functions get distinct names.)
-    "classify_values": ("classify", "classify"),
-    "region_styles": ("classify", "region_styles"),
-    "node_styles": ("classify", "node_styles"),
-    "flow_styles": ("classify", "flow_styles"),
-    "get_color_range": ("colors", "get_color_range"),
-    "node_measures": ("measures", "node_measures"),
-    "top_flows": ("measures", "top_flows"),
-    "prepare_map_data": ("measures", "prepare_map_data"),
-    "detect_communities": ("community", "detect_communities"),
-    "CommunityResult": ("community", "CommunityResult"),
-    "read_shapefile": ("shapefile", "read_shapefile"),
-    "read_regions": ("regions", "read_regions"),
-    "join_attributes": ("regions", "join_attributes"),
-    "load_builtin_region": ("regions", "load_builtin_region"),
-    "flow_path": ("geometry", "flow_path"),
-    "bundle_flows": ("geometry", "bundle_flows"),
-    "get_projection": ("projections", "get_projection"),
-    "render_map": ("render", "render"),
-    "save_map": ("render", "save_map"),
-    "extract_project": ("extract", "extract_project"),
-    "tutorial_data": ("tutorial", "tutorial_data"),
+if TYPE_CHECKING:   # the names below load when they are first used, so that the import stays fast
+    from ._deprecation import FlowMapperDeprecationWarning as FlowMapperDeprecationWarning
+    from .community import CommunityResult as CommunityResult
+    from .flowmap import FlowMap as FlowMap
+    from .project import MissingDataError as MissingDataError
+    from .project import ProjectFormatError as ProjectFormatError
+    from .spec import SpecError as SpecError
+    from .spec import json_schema as json_schema
+    from .spec import options as options
+    from .tables import centroids as centroids
+    from .tables import coordinates_to_flows as coordinates_to_flows
+    from .tables import flow_pairs as flow_pairs
+    from .tables import matrix_to_flows as matrix_to_flows
+    from .tables import network_measures as network_measures
+    from .tables import normalize_flows as normalize_flows
+    from .templates import Template as Template
+    from .templates import TemplateError as TemplateError
+    from .templates import list_templates as list_templates
+    from .templates import load_template as load_template
+    from .tutorial import tutorial_data as tutorial_data
+
+_PUBLIC = {
+    "FlowMap": "flowmap", "options": "spec", "json_schema": "spec", "SpecError": "spec",
+    "list_templates": "templates", "load_template": "templates", "Template": "templates", "TemplateError": "templates",
+    "normalize_flows": "tables", "network_measures": "tables", "flow_pairs": "tables", "matrix_to_flows": "tables",
+    "coordinates_to_flows": "tables", "centroids": "tables", "tutorial_data": "tutorial", "CommunityResult": "community",
+    "ProjectFormatError": "project", "MissingDataError": "project", "FlowMapperDeprecationWarning": "_deprecation",
 }
-_SUBMODULES = {"project", "data", "colors", "classify", "measures", "tools", "community", "shapefile",
-               "regions", "linked", "geometry", "projections", "render", "cli", "extract", "tutorial"}
+_SUBMODULES = {"project", "data", "colors", "classify", "measures", "tools", "community", "shapefile", "regions", "linked",
+               "geometry", "projections", "render", "cli", "extract", "tutorial", "flow_types", "flow_layout", "interactive",
+               "flowmap", "spec", "templates", "tables"}
+
+__all__ = [*_PUBLIC, "__version__", "FLOWMAPPER_WEB_VERSION"]
 
 
 def __getattr__(name):
-    if name in _LAZY:
-        mod, attr = _LAZY[name]
-        value = getattr(_import_module(f".{mod}", __name__), attr)
+    if name in _PUBLIC:
+        value = getattr(_import_module(f".{_PUBLIC[name]}", __name__), name)
         globals()[name] = value
         return value
     if name in _SUBMODULES:
         return _import_module(f".{name}", __name__)
-    raise AttributeError(f"module 'flowmapper_org' has no attribute {name!r}")
+    return _deprecation.old_attribute(_deprecation.TOP_LEVEL, name, __name__)
 
 
 def __dir__():
-    return sorted(set(globals()) | set(_LAZY) | _SUBMODULES)
-
-
-__all__ = ["Project", "ProjectFormatError", "MissingDataError", "Settings", "load_project", "read_csv",
-           "__version__", "FLOWMAPPER_WEB_VERSION", *_LAZY]
+    return sorted({n for n in globals() if n.startswith("__")} | set(_PUBLIC) | _SUBMODULES | {"FLOWMAPPER_WEB_VERSION"})

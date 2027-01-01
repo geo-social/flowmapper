@@ -13,6 +13,7 @@
     flowmapper-org tools coords-to-nodes flows_xy.csv --nodes-out nodes.csv --flows-out flows.csv
     flowmapper-org tools centroids regions.geojson -o centroids.csv
     flowmapper-org tools normalize flows.csv --model gravity_doubly --nodes nodes.csv -o normalized.csv
+    flowmapper-org tools pairs flows.csv -o pairs.csv
     flowmapper-org tools network-measures flows.csv -o nodemeasures.csv
     flowmapper-org tools communities projectfile.json --project-out regions_project.json
     flowmapper-org --version
@@ -62,6 +63,35 @@ def _flow_style_arg(v: str) -> str:
     return resolve_flow_style(v)
 
 
+def _flow_type_settings(p, a: argparse.Namespace) -> None:
+    """``--flow-type``, ``--line-layout``, ``--line-style``, ``--color-by``, ``--legend-share``: settings of the project."""
+    fs = p.flow_settings
+    for key, v in (("flowDirection", a.flow_type), ("flowLayout", a.line_layout), ("lineStyle", a.line_style),
+                   ("flowColorBy", a.color_by)):
+        if v is not None:
+            fs[key] = v
+    if a.legend_share is not None:
+        fs["legendShare"] = a.legend_share
+    if a.arrange:
+        from .flow_layout import arrange_flows
+        arrange_flows(p, a.projection)
+
+
+def _add_flow_type_args(parser: argparse.ArgumentParser) -> None:
+    from .flow_layout import LINE_LAYOUTS
+    from .flow_types import FLOW_TYPES
+    from .geometry import LINE_STYLES
+    g = parser.add_argument_group("flow type")
+    g.add_argument("--flow-type", choices=list(FLOW_TYPES), help="directed (one line per row), undirected (one line per "
+                   "pair, both directions added) or net (the difference, toward the larger receiver)")
+    g.add_argument("--line-layout", choices=list(LINE_LAYOUTS), help="curves of undirected and net flows")
+    g.add_argument("--line-style", choices=list(LINE_STYLES), help="undirected flows: tapered ends or a plain line")
+    g.add_argument("--color-by", choices=["volume", "imbalance"], help="colors of undirected flows")
+    g.add_argument("--legend-share", action=argparse.BooleanOptionalAction, default=None,
+                   help="how many flows are shown, and their share of the total, in the legend")
+    g.add_argument("--arrange", action="store_true", help="arrange up to 500 lines (automatic only up to 200)")
+
+
 def _print_notices(notes: Sequence[str], prefix: str = "Notice") -> None:
     for n in notes:
         print(f"{prefix}: {n}", file=sys.stderr)
@@ -87,11 +117,15 @@ def source_report(p) -> List[dict]:
 
 # ---------------------------------------------------------------------------- render
 def cmd_render(a: argparse.Namespace) -> int:
+    _old_command("render", "flowmapper-org map projectfile.json -o map.png")
     import matplotlib
     matplotlib.use("Agg", force=False)
-    from .render import save_map
+    from .render.export import save_map
     from .render.export import format_from_path
     p = _load(a.project)
+    if a.top_flows is not None:
+        p.flow_settings["numTopFlows"] = a.top_flows
+    _flow_type_settings(p, a)
     out = a.output or str(Path(a.project).with_suffix("." + (a.format or "png")))
     fmt = format_from_path(out, a.format)
     kw: dict = dict(width=a.width, height=a.height, dpi=a.dpi)
@@ -109,10 +143,8 @@ def cmd_render(a: argparse.Namespace) -> int:
         kw["title"] = False
     if a.title is not None:
         kw["title"] = a.title
-    if a.top_flows is not None:
-        kw["num_top_flows"] = a.top_flows
     if a.drawing_order:
-        kw["drawing_order_"] = a.drawing_order
+        kw["drawing_order"] = a.drawing_order
     if a.basemap:
         kw["basemap"] = a.basemap
     if a.north_arrow:
@@ -126,6 +158,102 @@ def cmd_render(a: argparse.Namespace) -> int:
     path = save_map(p, out, fmt, **kw)
     print(f"Map written to {path}")
     return 0
+
+
+# ---------------------------------------------------------------------------- map, options, templates
+def _setting(text: str) -> tuple:
+    """``name=value`` of ``--set``. The value is read as JSON when it is JSON, otherwise as text."""
+    name, eq, value = text.partition("=")
+    if not eq or "." not in name:
+        raise argparse.ArgumentTypeError(f"{text!r}: write SECTION.NAME=VALUE, for example flows.top=150 or flows.style=\"swept arrow\"")
+    def read(v: str):
+        v = v.strip()
+        try:
+            return json.loads(v)
+        except ValueError:
+            pass
+        if v[:1] == "[" and v[-1:] == "]":   # some shells remove the quotes: [#ffffff, #000000]
+            return [read(x) for x in v[1:-1].split(",")]
+        return {"true": True, "false": False, "none": None}.get(v.lower(), v)
+    return name.strip(), read(value)
+
+
+def cmd_map(a: argparse.Namespace) -> int:
+    """Make a map from tables, a project file or a specification."""
+    import warnings
+
+    from .flowmap import FlowMap
+    spec = dict(a.set or ())
+    # names of columns are needed to read the tables; the other settings come after the template
+    data = {k: getattr(a, k) for k in ("nodes", "regions", "region_table", "labels") if getattr(a, k)}
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always")
+        if str(a.input).lower().endswith(".json"):
+            m = FlowMap.load(a.input, search=a.search)
+            if data:
+                m = m.with_data(**data)
+        else:
+            m = FlowMap(a.input, data.pop("nodes", None), **data, **{k.replace(".", "_"): v for k, v in spec.items()
+                                                                     if k in _COLUMN_SETTINGS})
+        extra = json.loads(Path(a.spec).read_text(encoding="utf-8-sig")) if a.spec else {}
+        for k in ("$schema", "data"):
+            extra.pop(k, None)
+        if a.template:
+            extra["template"] = a.template
+        if extra:
+            m.update(extra)
+        if spec:
+            m.update(spec)
+        outputs = a.output or [str(Path(a.input).with_suffix(".html"))]
+        for o in outputs:
+            out = m.save(o, **({"linked": True} if a.linked and str(o).lower().endswith(".json") else {}))
+            print(f"Written: {out}")
+    for n in dict.fromkeys([*m.notices, *(str(w.message) for w in caught)]):
+        print("Note: " + n.replace("\u2212", "-"), file=sys.stderr)
+    return 0
+
+
+_COLUMN_SETTINGS = ("flows.origin", "flows.destination", "flows.value", "nodes.id", "nodes.longitude", "nodes.latitude")
+
+
+def _print_rows(rows, columns) -> None:
+    import textwrap
+    for r in rows:
+        print(r[columns[0]])
+        for c in columns[1:]:
+            v = r[c]
+            if v in (None, ""):
+                continue
+            v = v if isinstance(v, str) else json.dumps(v)
+            print(textwrap.fill(v if c == "description" else f"{c}: {v}", 110, initial_indent="    ", subsequent_indent="        "))
+
+
+def cmd_options(a: argparse.Namespace) -> int:
+    from .spec import describe, json_schema, options
+    if a.schema:
+        print(json.dumps(json_schema(), indent=2))
+        return 0
+    options(a.section)   # says what was meant when there is no such setting
+    _print_rows(describe(a.section), ("name", "description", "values", "default"))
+    return 0
+
+
+def cmd_templates(a: argparse.Namespace) -> int:
+    from .flowmap import json_text
+    from .templates import list_templates, load_template
+    if a.name:
+        t = load_template(a.name)
+        if a.output:
+            print(f"Written: {t.save(a.output)}")
+        else:
+            print(json_text(t.to_spec()))
+        return 0
+    _print_rows(list_templates().to_dict("records"), ("name", "description", "tags"))
+    return 0
+
+
+def _old_command(old: str, new: str) -> None:
+    print(f"Note: '{old}' is an old command and will be removed in version 2.0. Use: {new}", file=sys.stderr)
 
 
 # ---------------------------------------------------------------------------- info
@@ -169,6 +297,9 @@ def project_info(p) -> dict:
     info["settings"]["flows"] = {k: fs.get(k) for k in ("origin", "destination", "volume", "flowStyleName",
                                                          "cfMethod", "clrScheme", "numTopFlows", "widthMin",
                                                          "widthMax")}
+    if fs.str("flowDirection", "directed") != "directed":
+        info["settings"]["flows"].update({k: fs.get(k) for k in ("flowDirection", "flowLayout", "lineStyle",
+                                                                 "flowColorBy")})
     sym = fs.get("symbology")
     if isinstance(sym, dict) and sym.get("bundle"):
         info["settings"]["flows"]["bundle"] = True
@@ -227,6 +358,7 @@ def cmd_info(a: argparse.Namespace) -> int:
 
 # ---------------------------------------------------------------------------- convert
 def cmd_convert(a: argparse.Namespace) -> int:
+    _old_command("convert", "flowmapper-org map flows.csv --nodes nodes.csv -o map.json")
     from .project import Project
     p = Project.from_data(a.nodes, a.flows, node_id=a.id, x=a.x, y=a.y, node_value=a.node_value,
                           origin=a.origin, destination=a.destination, volume=a.volume, regions=a.regions or None,
@@ -239,6 +371,7 @@ def cmd_convert(a: argparse.Namespace) -> int:
         p.flow_settings["flowStyleName"] = a.flow_style
     if a.projection:
         p.basemap_settings["projection"] = a.projection
+    _flow_type_settings(p, a)
     if a.title:
         p.basemap_settings["title"] = a.title
         p.basemap_settings["ifAddTitle"] = True
@@ -396,6 +529,22 @@ def cmd_coords(a: argparse.Namespace) -> int:
     return 0 if res.flows else 1
 
 
+def cmd_pairs(a: argparse.Namespace) -> int:
+    """Undirected and net flows of a flow table."""
+    from .data import read_csv
+    from .flow_types import pair_table
+    flows = read_csv(a.flows)
+    cols = [a.origin, a.destination, a.volume]
+    if not all(cols):
+        from .tools.fields import guess_flow_fields
+        g = guess_flow_fields(flows) or {}
+        cols = [v or g.get(k) for v, k in zip(cols, ("origin", "destination", "volume"))]
+        if not all(cols):
+            raise ValueError("could not guess the flow fields; set --origin, --destination and --volume")
+    _write_frame(a.output, pair_table(flows, *cols, pair_rows=a.pair_rows))
+    return 0
+
+
 def cmd_centroids(a: argparse.Namespace) -> int:
     from .tools.centroids import generate_centroids_csv
     _write_text(a.output, generate_centroids_csv(Path(a.regions), a.projection, js_compat=a.js_compat))
@@ -472,13 +621,41 @@ def cmd_communities(a: argparse.Namespace) -> int:
 
 # ---------------------------------------------------------------------------- parser
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="flowmapper-org", description="Python companion to FlowMapper.org: "
-                                 "render, inspect, build and analyse FlowMapper project files.")
+    ap = argparse.ArgumentParser(prog="flowmapper-org", description="Flow maps from the command line, the same as on FlowMapper.org.")
     ap.add_argument("--version", action="version",
                     version=f"flowmapper.org {__version__} (FlowMapper.org {FLOWMAPPER_WEB_VERSION})")
     sub = ap.add_subparsers(dest="command", metavar="COMMAND")
 
-    r = sub.add_parser("render", help="draw a project as a map image (PNG, JPG, TIF, SVG, PDF)")
+    q = sub.add_parser("map", help="make a map from tables, a project file or a specification",
+                       description="Make a flow map. The ending of each output file decides what is written: .html (interactive map), "
+                       ".png, .jpg, .tif, .svg, .pdf, .json (project for FlowMapper.org), .spec.json (settings), .fmtemplate.json (template).",
+                       epilog='Example: flowmapper-org map flows.csv --nodes nodes.csv --template Atlas --set flows.top=150 '
+                       '--set flows.style="swept arrow" -o map.html -o map.json')
+    q.add_argument("input", help="flow table (CSV), FlowMapper project (.json) or specification (.spec.json)")
+    q.add_argument("-o", "--output", action="append", metavar="FILE", help="file to write; repeat for more (default: INPUT.html)")
+    q.add_argument("--nodes", help="node table (CSV)")
+    q.add_argument("--regions", help="GeoJSON, TopoJSON or shapefile (.zip/.shp), or us-states")
+    q.add_argument("--region-table", help="table joined to the regions (CSV)")
+    q.add_argument("--labels", help="GeoJSON of points with your own labels")
+    q.add_argument("--template", help="name of a template (see: flowmapper-org templates), or a template file")
+    q.add_argument("--spec", metavar="FILE", help="JSON file with settings to use on top")
+    q.add_argument("--set", action="append", type=_setting, metavar="NAME=VALUE", help="one setting, for example flows.top=150 "
+                   "(see: flowmapper-org options); repeat for more")
+    q.add_argument("--linked", action="store_true", help="projects hold the names of the data files instead of the data")
+    q.add_argument("--search", action="append", metavar="DIR", help="extra folder to look in for linked data files")
+    q.set_defaults(func=cmd_map)
+
+    q = sub.add_parser("options", help="list the settings, what they do and the values they take")
+    q.add_argument("section", nargs="?", default="", help="for example flows, nodes.size or map.title")
+    q.add_argument("--schema", action="store_true", help="print the JSON Schema of specifications")
+    q.set_defaults(func=cmd_options)
+
+    q = sub.add_parser("templates", help="list the map templates, or show or save one")
+    q.add_argument("name", nargs="?")
+    q.add_argument("-o", "--output", help="write the template to a file (.fmtemplate.json)")
+    q.set_defaults(func=cmd_templates)
+
+    r = sub.add_parser("render", help="old name of: map")
     r.add_argument("project")
     r.add_argument("-o", "--output", help="output file (default: PROJECT with the format's extension)")
     r.add_argument("--format", choices=["png", "jpg", "jpeg", "tif", "tiff", "svg", "pdf"])
@@ -501,6 +678,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--projection-label", action="store_true")
     r.add_argument("--no-scale-bar", action="store_true")
     r.add_argument("--fit", choices=["symbols", "flowmapper"])
+    _add_flow_type_args(r)
     r.set_defaults(func=cmd_render)
 
     i = sub.add_parser("info", help="layers, counts, key settings and notices of a project")
@@ -540,7 +718,7 @@ def build_parser() -> argparse.ArgumentParser:
     k.add_argument("--json", action="store_true")
     k.set_defaults(func=cmd_check)
 
-    c = sub.add_parser("convert", help="build a project file from node/flow CSVs (+ regions)")
+    c = sub.add_parser("convert", help="old name of: map ... -o map.json")
     c.add_argument("--nodes", required=True)
     c.add_argument("--flows")
     c.add_argument("--regions", help="GeoJSON, TopoJSON or shapefile (.zip/.shp), or a built-in region set id "
@@ -564,6 +742,7 @@ def build_parser() -> argparse.ArgumentParser:
     c.add_argument("--flow-style", type=_flow_style_arg,
                    choices=["nyt", "curve", "strtHfArw", "tapered", "tearDrop", "curveFull", "strtFull", "swept"],
                    help="FlowMapper's value, or a style name / short name (\"Tapered Fading Full Arrow\", TAF, SA ...)")
+    _add_flow_type_args(c)
     c.add_argument("--projection")
     c.add_argument("--title")
     c.add_argument("--name")
@@ -596,6 +775,15 @@ def build_parser() -> argparse.ArgumentParser:
     x.add_argument("--nodes-out", default="nodes.csv")
     x.add_argument("--flows-out", default="flows.csv")
     x.set_defaults(func=cmd_coords)
+    x = ts.add_parser("pairs", help="undirected and net flows: one row per pair of places")
+    x.add_argument("flows")
+    x.add_argument("--origin")
+    x.add_argument("--destination")
+    x.add_argument("--volume")
+    x.add_argument("--pair-rows", choices=["auto", "sum", "once"], default="auto",
+                   help="when both rows of a pair have the same volume: add them or count them once")
+    x.add_argument("-o", "--output", default="-")
+    x.set_defaults(func=cmd_pairs)
     x = ts.add_parser("centroids", help="Polygons to Points")
     x.add_argument("regions")
     x.add_argument("--projection", default="EPSG:3857")
@@ -655,6 +843,9 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = build_parser()
     a = ap.parse_args(None if argv is None else list(argv))
+    for stream in (sys.stdout, sys.stderr):   # consoles that lack a character show its code instead of an error
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     if not getattr(a, "func", None):
         (ap._tools_parser if a.command == "tools" else ap).print_help()  # type: ignore[attr-defined]
         return 2

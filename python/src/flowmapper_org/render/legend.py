@@ -95,7 +95,12 @@ def layout_legend(lg: K.Legend, symbology: Optional[dict] = None, title_width: f
         ops.append(_Op("text", dict(x=PAD, y=y, s=line, size=TITLE_PX, weight="bold", role="title")))
         width = max(width, PAD + w)
         y += 3
-    if title_lines:
+    if lg.subtitle:            # flow type (undirected and net flows)
+        y += LABEL_PX
+        ops.append(_Op("text", dict(x=PAD, y=y, s=lg.subtitle, size=LABEL_PX, weight="bold", role="subtitle")))
+        width = max(width, PAD + text_size(lg.subtitle, LABEL_PX, fam, "bold")[0])
+        y += 3
+    if title_lines or lg.subtitle:
         y += 6
     labels: List[str] = []
     sw = _num(lg.stroke_width, 0.0)
@@ -110,7 +115,8 @@ def layout_legend(lg: K.Legend, symbology: Optional[dict] = None, title_width: f
     if lg.shape == "flow":
         style = lg.flow_style or "nyt"
         widths = [_num(e.size, 1.0) for e in lg.entries]
-        ds = G.build_legend_flow_symbols_range(style, widths, symbology)
+        ds = G.build_legend_flow_symbols_range(style, widths, symbology, lg.line_style or "taperedEnds",
+                                               lg.line_layout or "auto")
         paths = []
         for k, e in enumerate(lg.entries):
             d = ds[k] if k < len(ds) else None
@@ -136,6 +142,24 @@ def layout_legend(lg: K.Legend, symbology: Optional[dict] = None, title_width: f
             right = label_row(PAD + sym_w + GAP, cy, e.label)
             width = max(width, right)
             y += rh
+        if lg.color_entries:       # imbalance colors of undirected flows
+            y += 4 + LABEL_PX
+            s = lg.color_title or "Color"
+            ops.append(_Op("text", dict(x=PAD, y=y, s=s, size=LABEL_PX, weight="bold", role="subtitle")))
+            width = max(width, PAD + text_size(s, LABEL_PX, fam, "bold")[0])
+            y += 4
+            for e in lg.color_entries:
+                cy = y + 8.5
+                ops.append(_Op("rect", dict(x=PAD, y=cy - 5, w=22.0, h=10.0, fill=e.color, stroke=False)))
+                width = max(width, label_row(PAD + 30, cy, e.label))
+                y += 17
+        if lg.notes:               # share of the flows that is shown
+            y += 2
+            for s in lg.notes:
+                y += LABEL_PX
+                ops.append(_Op("text", dict(x=PAD, y=y, s=s, size=LABEL_PX, weight="normal", role="note")))
+                width = max(width, PAD + text_size(s, LABEL_PX, fam)[0])
+                y += 4
     elif lg.shape == "circle":
         def circle_rows(entries, fill_override=None, stroke=None, stroke_w=None, pad=6.0):
             nonlocal y, width
@@ -276,7 +300,7 @@ def draw_legend_box(ax, box: LegendBox, loc: str, width: float, height: float, d
                 ax.add_patch(c)
                 arts.append(c)
             elif op.kind == "rect":
-                ec = rgba(lg.stroke_color)
+                ec = rgba(lg.stroke_color) if a.get("stroke", True) else None
                 r = Rectangle((x0 + a["x"], y0 + a["y"]), a["w"], a["h"],
                               facecolor=rgba(a["fill"], lg.fill_opacity) if a["fill"] else "none",
                               edgecolor=ec if (ec and sw > 0) else "none", linewidth=px(sw) if ec else 0.0,

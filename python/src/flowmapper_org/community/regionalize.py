@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional, Sequence, Union
 
 import pandas as pd
 
-from ..data import frame, js_number, records
+from ..data import frame, is_usable_number, js_number, parse_volume, records
 from ._jsmath import (UNDEFINED, js_cos, js_hypot, js_mean, js_object_keys, js_round_fixed, js_string,
                       js_trim)
 from .boundaries import point_in_geometry_xy, polygon_boundaries, voronoi_boundaries
@@ -165,7 +165,7 @@ def choose_polygon_field(features: Sequence[dict], node_ids: Sequence[str]) -> O
 # ---------------------------------------------------------------------------- result
 
 
-@dataclass
+@dataclass(repr=False)
 class CommunityResult:
     """Result of :func:`detect_communities` (FlowMapper's ``communityResult``).
 
@@ -223,6 +223,14 @@ class CommunityResult:
         """
         return build_region_project(self, base)
 
+    def __repr__(self) -> str:
+        return f"<{self.summary()}>"
+
+    def to_map(self):
+        """The regions, their centers and the flows between them as a new :class:`~flowmapper_org.FlowMap`."""
+        from ..flowmap import FlowMap
+        return FlowMap.from_project(self.to_project())
+
     def summary(self) -> str:
         s = self.stats
         lines = [f"{self.n_regions} regions ({self.method_label}) from {s.get('n_nodes')} nodes and "
@@ -246,6 +254,11 @@ def _num(v) -> float:
     if v is UNDEFINED:
         return math.nan
     return js_number(v)
+
+
+def _vol(v) -> float:
+    """A volume or node size, read as on the map (also "1,234")."""
+    return math.nan if v is UNDEFINED else parse_volume(v)
 
 
 def _nz(x: float) -> float:
@@ -386,6 +399,9 @@ def detect_communities(data: Any, flows: Any = None, *, method: str = "scleiden"
     for p in pointData:
         nid = js_trim(js_string(_get(p, idF)))
         xv, yv = _num(_get(p, xF)), _num(_get(p, yF))
+        # as on the map: a blank coordinate is missing, not 0
+        if any(c is UNDEFINED or not is_usable_number(c) for c in (_get(p, xF), _get(p, yF))):
+            continue
         if not nid or not math.isfinite(xv) or not math.isfinite(yv) or nid in index:
             continue
         index[nid] = len(nodes)
@@ -397,7 +413,7 @@ def detect_communities(data: Any, flows: Any = None, *, method: str = "scleiden"
     for f in flowData:
         a = index.get(js_trim(js_string(_get(f, oF))))
         b = index.get(js_trim(js_string(_get(f, dF))))
-        v = _num(_get(f, vF))
+        v = _vol(_get(f, vF))
         if a is None or b is None or not (v > 0):
             skipped += 1
             continue
@@ -463,7 +479,7 @@ def detect_communities(data: Any, flows: Any = None, *, method: str = "scleiden"
         minSize = max(0, ms_in if (ms_in == ms_in and ms_in != 0) else 0)
         if size_field and size_field != "__nodes":
             def node_size(i: int) -> float:
-                v = _num(_get(nodes[i]["row"], size_field))
+                v = _vol(_get(nodes[i]["row"], size_field))
                 return v if math.isfinite(v) else 0
         else:
             def node_size(i: int) -> float:

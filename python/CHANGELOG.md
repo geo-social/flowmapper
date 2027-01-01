@@ -3,6 +3,57 @@
 All notable changes to the `flowmapper.org` Python package (import `flowmapper_org`; called `flowmapper`
 before 0.3.0). Each release names the FlowMapper.org version it mirrors (`FLOWMAPPER_WEB_VERSION`).
 
+## 1.0.0 — 2027-01-01 (mirrors FlowMapper.org 3.0)
+
+(Version 0.8.1 was not released; its changes are included here.)
+
+**A new interface.** Maps are made with one object and settings in plain words. Code for earlier versions still runs, with a
+warning that names what to use; the old names will be removed in 2.0. See `docs/migration.md`.
+
+- **`FlowMap(flows, nodes, ...)`** holds the data, the settings and the output: `update`, `copy`, `with_data`, `draw`, `show`,
+  `save` (HTML, PNG, JPG, TIF, SVG, PDF, project file, settings, template: the ending of the file name decides).
+- **Settings like JSON:** `m.update({"flows": {"style": "swept arrow", "top": 150}})`, or `m.update(flows_top=150)`. The names are
+  the same in Python, in a file (`map.spec.json`, with a JSON Schema for editors) and on the command line. `fm.options()` lists
+  all of them, also in `docs/settings.md`.
+- **Mistakes are reported at once**, all together and with a suggestion (`SpecError`). Before, a misspelled setting had no effect.
+- **Map templates** (FlowMapper N-100): `FlowMap(..., template="Atlas")`, `list_templates()`, `load_template()`, and your own with
+  `m.save("name.fmtemplate.json")`. The same 15 templates and the same files as on FlowMapper.org.
+- **Functions for tables** with the same arguments everywhere (`origin`, `destination`, `value`, `nodes`), which find the columns
+  themselves and return DataFrames: `normalize_flows`, `network_measures`, `flow_pairs`, `matrix_to_flows`,
+  `coordinates_to_flows`, `centroids`.
+- **Columns are matched by what is in them.** If the columns with the usual names do not fit together (names of places in the
+  flow table, codes in the node table), the columns that do are used, and `m.notices` names them. Tables without a
+  common place give an error at once.
+- `m.get("flows.classes")` reads a setting; `fm.options()` lists the choices of each.
+- Data can be DataFrames, files, lists of records, GeoJSON or GeoDataFrames. A table of trips with coordinates needs no nodes.
+- **Command line:** `flowmapper-org map flows.csv --nodes nodes.csv --template Atlas --set flows.top=150 -o map.html`,
+  `options` and `templates`. `map` replaces `render` and `convert`, which still work.
+- Images are 192 dpi by default with `FlowMap` (96 before). Images of maps with a dark base map get a dark page
+  (`map_dark=False` gives a white one).
+- The package has type hints for editors and type checkers (`py.typed`), and `import flowmapper_org` is fast: parts load when
+  they are first used.
+
+**Also new, from FlowMapper.org 3.0:**
+
+- **Undirected and net flow maps** (FlowMapper N-91): `flow_settings["flowDirection"]` is `"directed"` (default),
+  `"undirected"` (one line per pair of places, both directions added) or `"net"` (the difference, toward the place that
+  receives more). It changes the map, never the data. Static and interactive maps, legends and hover text follow.
+- **Automatic line layout** (N-92): every undirected or net flow gets its own curve. `arrange_flows(project)` arranges up
+  to 500 lines and keeps the curves in the project (`lineCurves`), as the button *Arrange lines* does. `flowLayout`:
+  `"auto"`, `"uniform"`, `"straight"`, `"bundled"`. The curves are the same as in the web app.
+- **Colors for imbalance** (N-93): `flowColorBy="imbalance"`. **Line styles** for undirected flows (N-97):
+  `lineStyle` `"taperedEnds"` or `"plain"`, with `endWidth` and `taperLength` in `symbology`.
+- **The legend says what is shown** (N-94), e.g. "Top 50 of 1,161 pairs: 34.7% of the total": `legendShare`. It is on for
+  new projects and off for projects saved before FlowMapper.org 3.0.
+- New `pair_table(flows, origin, destination, volume)`: both directions, total, net flow and imbalance of every pair.
+- Command line: `--flow-type`, `--line-layout`, `--line-style`, `--color-by`, `--legend-share`, `--arrange` for `render`
+  and `convert`, and `tools pairs`.
+- `render(drawing_order=...)` replaces `drawing_order_`, which still works.
+- Directed maps are drawn as before.
+- `detect_communities` reads flow volumes and the `size_field` like the map does (FlowMapper N-90): "1,234" and
+  "1 234" are numbers. Before, these flows were left out, so the largest flows were missing from the regions.
+- Nodes with a blank coordinate are left out of `detect_communities`; before, they were placed at 0, 0.
+
 ## 0.8.0 — 2026-12-30 (mirrors FlowMapper.org 2.6)
 
 - **Tutorial: build a flow map in Python.** The video tutorial of FlowMapper.org in code, on the PyPI page and as a

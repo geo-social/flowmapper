@@ -29,6 +29,7 @@ from typing import Any, Iterable, Optional, Sequence
 import numpy as np
 import pandas as pd
 
+from .flow_types import FLOW_TYPES, FlowTypeSummary, flow_type_notices, link_rows, pair_flows, resolve_pairs, summarize_flows
 from .data import is_usable_number, js_number, node_key, parse_volume
 from .tools._js import (is_missing, js_key, js_loose_equal, js_string, js_trim, js_truthy,
                         table_columns, table_rows)
@@ -98,14 +99,17 @@ def _num(v: Any) -> float:
 
 
 def node_attribute_value(node: dict, field: str, id_field: Optional[str] = None,
-                         inflow: Optional[dict] = None, outflow: Optional[dict] = None) -> Optional[float]:
+                         inflow: Optional[dict] = None, outflow: Optional[dict] = None,
+                         totals: Optional[dict] = None) -> Optional[float]:
     """Value of the mapped node attribute: a node column or a flow measure; ``None`` = no data.
 
     For a column: the value read by :func:`flowmapper_org.data.parse_volume`
     (``"1,234"`` is 1234); missing, blank, non-numeric or infinite values give
     ``None``. For a ``"__fm:..."`` measure, ``inflow``/``outflow`` are the dicts
     from :func:`flow_node_totals` (keyed by the node key); ``netflowratio`` is
-    ``None`` when in + out is 0 (or NaN).
+    ``None`` when in + out is 0 (or NaN). ``totals``: one total per place of an undirected
+    file (:attr:`~flowmapper_org.flow_types.FlowTypeSummary.node_total`); then in, out and gross
+    flow are this total and the net measures are 0.
 
     JS: Map.js:nodeAttributeValue
     """
@@ -113,6 +117,8 @@ def node_attribute_value(node: dict, field: str, id_field: Optional[str] = None,
         n = parse_volume(node.get(field))
         return n if math.isfinite(n) else None
     k = node_id_key(node, id_field)
+    if totals is not None:
+        return 0.0 if field in ("__fm:netflow", "__fm:netflowratio") else totals.get(k, 0.0)
     i = (inflow or {}).get(k, 0.0)
     o = (outflow or {}).get(k, 0.0)
     i = i if js_truthy(i) else 0.0
@@ -338,12 +344,15 @@ class Preprocessed:
     nodesizeattribute: list = field(default_factory=list)
     unmatched: int = 0          # flows left out because a node has no location
     unmatched_ids: list = field(default_factory=list)  # those node keys, first seen first
+    flow_type: FlowTypeSummary = field(default_factory=FlowTypeSummary)
+    pair_rows: Optional[list] = None   # undirected / net: the rows that were ranked (link_rows)
 
 
 def preprocess_data(flows: Any, nodes: Any, origin: Optional[str], destination: Optional[str],
                     volume: Optional[str], id_field: str, x_field: str, y_field: str,
                     volume_field_points: Optional[str], *, displayed_as_abs: bool = False,
-                    max_links: int = MAX_NUM_OF_TOP_LINKS) -> Preprocessed:
+                    max_links: int = MAX_NUM_OF_TOP_LINKS, flow_type: str = "directed", pair_rows: str = "auto",
+                    color_by: str = "volume") -> Preprocessed:
     """Node totals, top flows and node locations, as ``preprocessData``.
 
     ``flows`` may be ``None`` (node-only map). ``displayed_as_abs`` is the flow
@@ -355,6 +364,10 @@ def preprocess_data(flows: Any, nodes: Any, origin: Optional[str], destination: 
     is counted in the in/out totals but left out of the top flows
     (``unmatched`` / ``unmatched_ids``). Volumes are read with
     :func:`flowmapper_org.data.parse_volume`; non-numeric volumes are left out.
+
+    ``flow_type``, ``pair_rows``, ``color_by``: undirected and net flows are paired before the
+    top flows are chosen (:func:`flowmapper_org.flow_types.summarize_flows`); ``top.top_ids`` are
+    then positions in ``pair_rows`` of the result, not rows of the flow table.
 
     JS: Map.js:preprocessData
     """
@@ -370,10 +383,11 @@ def preprocess_data(flows: Any, nodes: Any, origin: Optional[str], destination: 
             res.location_by_node_id[k] = loc
     frows = table_rows(flows) if flows is not None else None
     if frows is not None:
-        vlist, olist, dlist = [], [], []
+        vlist, olist, dlist, every = [], [], [], []
         locs = res.location_by_node_id
         for o, d, v in _flow_triples(frows, origin, destination, volume):
             valid = math.isfinite(v)
+            every.append(v if valid else float("nan"))
             if _counts_in_totals(o, d, v) and (o not in locs or d not in locs):
                 res.unmatched += 1
                 for k in (o, d):
@@ -387,11 +401,19 @@ def preprocess_data(flows: Any, nodes: Any, origin: Optional[str], destination: 
             olist.append(o)
             dlist.append(d)
         res.inflow, res.outflow = flow_node_totals(frows, origin, destination, volume)
+        res.flow_type, res.pair_rows = summarize_flows(flow_type, vlist, olist, dlist, every, rule=pair_rows,
+                                                       color_by=color_by, volume_field=volume)
+        if res.pair_rows is not None:
+            vlist = [r["volume"] for r in res.pair_rows]
+            olist, dlist = [r["source"] for r in res.pair_rows], [r["target"] for r in res.pair_rows]
+            if res.flow_type.inflow is not None:
+                res.inflow, res.outflow = res.flow_type.inflow, res.flow_type.outflow
         rank = [abs(v) for v in vlist] if displayed_as_abs else vlist
         res.top = calculate_top_links(max_links, rank, vlist, olist, dlist)
     for node in nrows:
         k = node_id_key(node, id_field)
-        val = node_attribute_value(node, volume_field_points, id_field, res.inflow, res.outflow)
+        val = node_attribute_value(node, volume_field_points, id_field, res.inflow, res.outflow,
+                                   res.flow_type.node_total)
         res.volume_by_node_id[k] = val
         res.nodesizeattribute.append(val)
     return res
@@ -412,7 +434,7 @@ def filter_nodes(nodes: Any, id_field: str, x_field: str, y_field: str, volume_f
                  inflow: Optional[dict] = None, outflow: Optional[dict] = None,
                  cf_method: Optional[str] = None, if_map_attribute: bool = False,
                  show_no_flow_nodes: bool = False, location_by_node_id: Optional[dict] = None,
-                 volume_by_node_id: Optional[dict] = None) -> FilteredNodes:
+                 volume_by_node_id: Optional[dict] = None, totals: Optional[dict] = None) -> FilteredNodes:
     """Nodes that FlowMapper draws: those in at least one selected flow.
 
     A node is kept when it has a value (or attributes are not mapped, or the
@@ -431,7 +453,7 @@ def filter_nodes(nodes: Any, id_field: str, x_field: str, y_field: str, volume_f
     counts = count_by_node_id or {}
     res = FilteredNodes()
     for i, node in enumerate(table_rows(nodes)):
-        value = node_attribute_value(node, volume_field_points, id_field, inflow, outflow)
+        value = node_attribute_value(node, volume_field_points, id_field, inflow, outflow, totals)
         has_value = value is not None
         if cf_method == "Categorical":
             has_value = True
@@ -459,11 +481,22 @@ def filter_nodes(nodes: Any, id_field: str, x_field: str, y_field: str, volume_f
 
 
 # ---------------------------------------------------------------------- map data
-def count_usable_flows(flows: Any, origin: str, destination: str, volume: str) -> int:
+def count_usable_flows(flows: Any, origin: str, destination: str, volume: str, *, flow_type: str = "directed",
+                       pair_rows: str = "auto", places: Optional[Iterable[str]] = None) -> int:
     """Flows between two different, non-blank nodes with a numeric volume.
 
+    With ``flow_type`` ``"undirected"`` or ``"net"``: the lines that the type gives, one per pair
+    of places. ``places``: node keys that are on the map (default: all).
+
     JS: Map.js:countUsableFlows
+    JS: FlowTypes.js:countLinks
     """
+    if flow_type != "directed":
+        on_map = None if places is None else set(places)
+        rows = [t for t in _flow_triples(table_rows(flows), origin, destination, volume)
+                if on_map is None or (t[0] in on_map and t[1] in on_map)]
+        g = pair_flows([t[2] for t in rows], [t[0] for t in rows], [t[1] for t in rows])
+        return len(link_rows(flow_type, resolve_pairs(g, pair_rows)))
     n = 0
     for o, d, v in _flow_triples(table_rows(flows), origin, destination, volume):
         if _counts_in_totals(o, d, v):
@@ -492,8 +525,10 @@ class MapData:
     flows : DataFrame
         The selected top flows in drawing order (smallest first) with columns
         ``source, target`` (node keys), ``volume`` (number), ``row`` (row in
-        the flow table), ``rank`` (0 = largest), ``displayed`` (volume reaches
-        the threshold), ``drawable`` (both end points located), ``x0, y0, x1, y1``.
+        the flow table; for undirected and net flows, the number of the pair), ``rank`` (0 = largest), ``displayed`` (volume reaches
+        the threshold), ``drawable`` (both end points located), ``x0, y0, x1, y1``; for
+        undirected and net flows also ``ab, ba`` (volume from source to target and back, missing
+        when the file has no such row), ``total`` and ``once``.
     top_volume_list, top_volume_list_modified : list
         ``topVolumeList`` (descending) and its absolute values when flows are
         displayed as absolute (FlowMapper's ``topVolumeList_modified``).
@@ -526,6 +561,16 @@ class MapData:
     y_field: str
     volume_field: Optional[str]
     notices: list = field(default_factory=list)
+    flow_type: FlowTypeSummary = field(default_factory=FlowTypeSummary)   #: what was paired and counted
+
+    @property
+    def shown_volumes(self) -> list:
+        """Volumes of the flows that reach the threshold, largest first (the legend's share).
+
+        JS: DrawFlowLegend.js:flowsOnMap
+        """
+        t = self.threshold
+        return [] if math.isnan(t) else [v for v in self.top_volume_list_modified if v >= t]
 
     @property
     def displayed_flows(self) -> pd.DataFrame:
@@ -597,16 +642,26 @@ def _validate_node_coordinates(nrows: list[dict], x: str, y: str) -> list[str]:
     return []
 
 
+def _located_places(nrows: list[dict], id_field: str, x_field: str, y_field: str) -> set:
+    return {node_id_key(r, id_field) for r in nrows
+            if is_usable_number(r.get(x_field)) and is_usable_number(r.get(y_field))
+            and abs(_num(r.get(y_field))) <= 90 and abs(_num(r.get(x_field))) <= 360}
+
+
 def prepare_map_data_from_tables(nodes: Any, flows: Any = None, *, id_field: str, x_field: str, y_field: str,
                                  node_value: Optional[str] = None, origin: Optional[str] = None,
                                  destination: Optional[str] = None, volume: Optional[str] = None,
                                  num_top_flows: Any = 100, displayed_as_abs: bool = False,
                                  if_map_attribute: bool = False, cf_method: Optional[str] = None,
-                                 show_no_flow_nodes: bool = False) -> MapData:
+                                 show_no_flow_nodes: bool = False, flow_type: str = "directed",
+                                 pair_rows: str = "auto", color_by: str = "volume") -> MapData:
     """:func:`prepare_map_data` for explicit tables and settings.
 
     Raises :class:`MapDataError` where FlowMapper stops with an error pop-up
     (no nodes, a field missing from the table, no node matching the flows).
+    ``flow_type``: ``"directed"``, ``"undirected"`` or ``"net"`` (:mod:`flowmapper_org.flow_types`);
+    *Show top flows* then counts pairs. Net flows of a file whose pairs are all balanced are drawn as
+    directed flows, with a notice.
 
     JS: Map.js:makePointAndFlowMap
     """
@@ -633,25 +688,42 @@ def prepare_map_data_from_tables(nodes: Any, flows: Any = None, *, id_field: str
         raise MapDataError(f"The node attribute {node_value!r} has no numbers. Choose Categories as the "
                            "classification to color nodes by its values, or choose a numeric column.")
     ntf = num_top_flows
+    if flow_type not in FLOW_TYPES:
+        flow_type = "directed"
     if frows is not None:
         if not frows:
             raise MapDataError("Your data have no records. Please check your data.")
         for label, f in (("flow origin", origin), ("flow destination", destination), ("flow volume", volume)):
             if not _has_field(frows, flows, f):
                 raise MapDataError(f"The {label} ({f!r}) is not a field of the flow data.")
+        places = _located_places(nrows, id_field, x_field, y_field) if flow_type != "directed" else None
+
+        def lines(kind):
+            return count_usable_flows(frows, origin, destination, volume, flow_type=kind, pair_rows=pair_rows,
+                                      places=places)
+        if flow_type == "net" and lines("net") == 0 and lines("undirected") > 0:
+            notices.append("There is no net flow to show: every pair of places has the same value in both "
+                           "directions. The flow type was set back to Directed.")
+            flow_type = "directed"
         notices.extend(_validate_flow_columns(frows, origin, destination, volume))
-        usable = count_usable_flows(frows, origin, destination, volume)
+        usable = lines(flow_type)
         n_in = _num(ntf) if not isinstance(ntf, (int, float)) else float(ntf)
-        ntf = clamp_num_top_flows(ntf, usable)
-        if n_in > usable:
-            notices.append(f'The flow file has {usable} flows between two different nodes, so '
-                           f'"Show top flows" was set to {usable}.')
+        if usable > 0:
+            ntf = clamp_num_top_flows(ntf, usable)
+            if n_in > usable:
+                what = {"directed": "flows between two different nodes", "net": "pairs of nodes with a net flow",
+                        "undirected": "pairs of nodes with flows"}[flow_type]
+                notices.append(f'The flow file has {usable} {what}, so "Show top flows" was set to {usable}.')
+        else:
+            ntf = clamp_num_top_flows(ntf, math.inf)
     else:
         ntf = _num(ntf) if not isinstance(ntf, (int, float)) else float(ntf)
     notices.extend(_validate_node_coordinates(nrows, x_field, y_field))
 
     pre = preprocess_data(frows, nrows, origin, destination, volume, id_field, x_field, y_field,
-                          node_value, displayed_as_abs=displayed_as_abs)
+                          node_value, displayed_as_abs=displayed_as_abs, flow_type=flow_type,
+                          pair_rows=pair_rows, color_by=color_by)
+    notices.extend(flow_type_notices(pre.flow_type, volume))
     if pre.unmatched:
         sample = ", ".join(pre.unmatched_ids[:5]) + (", ..." if len(pre.unmatched_ids) > 5 else "")
         notices.append(f"{pre.unmatched} flow{'s use' if pre.unmatched > 1 else ' uses'} node IDs that are not "
@@ -660,8 +732,11 @@ def prepare_map_data_from_tables(nodes: Any, flows: Any = None, *, id_field: str
                         count_by_node_id=pre.top.count_by_node_id, has_flows=frows is not None,
                         inflow=pre.inflow, outflow=pre.outflow, cf_method=cf_method,
                         if_map_attribute=if_map_attribute, show_no_flow_nodes=show_no_flow_nodes,
-                        location_by_node_id=pre.location_by_node_id, volume_by_node_id=pre.volume_by_node_id)
+                        location_by_node_id=pre.location_by_node_id, volume_by_node_id=pre.volume_by_node_id,
+                        totals=pre.flow_type.node_total)
     if not filt.nodes:
+        if flow_type != "directed" and not pre.top.links and pre.flow_type.rows:
+            raise MapDataError("There is nothing to draw: the volume of every pair of places is 0.")
         raise MapDataError("The nodes and flows do not match: no node is used by a flow "
                            "(check the node ID and the flow origin/destination fields).")
 
@@ -700,8 +775,12 @@ def prepare_map_data_from_tables(nodes: Any, flows: Any = None, *, id_field: str
                           "displayed": bool(displayed), "drawable": bool(drawable),
                           "x0": ls[0] if ls else float("nan"), "y0": ls[1] if ls else float("nan"),
                           "x1": lt[0] if lt else float("nan"), "y1": lt[1] if lt else float("nan")})
+        if pre.pair_rows is not None:
+            extra = pre.pair_rows[pre.top.top_ids[rank]]
+            flow_recs[-1].update({k: (float("nan") if extra[k] is None else extra[k]) for k in ("ab", "ba", "total", "once")})
     flows_df = pd.DataFrame(flow_recs, columns=["source", "target", "volume", "row", "rank", "displayed",
-                                                "drawable", "x0", "y0", "x1", "y1"])
+                                                "drawable", "x0", "y0", "x1", "y1"]
+                            + (["ab", "ba", "total", "once"] if pre.pair_rows is not None else []))
 
     # circles: hidden unless "show nodes without flows"; a displayed flow shows
     # every circle whose node key is one of its end points.
@@ -716,7 +795,7 @@ def prepare_map_data_from_tables(nodes: Any, flows: Any = None, *, id_field: str
                    show_top_flows=show, threshold=threshold, displayed_as_abs=displayed_as_abs,
                    inflow=pre.inflow, outflow=pre.outflow, location_by_node_id=pre.location_by_node_id,
                    volume_by_node_id=pre.volume_by_node_id, id_field=id_field, x_field=x_field,
-                   y_field=y_field, volume_field=node_value, notices=notices)
+                   y_field=y_field, volume_field=node_value, notices=notices, flow_type=pre.flow_type)
 
 
 def prepare_map_data(project: Any, **overrides: Any) -> MapData:
@@ -725,7 +804,7 @@ def prepare_map_data(project: Any, **overrides: Any) -> MapData:
     Reads the node and flow fields and options from the project's settings
     (``pointMapFileSettings``: ``id, X, Y, volume, ifMapAttribute, cfMethod,
     showNoFlowNodes``; ``flowMapFileSettings``: ``origin, destination, volume,
-    numTopFlows, isDisplayedAsAbs``) and runs FlowMapper's ``preprocessData``,
+    numTopFlows, isDisplayedAsAbs, flowDirection, pairRows, flowColorBy``) and runs FlowMapper's ``preprocessData``,
     ``filterNodes`` and top-flow display rule. Keyword ``overrides`` replace
     arguments of :func:`prepare_map_data_from_tables` (e.g. ``num_top_flows=50``).
 
@@ -736,6 +815,8 @@ def prepare_map_data(project: Any, **overrides: Any) -> MapData:
               node_value=ns.get("volume"), if_map_attribute=ns.bool("ifMapAttribute"),
               cf_method=ns.get("cfMethod"), show_no_flow_nodes=ns.bool("showNoFlowNodes"),
               origin=fs.get("origin"), destination=fs.get("destination"), volume=fs.get("volume"),
-              num_top_flows=fs.get("numTopFlows", 100), displayed_as_abs=fs.bool("isDisplayedAsAbs"))
+              num_top_flows=fs.get("numTopFlows", 100), displayed_as_abs=fs.bool("isDisplayedAsAbs"),
+              flow_type=fs.str("flowDirection", "directed"), pair_rows=fs.str("pairRows", "auto"),
+              color_by=fs.str("flowColorBy", "volume"))
     kw.update(overrides)
     return prepare_map_data_from_tables(project.nodes, project.flows, **kw)

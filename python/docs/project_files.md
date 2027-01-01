@@ -6,7 +6,7 @@ write both; the shared specification is `docs/PROJECT_FILES.md` in the FlowMappe
 | | Self-contained project | Linked project |
 |---|---|---|
 | On FlowMapper.org | *Save Project (data included)* | *Save Project (linked to data files)* |
-| In Python | `p.save("map.json")` | `p.save("map.json", data="linked")` |
+| In Python | `m.save("map.json")` | `m.save("map.json", linked=True)` |
 | Contents | settings + a copy of every dataset | settings + the *names* of the data files |
 | Size | can be many MB | a few KB |
 | Data files needed to open it | no | yes – next to the project file (or in a subfolder) |
@@ -28,33 +28,32 @@ Project files saved before version 2.2 open as self-contained projects, unchange
   data included, or send the whole folder.
 
 ```python
-# build from files: each file is recorded as a data source (with its size, rows, columns ...)
-p = fm.Project.from_data("data/nodes.csv", "data/flows.csv", regions="data/counties.shp")
-p.save("map.json", data="linked")        # "dataSources": {"flowData": {"file": "data/flows.csv", ...}}
+import flowmapper_org as fm
 
-p = fm.Project.load("map.json")          # reads data/flows.csv etc. again
-p.load_notices                           # e.g. "flows.csv has changed since the project was saved (1,520 → 1,604 rows)."
-p.missing_sources                        # [(key, source)] of files that were not found
-p = fm.Project.load("map.json", search=["D:/downloads"])   # extra folders to look in
-p = fm.Project.load("map.json", missing="error")           # raise MissingDataError listing every missing file
-p.relink("flows.csv", "data/flows_2026.csv")                # point a source at another file and read it
+# a map built from files: each file is recorded as a data source (with its size, rows, columns ...)
+m = fm.FlowMap("data/flows.csv", "data/nodes.csv", regions="data/counties.shp")
+m.save("map.json", linked=True)          # "dataSources": {"flowData": {"file": "data/flows.csv", ...}}
 
-p.embed().save("map_to_send.json")       # self-contained copy (all data must be loaded)
+m = fm.FlowMap.load("map.json")          # reads data/flows.csv etc. again
+m.notices                                # e.g. "flows.csv has changed since the project was saved (1,520 → 1,604 rows)."
+m = fm.FlowMap.load("map.json", search=["D:/downloads"])   # extra folders to look in
+m = fm.FlowMap.load("map.json", missing="error")           # raise MissingDataError listing every missing file
+m = m.with_data(flows="data/flows_2026.csv")               # another file, the same design
+
+m.save("map_to_send.json")               # with the data, to send to someone
 
 # turn any project (also one saved before 2.2) into a linked one: the tables without a data file
 # are written next to it as study_flows.csv, study_nodes.csv, study_region_attributes.csv,
 # study_regions.geojson, study_references.geojson
-p = fm.Project.load("projectfile.json")
-p.save("study.json", data="linked", extract=True)                       # FileExistsError if any exist
-p.save("study.json", data="linked", extract=True, on_exists="replace")  # the same project, updated
-p.save("study.json", data="linked", extract=True, on_exists="rename")   # -> study_2.json + study_2_*
-p.link("data", prefix="study")           # or only write the files (default prefix: the project name)
-
-# or convert the project FILE directly, without opening it (FlowMapper.org's Extract data files...):
-# projectfile_flows.csv, projectfile_nodes.csv ... + projectfile_linked.json; projectfile.json is not changed
-r = fm.extract_project("projectfile.json")                 # folder=..., on_exists="error"|"replace"|"rename"
-r.project_file, r.data_files, r.kept, r.notes
+m = fm.FlowMap.load("projectfile.json")
+m.save("study.json", linked=True)                       # FileExistsError if any exist
+m.save("study.json", linked=True, on_exists="replace")  # the same project, updated
+m.save("study.json", linked=True, on_exists="rename")   # -> study_2.json + study_2_*
 ```
+
+`flowmapper-org extract projectfile.json` converts a project *file* without opening it (FlowMapper.org's *Extract data
+files…*): `projectfile_flows.csv`, `projectfile_nodes.csv` ... and `projectfile_linked.json`. `projectfile.json` is not
+changed. In Python: `flowmapper_org.extract.extract_project("projectfile.json")`.
 
 - **Where the files are looked up:** the path saved in the project, relative to the project file's
   folder; the bare file name in that folder; the name anywhere below it (case-insensitive; with
@@ -65,21 +64,19 @@ r.project_file, r.data_files, r.kept, r.notes
 - **Missing files never stop loading.** The rest of the project opens and each missing dataset gets
   a notice such as "Flows are not shown: flows.csv was not found next to the project file."
 - **Saving linked:** paths are written relative to the project file with forward slashes (an
-  absolute path, with a notice in `p.save_notices`, when a file is on another drive). Tables that
-  have no file – DataFrames, tool output, or a table changed in Python after it was read – are stored
-  inside the project file and listed in `p.save_notices`, unless they are extracted first.
-  A built-in region set is linked by its id (`{"library": "us-states"}`; `from_data(regions="us-states")`).
-- **Extracting data files** (`save(..., extract=True)`, `link()`, FlowMapper.org's *Extract data
+  absolute path, with a notice in `m.notices`, when a file is on another drive). Tables that
+  have no file – DataFrames, tool output, or other data given in Python after the
+  file was read – are written as files next to the project.
+  A built-in region set is linked by its id (`{"library": "us-states"}`; `FlowMap(regions="us-states")`).
+- **Extracting data files** (`save(..., linked=True)`, FlowMapper.org's *Extract data
   files…*): only datasets without a data file are written, flat next to the project file and named
-  after it (`<stem>_flows.csv`...; `link()` uses the project name made into a file name, e.g.
-  "My map: 2022/23?" → `My_map_202223`). The files are byte-identical to the web app's: CSV with the
+  after it (`<stem>_flows.csv`...). The files are byte-identical to the web app's: CSV with the
   table's own columns, minimal quoting, UTF-8, `\n` after every row; compact GeoJSON without the
   internal `__fm_id`. Regions come out as GeoJSON even if they were once a shapefile or TopoJSON. If
   `<stem>.json` or one of the files exists, nothing is overwritten silently: `on_exists="error"`
   (default), `"replace"`, or `"rename"` (the project and all its files take the next free `<stem>_N`).
-  Afterwards the project points at the new files.
-- **Extract data files tool** (`fm.extract_project(path, folder=None, on_exists="error")`, CLI
-  `flowmapper-org extract`; FlowMapper.org 2.3 *File › Project › Extract data files…*): converts a
+- **Extract data files tool** (CLI `flowmapper-org extract`, and
+  `flowmapper_org.extract.extract_project(path, folder=None, on_exists="error")`; FlowMapper.org 2.3 *File › Project › Extract data files…*): converts a
   project *file* into data files plus a linked project `<stem>_linked.json` (`<stem>` = the file's
   name), next to it or in `folder`. The tables go through the loader's checks first; tables already
   linked keep their links; the settings blocks are copied unchanged. Same bytes as the web app; the

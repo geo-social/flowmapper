@@ -6,27 +6,29 @@ of the FlowMapper repository (<https://github.com/geo-social/flowmapper>, folder
 | Notebook | What it shows | Data |
 |---|---|---|
 | `tutorial_build_a_flow_map` | **Start here.** The video tutorial of FlowMapper.org in Python: from a flow table to a finished map, with node measures and normalized flows. Needs only the installed package | in the package (`tutorial_data`) |
-| `00_parameters_guide` | Every setting of the Flows, Nodes and Regions tabs and the map, each shown with side-by-side maps; drawing options; a reference table of all keys and defaults | FamilyTree |
-| `01_open_flowmapper_projects` | Load every `flowmapper_*.json` saved on FlowMapper.org, draw it next to the web site's picture, check the save/load round trip, restyle one | all project files |
-| `02_build_maps_from_csv` | Build projects from node, flow and region files and style them step by step; small multiples over years; node measures; interactive widget and HTML map | Refugees/Ukraine, DisasterMigration/Katrina |
-| `03_flow_styles_and_classification` | TAF, CHA, SHA flow styles, shape and bundling, classification, colour ramps that stand out, projections, dark mode | Bananas, FamilyTree |
-| `04_migration_network_analysis` | Total-flow and net-flow node maps (diverging scheme with a white middle class), network measures, top flows, regionalization, flow matrix to flow list | Migration/Mexico, China, Rwanda |
-| `05_recreate_flowmapper_org_maps` | The repository's FlowMapper.org maps rebuilt from CSV as setting *recipes*, each drawn as a zoomed high-contrast map | Ukraine, Katrina, Syria, Bananas, FamilyTree |
+| `00_parameters_guide` | The settings of flows, nodes, regions and the map, each shown with side-by-side maps; map templates; saving; a reference table of all settings and defaults | FamilyTree |
+| `01_open_flowmapper_projects` | Open every `flowmapper_*.json` saved on FlowMapper.org, draw it next to the web site's picture, check that it is the same after saving and loading, restyle one | all project files |
+| `02_build_maps_from_csv` | Make maps from flow, node and region files and style them step by step; small multiples over years; node measures; interactive widget and HTML map | Refugees/Ukraine, DisasterMigration/Katrina |
+| `03_flow_styles_and_classification` | Three flow styles, shape and bundling, classification, colors that stand out, projections, dark mode | Bananas, FamilyTree |
+| `04_migration_network_analysis` | Node maps of total flow and net flow (diverging scheme with a white middle class), network measures, normalized flows, largest flows, regionalization, flow matrix to flow list | Migration/Mexico, China, Rwanda |
+| `05_recreate_flowmapper_org_maps` | The repository's FlowMapper.org maps rebuilt from CSV with *recipes* (the files and settings of a map in one dictionary), each zoomed and drawn with more contrast | Ukraine, Katrina, Syria, Bananas, FamilyTree |
 
-The bike-share data is not used: station-to-station trip flows need locational clustering (as in
-flowmap.gl) to be readable; that is a TODO for FlowMapper.
+Only notebook 01 draws the bike-share data: station-to-station trip flows need locational clustering
+(as in flowmap.gl) to be readable; that is a TODO for FlowMapper.
 
-**U.S. maps** are always zoomed to the lower 48 (`LOWER48`), never Alaska and Hawaii:
-`map_image()` / `show()` apply it to any project whose nodes are mostly in the contiguous U.S.
+**U.S. maps** are zoomed to the lower 48 states with the setting `map.extent` (`LOWER48` in the setup
+cell), without Alaska and Hawaii.
 
 ## The look
 
-The notebooks use figure-ground contrast: Tapered Fading Full Arrow (TAF) flows in dark colours at full
-opacity, pale regions (35 % opacity), and nodes sized by total flow and drawn on top of the flows.
-`figure_ground()` in each notebook's setup cell sets these with ordinary FlowMapper settings, so the
-projects still open on FlowMapper.org. `CONTRAST` adds two Python-only drawing options,
-`flow_contrast` and `flow_halo`. Pass `contrast=False` to `show()` / `map_image()` to draw exactly
-as FlowMapper.org does.
+A map is a `fm.FlowMap`, and its settings are nested dictionaries. The setup cell of each notebook defines two
+of them:
+
+- `LOOK` is used with `m.update(LOOK)`: tapered fading arrows at full opacity, pale regions (opacity 0.35), and
+  nodes on top of the flows with a white outline. These are ordinary FlowMapper settings, so the projects still
+  open on FlowMapper.org.
+- `CONTRAST` is used with `m.draw(**CONTRAST)`: `flows.contrast` and `flows.halo`, two settings for images only.
+  Leave it out to draw the map as FlowMapper.org does.
 
 ## Running
 
@@ -47,9 +49,15 @@ git clone https://github.com/geo-social/flowmapper
 cd flowmapper\python
 python -m pip install "flowmapper.org[interactive]" jupyterlab
 python -m jupyter lab notebooks
-``` Maps, project files and HTML pages are written to
-`notebooks/output/` (not tracked).
+```
 
-The tutorial notebook is made from the package's README (`python -m devtools.gen_tutorial`). The other notebooks are generated by `_build_notebooks.py`. Edit that script and run
-`..\.venv\Scripts\python.exe _build_notebooks.py --run` to rebuild and execute them all
-(`--run 00 06` for some).
+Maps, project files and HTML pages are written to `notebooks/output/` (not tracked).
+
+The tutorial notebook is made from the package's README (`python -m devtools.gen_tutorial`). The other notebooks
+are made by `_build_notebooks.py`. Edit that script, then run this in the folder `notebooks` to write them and to
+run them all at the same time:
+
+```powershell
+..\.venv\Scripts\python.exe _build_notebooks.py --run          # all
+..\.venv\Scripts\python.exe _build_notebooks.py --run 00 04    # some
+```

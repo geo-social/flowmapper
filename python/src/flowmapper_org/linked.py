@@ -75,7 +75,7 @@ class MissingDataError(FileNotFoundError):
         self.files = files
         super().__init__("The project is linked to data files that were not found: " + ", ".join(files) +
                          ". Put them next to the project file (or in a subfolder), pass search=[folder], "
-                         "or use relink().")
+                         "or open it with missing='warn' and give the files with FlowMap.with_data().")
 
 
 # ---------------------------------------------------------------------- entries

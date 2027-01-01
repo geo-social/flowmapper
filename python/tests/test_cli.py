@@ -294,3 +294,60 @@ def test_cli_real_project(fm_data_dir, tmp_path, capsys):
     out = tmp_path / "m.tif"
     assert main(["render", str(f), "-o", str(out)]) == 0
     assert out.read_bytes()[:4] in (b"II*\x00", b"MM\x00*")
+
+
+# ------------------------------------------------------------------ map, options, templates
+@pytest.fixture
+def tables(tmp_path):
+    (tmp_path / "flows.csv").write_text("from,to,n\nA,B,10\nB,A,4\nA,C,7\n", encoding="utf-8")
+    (tmp_path / "nodes.csv").write_text("id,lon,lat\nA,-93.5,41.6\nB,-87.6,41.9\nC,-95.4,29.8\n", encoding="utf-8")
+    return tmp_path
+
+
+def test_map_from_tables(tables, capsys):
+    from flowmapper_org import FlowMap
+    args = ["map", str(tables / "flows.csv"), "--nodes", str(tables / "nodes.csv"), "--template", "atlas", "--set", "flows.top=2",
+            "--set", "flows.style=Swept Arrow", "--set", "flows.color=[#ffeeee, #990000]", "--set", "map.title=My map"]
+    assert main([*args, "-o", str(tables / "m.html"), "-o", str(tables / "m.json"), "-o", str(tables / "m.spec.json"), "-o", str(tables / "m.png")]) == 0
+    assert capsys.readouterr().out.count("Written") == 4
+    a, b = FlowMap.load(tables / "m.spec.json"), FlowMap.load(tables / "m.json")
+    assert a.to_spec(data=False) == {"template": "Atlas", "flows": {"top": 2, "style": "swept arrow", "color": ["#ffeeee", "#990000"]}, "map": {"title": "My map"}}
+    assert b.to_spec(data=False, full=True)["flows"] == a.to_spec(data=False, full=True)["flows"]
+    assert main(["map", str(tables / "m.json"), "--set", "flows.top=1"]) == 0          # INPUT.html
+    assert (tables / "m.html").stat().st_size > 10_000
+    assert '"color": ["#ffeeee", "#990000"]' in (tables / "m.spec.json").read_text(encoding="utf-8")
+
+
+def test_map_settings_from_a_file(tables):
+    from flowmapper_org import FlowMap
+    (tables / "s.json").write_text('{"$schema": "x", "flows": {"top": 1}, "map": {"title": "A"}}', encoding="utf-8")
+    assert main(["map", str(tables / "flows.csv"), "--nodes", str(tables / "nodes.csv"), "--spec", str(tables / "s.json"), "--set", "map.title=B",
+                 "--linked", "-o", str(tables / "p.json")]) == 0
+    m = FlowMap.load(tables / "p.json")
+    assert len(m.shown_flows()) == 1 and m.to_spec()["map"]["title"] == "B" and m.to_spec()["data"]["flows"].endswith("flows.csv")
+
+
+def test_map_errors(tables, capsys):
+    base = ["map", str(tables / "flows.csv"), "--nodes", str(tables / "nodes.csv"), "-o", str(tables / "x.html")]
+    assert main([*base, "--set", "flows.stile=1"]) != 0
+    assert "Did you mean 'flows.style'" in capsys.readouterr().err
+    with pytest.raises(SystemExit):
+        main([*base, "--set", "flows"])
+    assert not (tables / "x.html").exists()
+
+
+def test_options_and_templates(tables, capsys):
+    assert main(["options", "nodes.size"]) == 0 and "nodes.size.by" in capsys.readouterr().out
+    assert main(["options", "--schema"]) == 0 and "properties" in json.loads(capsys.readouterr().out)
+    assert main(["templates"]) == 0 and "Night lights" in capsys.readouterr().out
+    assert main(["templates", "Ink"]) == 0 and "flows" in json.loads(capsys.readouterr().out)
+    assert main(["templates", "Ink", "-o", str(tables / "ink.fmtemplate.json")]) == 0
+    assert main(["map", str(tables / "flows.csv"), "--nodes", str(tables / "nodes.csv"), "--template", str(tables / "ink.fmtemplate.json"),
+                 "-o", str(tables / "x.json")]) == 0
+
+
+def test_old_commands_name_the_new_one(tables, capsys):
+    assert main(["convert", "--nodes", str(tables / "nodes.csv"), "--flows", str(tables / "flows.csv"), "-o", str(tables / "c.json")]) == 0
+    assert "flowmapper-org map" in capsys.readouterr().err
+    assert main(["render", str(tables / "c.json"), "-o", str(tables / "c.png")]) == 0
+    assert "flowmapper-org map" in capsys.readouterr().err
